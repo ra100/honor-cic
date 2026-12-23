@@ -135,10 +135,21 @@ test('phone: tapping a ship opens its card', async ({ page, isMobile }) => {
   await page.getByRole('tab', { name: 'Engagement' }).click();
   await setState(page, { t: 300 });
   await settledRenderCount(page);
-  const box = (await page.locator('.plot').boundingBox())!;
-  for (let y = 0.45; y < 0.64 && await state(page, 'selectedShip') === null; y += 0.015) {
-    for (let x = 0.2; x < 0.8 && await state(page, 'selectedShip') === null; x += 0.05) await page.touchscreen.tap(box.x + box.width * x, box.y + box.height * y);
-  }
+  // Ask the view where a ship is drawn, then tap there once: every extra tap redraws the plot, which is slow without a GPU.
+  const at = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('.plot')!;
+    const r = canvas.getBoundingClientRect();
+    const view = window.__honorCic!.view()!;
+    for (let y = r.top + r.height * 0.3; y < r.bottom; y += 6) {
+      for (let x = r.left + 20; x < r.right - 20; x += 6) {
+        const hit = view.pick(((x - r.left) / r.width) * 2 - 1, -(((y - r.top) / r.height) * 2 - 1));
+        if (hit !== null && document.elementFromPoint(x, y) === canvas) return { x, y };
+      }
+    }
+    return null;
+  });
+  expect(at).not.toBeNull();
+  await page.touchscreen.tap(at!.x, at!.y);
   await expect(page.locator('#inspector')).toBeVisible();
   await expect(page.locator('#inspector')).toContainText('0 hits taken');
   await page.locator('#inspector').getByRole('button', { name: 'Clear selection' }).click();
