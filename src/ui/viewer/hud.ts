@@ -15,8 +15,8 @@ import {
   cycleFollow, debrief, followGroups, followLabel, monthYear, phaseAt, phaseSpans, salvoTicks, scaleBar, shotNumbers, speedChip, tallies,
   type Debrief, type FollowGroup,
 } from './hud-model';
-import { occupiedPlotInsets, type PlotOccupancy } from './layout';
-import { DENSITIES, knownSide, nextPhase, prevPhase, scaleSelection, shipClassId, SPEEDS, type PhaseMark, type Speed, type ViewerState } from './model';
+import { bubbleLeft, occupiedPlotInsets, sliderFraction, type PlotOccupancy } from './layout';
+import { absence, DENSITIES, endsIntro, following, followUnitPatch, knownSide, nextPhase, prevPhase, scaleSelection, setFollowing, shipClassId, SPEEDS, type PhaseMark, type Speed, type ViewerState } from './model';
 import { ForcesPanel, InspectorPanel, LogPanel, ShipPanel } from './panels';
 
 export interface HudDeps {
@@ -38,6 +38,8 @@ export interface Hud {
   canvas: HTMLCanvasElement;
   labels: HTMLElement;
   render(s: ViewerState, live: Live): void;
+  /** Narrow screens, where panels open as sheets. */
+  sheets(): boolean;
   plotInsets(): PlotInsets;
   /** Canvas-relative boxes of HUD pieces floating over the plot, for the label layer to avoid. */
   labelObstacles(): PlotRect[];
@@ -106,6 +108,10 @@ const fmt = (n: number): string => Math.round(n).toLocaleString('en-US');
 export function buildHud(d: HudDeps): Hud {
   const { pack, replay, store } = d;
   const set = store.set;
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const gestures = touch
+    ? 'Drag to orbit, pinch to zoom, drag with two fingers to pan. Tap a ship to inspect it.'
+    : 'Drag to orbit, scroll to zoom, right-drag to pan. Click a ship to inspect it, double-click to follow it.';
   const narrow = window.matchMedia('(max-width: 860px)');
   const togglePlay = () => {
     const s = store.get();
@@ -157,7 +163,17 @@ export function buildHud(d: HudDeps): Hud {
   const shotNo = h('div', { class: 'shot-no' });
   const shotName = h('div', { class: 'shot-name' });
   const shotDesc = h('div', { class: 'shot-desc' });
-  const caption = h('div', { id: 'caption' }, shotNo, shotName, shotDesc);
+  const resume = h('button', { class: 'ctx resume', type: 'button', onclick: () => set({ camera: 'director', menu: 'none' }) }, 'Resume Director');
+  const caption = h('div', { id: 'caption' }, h('div', null, shotNo, shotName, shotDesc), resume);
+  const absentText = h('span', null);
+  const absentJump = h('button', { class: 'ctx', type: 'button', onclick: () => {
+    const s = store.get();
+    const unit = replay.units.find((u) => u.id === s.absentUnit);
+    const jump = unit && absence(unit, s.t, replay.duration_s).jump;
+    if (unit && jump !== null && jump !== undefined) set({ t: jump, selectedShip: unit.shipIdx[0] ?? null, selectedClass: null, ...followUnitPatch(s.scale, unit, true) });
+  } });
+  const absent = h('div', { id: 'absent', role: 'status', hidden: true }, absentText, absentJump,
+    h('button', { class: 'x', type: 'button', 'aria-label': 'Dismiss', onclick: () => set({ absentUnit: null }) }, '×'));
   const readoutText = h('span', null);
   const readoutNote = h('div', { class: 'note' }, SHIP_CAPTION);
   const readout = h('div', { id: 'readout', class: 'num' }, readoutText, readoutNote);
@@ -174,14 +190,16 @@ export function buildHud(d: HudDeps): Hud {
   const presets: Array<{ id: SystemFocus; label: string }> = [
     { id: 'primary', label: primary?.name ?? 'Primary' },
     ...(secondary ? [{ id: 'secondary' as const, label: secondary.name }] : []),
-    ...(secondary || hasTerminus ? [{ id: 'binary' as const, label: hasTerminus ? 'Binary & junction' : 'Binary' }] : []),
+    ...(secondary || hasTerminus ? [{ id: 'binary' as const, label: !secondary ? 'Junction' : hasTerminus ? 'Binary & junction' : 'Binary' }] : []),
     { id: 'outer', label: 'Outer orbits' },
   ];
-  const presetButtons = presets.map((p) => ({ ...p, el: h('button', { class: 'ctx', type: 'button', onclick: () => set({ systemFocus: p.id, camera: 'free', follow: false }) }, p.label) }));
-  const followBtn = h('button', { class: 'ctx', type: 'button', title: 'Follow on or off (G)', onclick: () => set({ follow: !store.get().follow, camera: 'free' }) }, 'Follow');
+  const presetButtons = presets.map((p) => ({ ...p, el: h('button', { class: 'ctx', type: 'button', onclick: () => set({ systemFocus: p.id, ...setFollowing('system', false) }) }, p.label) }));
+  const followBtn = h('button', { class: 'ctx', type: 'button', title: 'Follow on or off (G)', onclick: () => toggleFollow() }, 'Follow');
+  const toggleFollow = () => { const s = store.get(); set(setFollowing(s.scale, s.camera === 'director' || !following(s))); };
   const pickFollow = (id: string | null) => {
     const unit = id === null ? undefined : replay.units.find((u) => u.id === id);
-    set({ followUnit: id, follow: true, camera: 'free', ...(unit ? { theater: unit.theater } : {}) });
+    const scale = store.get().scale;
+    set(unit ? followUnitPatch(scale, unit, true) : { ...setFollowing(scale, true), followUnit: null });
   };
   const followSel = h('select', {
     class: 'ctx-select', 'aria-label': 'Follow target', title: 'What the free camera follows (N, Shift+N)',
@@ -208,11 +226,11 @@ export function buildHud(d: HudDeps): Hud {
   const sailsBtn = h('button', { class: 'ctx', type: 'button', onclick: () => set({ shipSails: !store.get().shipSails, fireStartedAt: null }) }, 'Transit sails');
   const fireBtn = h('button', { class: 'ctx', type: 'button', onclick: () => set({ fireStartedAt: performance.now(), shipSails: false }) }, 'Fire / defense demo');
   const contextSystem = h('div', { class: 'ctx-row' }, presetButtons.map((p) => p.el));
-  const contextBattle = h('div', { class: 'ctx-row' }, followBtn, followSel, resetBtn);
+  const contextBattle = h('div', { class: 'ctx-row follow-row' }, followBtn, followSel, resetBtn);
   const contextShip = h('div', { class: 'ctx-row' }, classSel, rollBtn, podsBtn, sailsBtn, fireBtn);
   const context = h('div', { id: 'context' }, contextSystem, contextBattle, contextShip);
   // Bottom left, stacked so a longer caption or a second row of tools pushes the rest up instead of overlapping.
-  const dock = h('div', { id: 'dock', class: 'hud' }, readout, context, caption);
+  const dock = h('div', { id: 'dock', class: 'hud' }, readout, absent, context, caption);
 
   // Transport (A report §7.7).
   const play = h('button', { class: 'tb icon', id: 'btnPlay', type: 'button', 'aria-label': 'Play', title: 'Play or pause (Space)', onclick: togglePlay }, icon(ICON.play));
@@ -221,7 +239,7 @@ export function buildHud(d: HudDeps): Hud {
   const next = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Next phase', title: 'Next phase (])', onclick: () => { const t = nextPhase(d.marks, store.get().t); if (t !== null) set({ t }); } }, '›');
   const tclock = h('span', { class: 'tclock' });
   const phasesBar = h('div', { class: 'phases' }, phaseSpans(d.marks, replay.duration_s).map((span) =>
-    h('div', { style: `width:${span.width}%`, title: span.label }, h('span', null, span.label))));
+    h('div', { style: `width:${span.width}%` }, h('span', null, span.label))));
   const fill = h('div', { class: 'fill' });
   const ticks = h('div', { class: 'ticks' }, salvoTicks(replay).map((tk) => h('i', { class: tk.cls, style: `left:${tk.left}%` })));
   const head = h('div', { class: 'head' });
@@ -231,19 +249,41 @@ export function buildHud(d: HudDeps): Hud {
     oninput: () => set({ t: Number(scrubIn.value) }), onpointerdown: () => { scrubbing = true; },
     onpointerup: () => { scrubbing = false; }, onpointercancel: () => { scrubbing = false; }, onchange: () => { scrubbing = false; },
   });
-  const scrub = h('div', { class: 'scrub' }, phasesBar, fill, ticks, head, scrubIn);
+  // The slider covers the phase labels, so what the pointer is over shows in a bubble above it.
+  const bubbleName = h('b', null);
+  const bubbleTime = h('span', { class: 'num' });
+  const bubble = h('div', { class: 'bubble', 'aria-hidden': 'true', hidden: true }, bubbleName, bubbleTime);
+  const showBubble = (e: PointerEvent) => {
+    const r = scrubIn.getBoundingClientRect();
+    const t = sliderFraction(e.clientX - r.left, r.width) * replay.duration_s;
+    setText(bubbleName, phaseAt(d.marks, t)?.label ?? '');
+    setText(bubbleTime, fmtClock(t));
+    bubble.hidden = false;
+    bubble.style.left = `${bubbleLeft(e.clientX, bubble.offsetWidth, window.innerWidth) - r.left}px`;
+  };
+  const hideBubble = () => { bubble.hidden = true; };
+  scrubIn.addEventListener('pointerdown', showBubble);
+  scrubIn.addEventListener('pointermove', showBubble);
+  scrubIn.addEventListener('pointerleave', hideBubble);
+  scrubIn.addEventListener('pointercancel', hideBubble);
+  scrubIn.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') hideBubble(); });
+  const scrub = h('div', { class: 'scrub' }, phasesBar, fill, ticks, head, scrubIn, bubble);
   const speed = h('select', { class: 'tb', 'aria-label': 'Replay speed', onchange: () => set({ speed: speed.value === 'auto' ? 'auto' : Number(speed.value) }) },
     h('option', { value: 'auto' }, 'Auto'), SPEEDS.map((rate) => h('option', { value: String(rate) }, speedText(rate))));
   const menuBtn = (id: Exclude<ViewerState['menu'], 'none'>, label: string, extra = '') => h('button', {
     class: `tb ${extra}`, type: 'button', 'aria-expanded': 'false', 'aria-controls': `menu-${id}`,
     onclick: () => set({ menu: store.get().menu === id ? 'none' : id }),
   }, label);
-  const director = h('button', { class: 'tb', type: 'button', disabled: d.shots.length === 0, title: 'Director camera (D) or free camera (F)',
-    onclick: () => set({ camera: store.get().camera === 'director' ? 'free' : 'director', menu: 'none' }) }, 'Director');
+  const cameraBtn = (id: ViewerState['camera'], label: string, title: string, disabled = false) => h('button', {
+    class: 'tb', type: 'button', title, disabled, 'aria-pressed': 'false', onclick: () => set({ camera: id, menu: 'none' }),
+  }, label);
+  const director = cameraBtn('director', 'Director', 'The camera follows the battle for you (D)', d.shots.length === 0);
+  const free = cameraBtn('free', 'Free', 'You move the camera (F)');
+  const cameraSwitch = h('div', { class: 'camera-switch', role: 'group', 'aria-label': 'Camera' }, director, free);
   const menuButtons = { shots: menuBtn('shots', 'Shots'), layers: menuBtn('layers', 'Layers'), key: menuBtn('key', 'Key') };
   const fullscreen = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Fullscreen', title: 'Fullscreen', onclick: () => d.onFullscreen() }, icon(ICON.full, true));
   const transport = h('footer', { id: 'transport', class: 'hud' },
-    play, back, prev, next, tclock, scrub, speed, director, menuButtons.shots, menuButtons.layers, menuButtons.key, fullscreen);
+    play, back, prev, next, tclock, scrub, speed, cameraSwitch, menuButtons.shots, menuButtons.layers, menuButtons.key, fullscreen);
 
   // Narrow screens: Forces, Log and the ship's class data open as sheets.
   const sheetBtn = (id: Exclude<ViewerState['drawer'], 'none'>, label: string) => h('button', {
@@ -363,8 +403,20 @@ export function buildHud(d: HudDeps): Hud {
     debriefEl.hidden = false;
   };
 
+  // The first thing a visitor sees: two ways in, and how to move around.
+  const intro = h('section', { id: 'intro', class: 'hud panel', 'aria-label': 'Start' },
+    h('h2', null, pack.meta.title),
+    pack.meta.summary ? h('p', { class: 'summary' }, pack.meta.summary) : null,
+    h('div', { class: 'choices' },
+      h('button', { class: 'choice primary', type: 'button', onclick: () => set({ intro: false, playing: true, ...(d.shots.length ? { camera: 'director' as const } : {}) }) },
+        h('b', null, 'Watch the battle'), h('span', null, d.shots.length ? 'The Director moves the camera from one key moment to the next.' : 'Play the replay from the start.')),
+      h('button', { class: 'choice', type: 'button', onclick: () => set({ ...scaleSelection('engagement'), intro: false }) },
+        h('b', null, 'Take the controls'), h('span', null, 'Look around the opening positions, then press Play when you are ready.'))),
+    h('p', { class: 'help' }, gestures));
+  const unsubscribeIntro = store.subscribe((next, prev) => { if (endsIntro(next, prev)) set({ intro: false }); });
+
   const root = h('div', { class: 'viewer' }, canvas, labels, notice, top, forces.el, side, shipPanel.el, dock, scaleBarEl, hudToggles, transport,
-    Object.values(menus), debriefEl, notesDlg);
+    Object.values(menus), intro, debriefEl, notesDlg);
 
   const layoutObserver = new ResizeObserver(d.onLayoutChange);
   for (const element of [top, transport, forces.el, side, shipPanel.el]) layoutObserver.observe(element);
@@ -375,7 +427,8 @@ export function buildHud(d: HudDeps): Hud {
     const s = store.get();
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (!debriefEl.hidden) debriefEl.hidden = true;
+      if (s.intro) set({ intro: false });
+      else if (!debriefEl.hidden) debriefEl.hidden = true;
       else if (s.menu !== 'none' || s.drawer !== 'none') set({ menu: 'none', drawer: 'none' });
       else set({ selectedShip: null });
       return;
@@ -393,7 +446,7 @@ export function buildHud(d: HudDeps): Hud {
       case '1': case '2': case '3': selectScale(SCALES[Number(e.key) - 1].id); break;
       case 'd': case 'D': if (d.shots.length) set({ camera: 'director', menu: 'none' }); break;
       case 'f': case 'F': set({ camera: 'free' }); break;
-      case 'g': case 'G': if (s.scale !== 'ship') set({ follow: !s.follow, camera: 'free' }); break;
+      case 'g': case 'G': if (s.scale !== 'ship') toggleFollow(); break;
       case 'n': case 'N': {
         if (s.scale === 'ship') break;
         const id = lastFrame ? cycleFollow(followGroups(pack, replay, lastFrame, knownSide(s)), s.theater, s.followUnit, e.shiftKey ? -1 : 1) : null;
@@ -432,7 +485,7 @@ export function buildHud(d: HudDeps): Hud {
 
   const labelObstacles = (): PlotRect[] => {
     const bounds = canvas.getBoundingClientRect();
-    const floating = [readout, context, caption, scaleBarEl, hudToggles, forces.el, side, shipPanel.el, debriefEl, ...Object.values(menus)];
+    const floating = [readout, absent, context, caption, intro, scaleBarEl, hudToggles, forces.el, side, shipPanel.el, debriefEl, ...Object.values(menus)];
     return floating.flatMap((el) => {
       if (el.hidden || !el.getClientRects().length || getComputedStyle(el).display === 'none') return [];
       const r = el.getBoundingClientRect();
@@ -443,13 +496,15 @@ export function buildHud(d: HudDeps): Hud {
   let lastTallyT = -1;
   let lastPlaying: boolean | null = null;
   return {
-    root, canvas, labels, plotInsets, labelObstacles,
+    root, canvas, labels, sheets: () => narrow.matches, plotInsets, labelObstacles,
     render(s, live) {
       lastFrame = live.frame;
       const t = live.frame.t;
       root.dataset.scale = s.scale;
       root.dataset.camera = s.camera;
       root.dataset.drawer = s.drawer;
+      intro.hidden = !s.intro || !!live.notice;
+      root.dataset.intro = String(!intro.hidden);
       const ship = s.scale === 'ship';
       // Top bar.
       setText(clockT, fmtClock(t));
@@ -481,7 +536,7 @@ export function buildHud(d: HudDeps): Hud {
       const only = knownSide(s);
       forces.render(live.frame, only);
       log.render(t, s.logSide, only);
-      inspector.render(s.selectedShip, t);
+      inspector.render(s.selectedShip, t, live.frame);
       forces.el.hidden = ship;
       side.hidden = ship;
       shipPanel.el.hidden = !ship;
@@ -496,17 +551,27 @@ export function buildHud(d: HudDeps): Hud {
         setText(shotName, shot.label);
         setText(shotDesc, shot.desc);
       } else {
-        const followed = s.follow && s.scale !== 'ship'
-          ? followLabel(replay, followSubjects(replay, d.shots, t, s.selectedShip, knownSide(s), s.followUnit, s.theater))
+        const inSystem = (id: string) => live.frame.unitCount[replay.units.findIndex((u) => u.id === id)] > 0;
+        const followed = following(s)
+          ? followLabel(replay, followSubjects(replay, d.shots, t, s.selectedShip, knownSide(s), s.followUnit, s.theater).filter(inSystem))
           : null;
         setText(shotNo, followed ? `Free camera · following ${followed}` : 'Free camera');
         setText(shotName, s.scale === 'system' ? 'System overview' : 'Engagement');
-        setText(shotDesc, 'Drag to orbit, scroll to zoom, right-drag to pan. Click a ship to inspect it, double-click to follow it. Press Director to return to the shot list.');
+        setText(shotDesc, gestures);
+      }
+      resume.hidden = !!shot || d.shots.length === 0;
+      const away = s.absentUnit === null || ship ? undefined : replay.units.find((u) => u.id === s.absentUnit);
+      absent.hidden = !away || live.frame.unitCount[away.idx] > 0;
+      if (away && !absent.hidden) {
+        const why = absence(away, t, replay.duration_s);
+        setText(absentText, why.text);
+        absentJump.hidden = why.jump === null;
+        if (why.jump !== null) setText(absentJump, `Jump to ${fmtClock(why.jump)}`);
       }
       const readoutLine = ship ? live.scaleNote : s.scale === 'engagement' ? live.samplingText ?? '' : '';
       setText(readoutText, readoutLine);
       readoutNote.hidden = !ship;
-      readout.hidden = !readoutLine && !ship;
+      readout.hidden = (!readoutLine && !ship) || !absent.hidden;
       const bar = live.kmPerPx ? scaleBar(live.kmPerPx) : null;
       scaleBarEl.hidden = !bar;
       if (bar) {
@@ -516,10 +581,10 @@ export function buildHud(d: HudDeps): Hud {
       }
       // Context tools.
       contextSystem.hidden = s.scale !== 'system';
-      contextBattle.hidden = s.scale !== 'engagement';
+      contextBattle.hidden = ship;
       contextShip.hidden = !ship;
-      for (const p of presetButtons) toggleClass(p.el, 'active', s.systemFocus === p.id && s.camera === 'free');
-      toggleClass(followBtn, 'active', s.follow && s.camera === 'free');
+      for (const p of presetButtons) toggleClass(p.el, 'active', s.systemFocus === p.id && s.camera === 'free' && !s.systemFollow);
+      toggleClass(followBtn, 'active', following(s) && s.camera === 'free');
       if (!contextBattle.hidden) {
         renderFollowOptions(followGroups(pack, replay, live.frame, only));
         const value = s.followUnit ?? '';
@@ -549,7 +614,10 @@ export function buildHud(d: HudDeps): Hud {
       next.disabled = nextPhase(d.marks, t) === null;
       const speedValue = s.speed === 'auto' ? 'auto' : String(s.speed);
       if (speed.value !== speedValue) speed.value = speedValue;
-      toggleClass(director, 'on', s.camera === 'director');
+      for (const [button, id] of [[director, 'director'], [free, 'free']] as const) {
+        toggleClass(button, 'on', s.camera === id);
+        setAttr(button, 'aria-pressed', String(s.camera === id));
+      }
       for (const [id, button] of Object.entries(menuButtons)) {
         setAttr(button, 'aria-expanded', String(s.menu === id));
         toggleClass(button, 'on', s.menu === id);
@@ -573,6 +641,7 @@ export function buildHud(d: HudDeps): Hud {
     },
     dispose() {
       layoutObserver.disconnect();
+      unsubscribeIntro();
       narrow.removeEventListener('change', d.onLayoutChange);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);

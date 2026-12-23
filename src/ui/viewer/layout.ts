@@ -15,3 +15,14 @@ export function occupiedPlotInsets(plot: PlotRect, occupied: PlotOccupancy[], ga
   }
   return insets;
 }
+
+/** Where on a range input a pointer lands, 0 to 1: the thumb's centre travels between half-thumb insets. */
+export function sliderFraction(x: number, width: number, thumb = 16): number {
+  return width > thumb ? Math.min(1, Math.max(0, (x - thumb / 2) / (width - thumb))) : 0;
+}
+
+/** Centre for a bubble over x that keeps it inside the viewport. */
+export function bubbleLeft(x: number, width: number, viewport: number, margin = 8): number {
+  const half = width / 2 + margin;
+  return viewport < 2 * half ? viewport / 2 : Math.min(viewport - half, Math.max(half, x));
+}

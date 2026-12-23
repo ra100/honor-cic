@@ -18,7 +18,7 @@ import { clear, h } from '../dom';
 import { CATALOG_HREF } from '../router';
 import { createStore, type Store } from '../store';
 import { buildHud, type Live } from './hud';
-import { advance, autoSpeed, eventIndex, initialState, knownSide, perceivedSelection, phaseMarks, type ViewerState } from './model';
+import { advance, autoSpeed, eventIndex, followUnitPatch, following, initialState, knownSide, perceivedSelection, phaseMarks, type ViewerState } from './model';
 import { watchReducedMotion } from './motion';
 import { continuousScene, renderScheduler } from './scheduler';
 
@@ -190,7 +190,7 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () 
     if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
     const r = hud.canvas.getBoundingClientRect();
     const hit = views.get(store.get().scale)?.pick(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
-    if (hit !== null && hit !== undefined) store.set({ selectedShip: hit, selectedClass: null, menu: 'none' });
+    if (hit !== null && hit !== undefined) store.set({ selectedShip: hit, selectedClass: null, menu: 'none', ...(hud.sheets() ? { drawer: 'card' as const } : {}) });
   };
   // Site A: double-click a ship to follow it with the free camera.
   const onDoubleClick = (e: MouseEvent) => {
@@ -199,7 +199,8 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () 
     const r = hud.canvas.getBoundingClientRect();
     const hit = views.get(s.scale)?.pick(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
     if (hit !== null && hit !== undefined) {
-      store.set({ selectedShip: hit, selectedClass: null, camera: 'free', follow: true, followUnit: replay.units[replay.ships[hit].unit]?.id ?? null, menu: 'none' });
+      const unit = replay.units[replay.ships[hit].unit];
+      store.set({ selectedShip: hit, selectedClass: null, menu: 'none', drawer: 'none', ...followUnitPatch(s.scale, unit, frame.unitCount[unit.idx] > 0) });
     }
   };
   hud.canvas.addEventListener('pointerdown', onPointerDown);
@@ -225,6 +226,10 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () 
       store.set({ selectedShip: known });
       s = store.get();
     }
+    if (s.drawer === 'card' && s.selectedShip === null) store.set({ drawer: 'none' });
+    // Once the fleet asked for is there, the "not in the system" notice has done its job.
+    if (s.absentUnit !== null && replay.units.some((u) => u.id === s.absentUnit && frame.unitCount[u.idx] > 0)) store.set({ absentUnit: null });
+    s = store.get();
 
     let directorMoving = false;
     let followed: number | null = null;
@@ -250,7 +255,7 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () 
       views.get(s.scale)?.setPose(rig.eye, rig.target);
     } else {
       prevShot = null;
-      if (s.follow && s.scale !== 'ship') {
+      if (following(s)) {
         const ids = followSubjects(replay, shots, s.t, s.selectedShip, knownSide(s), s.followUnit, s.theater);
         const c = subjectCentroid(replay, frame, ids);
         if (c) views.get(s.scale)?.followTarget(c);

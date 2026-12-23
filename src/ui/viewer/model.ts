@@ -1,7 +1,7 @@
 import { formatLabelled, type SourceValue } from '../../core/evidence';
 import {
   lacCountAt, logUntil, shipStatusAt, STATUS_TEXT, ShipStatus, SUBSYSTEM_TEXT, SUBSYSTEMS, subsystemsAt, unitPresent,
-  type Frame, type LogEntry, type Replay,
+  type Frame, type LogEntry, type Replay, type UnitTrack,
 } from '../../core/replay';
 import type { ScenarioPack } from '../../core/schema';
 import type { TechRegistry } from '../../core/tech';
@@ -23,10 +23,14 @@ export interface ViewerState {
   speed: Speed;
   scale: ScaleId;
   camera: 'director' | 'free';
-  /** Free camera keeps moving with the followed unit, the selected fleet or the current engagement. */
+  /** In Engagement the free camera keeps moving with the followed unit, the selected fleet or the current engagement. */
   follow: boolean;
+  /** The same for the System view, kept apart so its presets never switch off Engagement's Follow. */
+  systemFollow: boolean;
   /** Unit id picked to follow; null follows the selected ship's fleet or the current engagement. */
   followUnit: string | null;
+  /** A fleet the user asked to follow while it is not in the system; the dock says when it is. */
+  absentUnit: string | null;
   theater: string;
   layers: Record<LayerId, boolean>;
   perceived: { enabled: boolean; side: string };
@@ -42,26 +46,55 @@ export interface ViewerState {
   fireStartedAt: number | null;
   reducedMotion: boolean;
   motionOverride: boolean | null;
-  /** Narrow screens: Forces or the CIC log as a sheet. */
   /** Narrow screens: which panel is open as a bottom sheet. */
-  drawer: 'none' | 'forces' | 'log' | 'ship';
+  drawer: 'none' | 'forces' | 'log' | 'ship' | 'card';
   menu: 'none' | 'shots' | 'layers' | 'key';
+  /** The start card is up: the first thing shown, gone after any choice or input. */
+  intro: boolean;
 }
 
 export function initialState(pack: ScenarioPack, reducedMotion: boolean): ViewerState {
   const hasShots = pack.meta.shots.length > 0;
   return {
-    t: 0, playing: false, speed: 'auto', scale: hasShots ? pack.meta.shots[0].scale : 'engagement', camera: hasShots ? 'director' : 'free', follow: true, followUnit: null,
+    t: 0, playing: false, speed: 'auto', scale: hasShots ? pack.meta.shots[0].scale : 'engagement', camera: hasShots ? 'director' : 'free', follow: true, systemFollow: false, followUnit: null, absentUnit: null,
     theater: hasShots ? pack.meta.shots[0].theater : pack.meta.theaters[0].id, layers: { ...DEFAULT_LAYERS },
     perceived: { enabled: false, side: pack.meta.sides[0].id }, density: 4, selectedShip: null, selectedClass: null,
     logSide: 'all',
     systemFocus: 'primary', shipRoll: false, shipPods: true, shipSails: false, fireStartedAt: null,
-    reducedMotion, motionOverride: null, drawer: 'none', menu: 'none',
+    reducedMotion, motionOverride: null, drawer: 'none', menu: 'none', intro: true,
   };
 }
 
+type FollowState = Pick<ViewerState, 'scale' | 'follow' | 'systemFollow'>;
+/** Whether the current view's free camera follows; Ship detail never does. */
+export const following = (s: FollowState): boolean => (s.scale === 'system' ? s.systemFollow : s.scale === 'engagement' && s.follow);
+/** Turns Follow on or off for one view only, and takes the free camera. */
+export const setFollowing = (scale: ScaleId, on: boolean): Partial<ViewerState> =>
+  ({ camera: 'free', absentUnit: null, ...(scale === 'system' ? { systemFollow: on } : { follow: on }) });
+
+/** Follow a unit that is in the system now; for one that is not, leave the camera alone and explain. */
+export function followUnitPatch(scale: ScaleId, u: UnitTrack, present: boolean): Partial<ViewerState> {
+  if (!present) return { absentUnit: u.id, drawer: 'none' };
+  return { ...setFollowing(scale, true), followUnit: u.id, theater: u.theater };
+}
+
+/** Why a unit cannot be followed at t, and the nearest moment it can be. */
+export function absence(u: UnitTrack, t: number, duration: number): { text: string; jump: number | null } {
+  if (t < u.tAppear) {
+    const joins = u.tAppear <= duration;
+    return { text: joins ? `${u.name} is not in the system yet` : `${u.name} does not arrive during this replay`, jump: joins ? u.tAppear : null };
+  }
+  if (t >= u.tDepart) return { text: `${u.name} has left the system`, jump: Math.max(0, u.tAppear) };
+  return { text: `${u.name} has nothing left to follow`, jump: Math.max(0, u.tAppear) };
+}
+
+const INTRO_ENDS = ['t', 'playing', 'camera', 'menu', 'drawer', 'selectedShip', 'perceived'] as const;
+/** Any choice or input puts the start card away. */
+export const endsIntro = (next: ViewerState, prev: ViewerState): boolean => 
+  next.intro && (INTRO_ENDS.some((k) => next[k] !== prev[k]) || (next.camera === 'free' && next.scale !== prev.scale));
+
 export function scaleSelection(scale: ScaleId): Partial<ViewerState> {
-  return { scale, camera: 'free', drawer: 'none', menu: 'none', fireStartedAt: null };
+  return { scale, camera: 'free', absentUnit: null, drawer: 'none', menu: 'none', fireStartedAt: null };
 }
 
 export function shipClassId(r: Replay, s: Pick<ViewerState, 'selectedShip' | 'selectedClass'>): string | null {
@@ -193,6 +226,18 @@ export interface InspectorModel {
   subsystems: Array<{ label: string; ok: boolean; text: string }>; hits: number; equipment: string[]; figures: Figure[];
 }
 
+/** Hits landed by time t; the total for the whole battle would give the outcome away. */
+export function hitsBy(times: number[], t: number): number {
+  let lo = 0;
+  let hi = times.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (times[mid] <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 export function inspectorModel(pack: ScenarioPack, tech: TechRegistry, r: Replay, ship: number, t: number): InspectorModel {
   const s = r.ships[ship];
   const cls = tech.classes[s.classId];
@@ -208,7 +253,7 @@ export function inspectorModel(pack: ScenarioPack, tech: TechRegistry, r: Replay
     subsystems: SUBSYSTEMS.map((k) => ({
       label: SUBSYSTEM_TEXT[k], ok: sub[k] > 0, text: sub[k] >= 1 ? 'intact' : sub[k] > 0 ? `${Math.round(sub[k] * 100)}%` : 'lost',
     })),
-    hits: s.hitCount,
+    hits: hitsBy(s.hitTimes, t),
     equipment: s.equipment,
     figures: cls
       ? [

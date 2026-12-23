@@ -6,7 +6,7 @@ import { clear, h } from '../dom';
 import { fmtClock } from '../format';
 import type { Store } from '../store';
 import { forceUnits } from './hud-model';
-import { inspectorModel, logModel, logVisible, scaleSelection, sourceText, type ViewerState } from './model';
+import { followUnitPatch, inspectorModel, logModel, logVisible, scaleSelection, sourceText, type ViewerState } from './model';
 
 const LOG_LIMIT = 300;
 const MAJOR = new Set(['loss', 'surrender', 'transit', 'signal', 'arrival']);
@@ -28,6 +28,7 @@ export function evButton(value: string, source: string): HTMLElement {
 export class ForcesPanel {
   readonly el: HTMLElement;
   private readonly body: HTMLElement;
+  private present: boolean[] = [];
   private sig = '';
 
   constructor(private readonly pack: ScenarioPack, private readonly replay: Replay, private readonly store: Store<ViewerState>) {
@@ -36,6 +37,7 @@ export class ForcesPanel {
   }
 
   render(frame: Frame, only: string | null = null): void {
+    this.present = Array.from(frame.unitCount, (n) => n > 0);
     const units = forceUnits(this.pack, this.replay, frame, only);
     const sig = JSON.stringify([only, units.map((u) => [u.dormant, u.limit, u.bars.map((b) => [b.ok, b.crippled])])]);
     if (sig === this.sig) return;
@@ -46,7 +48,10 @@ export class ForcesPanel {
         h('div', { class: 'fleet-h' },
           h('button', {
             class: 'fleet-n', type: 'button', title: `Follow ${u.name}`,
-            onclick: () => this.store.set({ selectedShip: u.firstShip, selectedClass: null, theater: u.theater, camera: 'free', follow: true, followUnit: u.id }),
+            onclick: () => {
+              const patch = followUnitPatch(this.store.get().scale, this.replay.units[u.idx], this.present[u.idx]);
+              this.store.set({ ...patch, ...(patch.absentUnit ? {} : { selectedShip: u.firstShip, selectedClass: null }) });
+            },
           }, u.name),
           u.limit ? h('span', { class: 'num note-star' }, u.limit) : null),
         u.commander ? h('div', { class: 'fleet-c' }, u.commander) : null,
@@ -122,6 +127,7 @@ const PILL: Record<ShipStatus, string> = {
 /** Site A inspector card for the selected ship (A report §7.5). */
 export class InspectorPanel {
   readonly el: HTMLElement;
+  private present = false;
   private sig = '';
 
   constructor(
@@ -133,7 +139,7 @@ export class InspectorPanel {
     this.el = h('section', { id: 'inspector', 'aria-label': 'Selected ship', hidden: true });
   }
 
-  render(ship: number | null, t: number): void {
+  render(ship: number | null, t: number, frame: Frame): void {
     if (ship === null) {
       this.el.hidden = true;
       this.sig = '';
@@ -141,6 +147,7 @@ export class InspectorPanel {
     }
     const m = inspectorModel(this.pack, this.tech, this.replay, ship, t);
     const s = this.replay.ships[ship];
+    this.present = frame.unitCount[s.unit] > 0;
     const status = shipStatusAt(this.replay, s, t);
     const sig = JSON.stringify([ship, m.status, m.subsystems.map((x) => x.text), m.hits]);
     if (sig === this.sig) return;
@@ -151,7 +158,7 @@ export class InspectorPanel {
     this.el.append(
       h('div', { class: 'ins-h' },
         h('div', null, h('div', { class: 'ins-name' }, m.name), h('div', { class: 'ins-cls' }, `${m.className} · ${unit?.name ?? m.side}`)),
-        h('button', { class: 'x', type: 'button', 'aria-label': 'Clear selection', onclick: () => this.store.set({ selectedShip: null }) }, '×')),
+        h('button', { class: 'x', type: 'button', 'aria-label': 'Clear selection', onclick: () => this.store.set({ selectedShip: null, ...(this.store.get().drawer === 'card' ? { drawer: 'none' as const } : {}) }) }, '×')),
       h('div', { class: 'ins-state' }, h('span', { class: `pill ${PILL[status]}` }, STATUS_TEXT[status]), h('span', null, `${m.hits.toLocaleString('en-US')} hits taken`)),
       h('ul', null,
         m.subsystems.filter((x) => !x.ok || x.text !== 'intact').map((x) => h('li', { class: 'lost' }, `${x.label}: ${x.text}`)),
@@ -159,7 +166,7 @@ export class InspectorPanel {
         m.equipment.length ? h('li', null, `Equipment: ${m.equipment.join(', ')}`) : null,
         h('li', { class: 'note' }, m.nameNote)),
       h('div', { class: 'ins-btns' },
-        h('button', { class: 'tb', type: 'button', onclick: () => this.store.set({ camera: 'free', follow: true, followUnit: unit?.id ?? null, theater: unit?.theater ?? this.store.get().theater }) }, 'Follow'),
+        h('button', { class: 'tb', type: 'button', onclick: () => { if (unit) this.store.set({ drawer: 'none', ...followUnitPatch(this.store.get().scale, unit, this.present) }); } }, 'Follow'),
         h('button', { class: 'tb', type: 'button', onclick: () => this.store.set({ ...scaleSelection('ship'), selectedClass: null }) }, 'Ship detail')),
     );
   }

@@ -245,10 +245,12 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 #dock { left: var(--gutter); bottom: 74px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: min(720px, calc(100% - 2 * var(--gutter) - 140px)); }
 .viewer[data-scale='ship'] #dock { bottom: 70px; }
 #caption, #readout { pointer-events: none; }
-#caption { max-width: min(560px, 100%); padding: 0 0 0 12px; border-left: 2px solid var(--amber); }
+#caption { display: flex; align-items: center; gap: 14px; max-width: min(620px, 100%); padding: 0 0 0 12px; border-left: 2px solid var(--amber); }
 #caption .shot-no { font: 500 10.5px/1.4 var(--f-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
 #caption .shot-name { font: 600 17px/1.3 var(--f-display); letter-spacing: 0.02em; color: #f2f8ff; text-shadow: 0 0 10px #000; }
 #caption .shot-desc { font-size: 13px; color: #b9cadb; line-height: 1.4; max-width: 62ch; text-shadow: 0 0 6px #000, 0 0 2px #000; margin-top: 2px; }
+#caption .resume { pointer-events: auto; flex: none; color: var(--amber); border-color: rgba(255, 179, 0, 0.45); }
+#absent { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: var(--glass-hi); border: 1px solid rgba(255, 179, 0, 0.45); font-size: 13px; }
 #caption.free { border-left-color: var(--wedge); }
 #caption.free .shot-no { color: var(--wedge); }
 #readout { max-width: 100%; padding-left: 14px; font-size: 12px; color: #c4d4df; text-shadow: 0 0 6px #000; }
@@ -276,6 +278,7 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 #scalebar span { font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-dim); text-shadow: 0 0 6px #000; }
 
 /* Site B context tools. */
+#context { display: grid; gap: 6px; }
 .ctx-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ctx, .ctx-select {
   height: 30px; padding: 0 11px; border: 1px solid #2b3e4c; border-radius: 4px; background: rgba(8, 18, 28, 0.85); color: #c8d8e3;
@@ -295,7 +298,7 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 .scrub { position: relative; flex: 1 1 auto; min-width: 120px; height: 32px; }
 .scrub .phases { position: absolute; left: 0; right: 0; top: 7px; height: 18px; display: flex; }
 .scrub .phases div { position: relative; height: 100%; border-left: 1px solid rgba(255, 179, 0, 0.35); background: rgba(120, 190, 255, 0.05); overflow: hidden; }
-.scrub .phases div span { position: absolute; left: 5px; top: 2px; font: 500 9.5px/1.4 var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; }
+.scrub .phases div span { position: absolute; left: 5px; top: 2px; font: 500 9.5px/1.4 var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); white-space: nowrap; right: 2px; overflow: hidden; text-overflow: ellipsis; }
 .scrub .fill { position: absolute; left: 0; top: 7px; height: 18px; background: linear-gradient(to right, rgba(0, 210, 255, 0.10), rgba(0, 210, 255, 0.22)); pointer-events: none; }
 .scrub .ticks { position: absolute; left: 0; right: 0; top: 21px; height: 4px; pointer-events: none; }
 .scrub .ticks i { position: absolute; top: 0; width: 1px; height: 4px; }
@@ -305,6 +308,30 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 .scrub .head { position: absolute; top: 3px; width: 2px; height: 26px; background: #fff; box-shadow: 0 0 8px var(--wedge); pointer-events: none; transform: translateX(-1px); }
 .scrub input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 #hudToggles { display: none; }
+.scrub .bubble {
+  position: absolute; bottom: 34px; transform: translateX(-50%); pointer-events: none; white-space: nowrap; padding: 5px 9px; z-index: 3;
+  background: #0b1424; border: 1px solid var(--hair-hi); font-size: 12.5px; color: var(--ink);
+}
+.scrub .bubble b { font: 500 12px/1.3 var(--f-display); margin-right: 8px; }
+.scrub .bubble .num { color: var(--ink-dim); font-size: 12px; }
+.camera-switch { display: flex; flex: none; }
+.camera-switch .tb + .tb { margin-left: -1px; }
+.camera-switch .tb:not(.on) { color: var(--ink-dim); }
+.camera-switch .tb.on { position: relative; background: rgba(255, 179, 0, 0.12); }
+
+/* Start card: two ways into the battle over an otherwise clear plot. */
+#intro { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 2 * var(--gutter))); padding: 18px 20px 14px; z-index: 4; background: rgba(4, 9, 20, 0.88); pointer-events: auto; }
+#intro h2 { font-size: 20px; color: #eef6ff; }
+#intro .summary { margin: 6px 0 14px; color: #b9cadb; }
+#intro .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { text-align: left; padding: 12px 14px; background: var(--glass-hi); border: 1px solid var(--hair-hi); color: var(--ink); }
+.choice:hover { border-color: var(--wedge); }
+.choice.primary { border-color: rgba(0, 210, 255, 0.6); background: rgba(0, 210, 255, 0.12); }
+.choice b { display: block; font: 600 15px/1.3 var(--f-display); letter-spacing: 0.03em; }
+.choice.primary b { color: var(--wedge); }
+.choice span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-dim); }
+#intro .help { margin: 12px 0 0; }
+.viewer[data-intro='true'] :is(#forces, #side, #dock, #scalebar, #hudToggles) { display: none; }
 
 /* Menus (Site A §7.8). */
 .menu { position: absolute; bottom: 56px; right: var(--gutter); width: 320px; max-height: min(70%, 560px); overflow: auto; padding: 10px 12px 12px; z-index: 5; scrollbar-width: thin; }
@@ -373,13 +400,14 @@ dialog .notes { font-size: 0.875rem; }
   .tally .split { display: none; }
   #hudToggles { display: flex; flex-direction: column; align-items: stretch; gap: 6px; right: var(--gutter); top: calc(var(--plot-top, 170px) + 2px); }
   #forces, #side, .object-panel { display: none; }
-  .viewer[data-drawer='forces'] #forces, .viewer[data-drawer='log'] #side, .viewer[data-drawer='ship'] .object-panel {
+  .viewer[data-drawer='forces'] #forces, .viewer:is([data-drawer='log'], [data-drawer='card']) #side, .viewer[data-drawer='ship'] .object-panel {
     display: flex; flex-direction: column; left: 8px; right: 8px; width: auto; top: auto; bottom: 64px; max-height: 52%;
   }
   .viewer[data-drawer='forces'] #forces, .viewer[data-drawer='ship'] .object-panel { display: block; overflow: auto; }
   .viewer[data-drawer='forces'] :is(#dock, #scalebar),
-  .viewer[data-drawer='log'] :is(#dock, #scalebar),
+  .viewer:is([data-drawer='log'], [data-drawer='card']) :is(#dock, #scalebar),
   .viewer[data-drawer='ship'] :is(#dock, #scalebar) { display: none; }
+  .viewer[data-drawer='card'] #logWrap { display: none; }
   #dock, .viewer[data-scale='ship'] #dock { bottom: 64px; gap: 8px; }
   #caption .shot-desc { display: none; }
   #scalebar { bottom: 58px; }
@@ -399,7 +427,16 @@ dialog .notes { font-size: 0.875rem; }
   select.tb { min-width: 64px; }
   .ctx { height: 28px; padding: 0 8px; font-size: 12px; }
   .ctx-select { flex: 1 1 100%; min-width: 0; height: 28px; font-size: 12px; }
-  .viewer[data-drawer='forces'] #forces, .viewer[data-drawer='log'] #side, .viewer[data-drawer='ship'] .object-panel { bottom: 92px; }
+  .viewer[data-drawer='forces'] #forces, .viewer:is([data-drawer='log'], [data-drawer='card']) #side, .viewer[data-drawer='ship'] .object-panel { bottom: 92px; }
+  #intro .choices { grid-template-columns: 1fr; }
+  /* One row down to 390 px: the camera switch took the slack. */
+  #transport { column-gap: 4px; }
+  #transport > .tb { padding: 0 5px; letter-spacing: 0.03em; }
+  #transport select.tb { min-width: 54px; padding-right: 18px; }
+  .camera-switch .tb { padding: 0 5px; letter-spacing: 0.03em; }
+  .follow-row { flex-wrap: nowrap; }
+  .follow-row .ctx-select { flex: 1 1 0; }
+  #context { width: 100%; }
   #dock, .viewer[data-scale='ship'] #dock { bottom: 92px; max-width: calc(100% - 2 * var(--gutter)); }
   #readout { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .menu { bottom: 92px; max-height: calc(100% - var(--plot-top, 170px) - 100px); }

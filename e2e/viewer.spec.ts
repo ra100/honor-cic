@@ -50,7 +50,7 @@ test('Manticore opens in the director inside the Site A console', async ({ page,
   const errors = watchErrors(page);
   await openBattle(page, 'manticore');
   await expect(page.locator('.ident h1')).toHaveText('Battle of Manticore');
-  await expect(page.getByRole('button', { name: 'Director' })).toHaveClass(/\bon\b/);
+  await expect(page.getByRole('button', { name: 'Director', exact: true })).toHaveClass(/\bon\b/);
   await expect(page.locator('#caption .shot-no')).toContainText('Shot 1.1');
   await expect(page.locator('.tallies .k').first()).toHaveText(/Missiles in space/i);
   if (!isMobile) {
@@ -63,6 +63,87 @@ test('Manticore opens in the director inside the Site A console', async ({ page,
   await page.locator('#log li').first().click();
   expect(await state<number>(page, 't')).toBeLessThan(120);
   expect(errors).toEqual([]);
+});
+
+test('the start card offers two ways in and goes away on input', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openBattle(page, 'manticore');
+  const intro = page.locator('#intro');
+  await expect(intro).toBeVisible();
+  await intro.getByRole('button', { name: 'Take the controls' }).click();
+  await expect(intro).toBeHidden();
+  expect(await state(page, 'camera')).toBe('free');
+  expect(await state(page, 'scale')).toBe('engagement');
+  await page.reload();
+  await page.locator('#intro').getByRole('button', { name: 'Watch the battle' }).click();
+  await expect(intro).toBeHidden();
+  expect(await state(page, 'camera')).toBe('director');
+  expect(await state(page, 'playing')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('the camera switch and Resume Director say who holds the camera', async ({ page }) => {
+  await openBattle(page, 'manticore');
+  const director = page.getByRole('button', { name: 'Director', exact: true });
+  const free = page.getByRole('button', { name: 'Free', exact: true });
+  await free.click();
+  await expect(free).toHaveAttribute('aria-pressed', 'true');
+  await expect(director).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Resume Director' }).click();
+  await expect(director).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Resume Director' })).toBeHidden();
+});
+
+test('a fleet that has not arrived offers a jump instead of a false follow', async ({ page, isMobile }) => {
+  await openBattle(page, 'manticore');
+  await page.getByRole('tab', { name: 'Engagement' }).click();
+  if (isMobile) await page.locator('#hudToggles').getByRole('button', { name: 'Forces' }).click();
+  await page.locator('#forces .fleet[data-unit="third-fleet"] .fleet-n').click();
+  expect(await state(page, 'followUnit')).toBeNull();
+  await expect(page.locator('#absent')).toContainText('Third Fleet is not in the system yet');
+  await page.locator('#absent').getByRole('button', { name: /Jump to/ }).click();
+  await expect(page.locator('#absent')).toBeHidden();
+  await expect(page.locator('#caption .shot-no')).toHaveText('Free camera · following Third Fleet');
+});
+
+test('system presets leave the Engagement view following', async ({ page }) => {
+  await openBattle(page, 'manticore');
+  await page.getByRole('tab', { name: 'System' }).click();
+  await expect(page.locator('#caption .shot-no')).toHaveText('Free camera');
+  await page.getByRole('button', { name: 'Outer orbits' }).click();
+  await page.getByRole('button', { name: 'Follow', exact: true }).click();
+  await expect(page.locator('#caption .shot-no')).toContainText('following');
+  await page.getByRole('button', { name: 'Outer orbits' }).click();
+  await expect(page.locator('#caption .shot-no')).toHaveText('Free camera');
+  await page.getByRole('tab', { name: 'Engagement' }).click();
+  await expect(page.locator('#caption .shot-no')).toContainText('following');
+});
+
+test('the timeline names the phase under the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover needs a mouse');
+  await openBattle(page, 'manticore');
+  const box = (await page.locator('.scrub').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
+  await expect(page.locator('.bubble')).toContainText('Apollo strike');
+  await page.mouse.move(box.x + box.width / 2, box.y - 200);
+  await expect(page.locator('.bubble')).toBeHidden();
+});
+
+test('phone: tapping a ship opens its card', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone project only');
+  await openBattle(page, 'manticore');
+  await page.getByRole('tab', { name: 'Engagement' }).click();
+  await setState(page, { t: 300 });
+  await settledRenderCount(page);
+  const box = (await page.locator('.plot').boundingBox())!;
+  for (let y = 0.45; y < 0.64 && await state(page, 'selectedShip') === null; y += 0.015) {
+    for (let x = 0.2; x < 0.8 && await state(page, 'selectedShip') === null; x += 0.05) await page.touchscreen.tap(box.x + box.width * x, box.y + box.height * y);
+  }
+  await expect(page.locator('#inspector')).toBeVisible();
+  await expect(page.locator('#inspector')).toContainText('0 hits taken');
+  await page.locator('#inspector').getByRole('button', { name: 'Clear selection' }).click();
+  await expect(page.locator('#side')).toBeHidden();
+  expect(await state(page, 'drawer')).toBe('none');
 });
 
 test('scale tabs switch between System, Engagement and Ship detail', async ({ page }) => {
@@ -209,6 +290,8 @@ test('phone: Forces, the log and class data open as sheets and nothing scrolls s
   await openBattle(page, 'manticore');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#intro')).toBeHidden();
   await page.locator('#hudToggles').getByRole('button', { name: 'Forces' }).click();
   await expect(page.locator('#forces')).toBeVisible();
   await page.locator('#hudToggles').getByRole('button', { name: 'Log' }).click();
