@@ -100,7 +100,7 @@ export const ShipEntryZ = z.object({
   equipment: z.array(z.enum(['keyhole', 'keyhole-ii'])).default([]),
   equipment_evidence: EvidenceZ.default('S'),
   hyper_readiness: z.enum(['powered-down', 'routine', 'standby', 'ready']).default('routine'),
-  overrides: z.record(SVNumZ).default({}),
+  overrides: z.record(z.string(), SVNumZ).default({}),
   note: z.string().optional(),
 }).strict();
 
@@ -136,7 +136,7 @@ export const FleetZ = z.object({
 }).strict();
 export const LacGroupZ = z.object({
   kind: z.literal('lac'), ...unitCommon,
-  classes: z.record(z.number().int().nonnegative()),
+  classes: z.record(z.string(), z.number().int().nonnegative()),
   class_evidence: EvidenceZ,
 }).strict();
 export const UnitDefZ = z.discriminatedUnion('kind', [FleetZ, LacGroupZ]);
@@ -189,7 +189,7 @@ export const OutcomeZ = z.object({
   counts: z.object({
     destroyed: n0, mission_kill: n0, degraded: n0, undamaged: n0, abandoned: n0, captured: n0, escaped: n0,
   }).strict(),
-  by_class: z.record(z.number().int().nonnegative()).nullable().default(null),
+  by_class: z.record(z.string(), z.number().int().nonnegative()).nullable().default(null),
   partial: z.boolean().default(false),
   escape: z.object({ via: z.literal('hyper'), readiness_from: TimeRefZ }).strict().nullable().default(null),
 }).strict();
@@ -219,7 +219,7 @@ export const EventZ = z.discriminatedUnion('type', [
 const TimelineFileZ = z.object({ events: z.array(EventZ) }).strict();
 
 /** Changes one event may take: any of its own fields except what identifies it. `totals` merges, the rest replace. */
-const ChangeZ = z.record(z.unknown()).refine((c) => !('id' in c) && !('type' in c), 'a change cannot rename or retype an event');
+const ChangeZ = z.record(z.string(), z.unknown()).refine((c) => !('id' in c) && !('type' in c), 'a change cannot rename or retype an event');
 
 /**
  * A non-canon variation of a battle, as data: what is taken out, changed or added, and from when the solver decides
@@ -240,11 +240,11 @@ export const WhatIfZ = z.object({
   reroll: z.boolean().default(false),
   remove: z.array(z.string()).default([]),
   remove_units: z.array(z.string()).default([]),
-  change: z.record(ChangeZ).default({}),
+  change: z.record(z.string(), ChangeZ).default({}),
   add: z.array(EventZ).default([]),
   /** Equipment given to every ship of a fleet whose class can carry it. */
-  equip: z.record(ShipEntryZ.shape.equipment.removeDefault()).default({}),
-  phases: z.record(z.object({ label: z.string(), short: z.string().optional() }).strict()).default({}),
+  equip: z.record(z.string(), ShipEntryZ.shape.equipment.removeDefault()).default({}),
+  phases: z.record(z.string(), z.object({ label: z.string(), short: z.string().optional() }).strict()).default({}),
 }).strict();
 const WhatIfFileZ = z.object({ what_ifs: z.array(WhatIfZ) }).strict();
 export type WhatIf = z.infer<typeof WhatIfZ>;
@@ -408,7 +408,7 @@ function whatIfErrors(p: ScenarioPack): string[] {
 
 export function parsePack(raw: RawPack): ParseResult {
   const errors: string[] = [];
-  const take = <T>(file: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>, data: unknown): T | null => {
+  const take = <T>(file: string, schema: z.ZodType<T>, data: unknown): T | null => {
     const r = schema.safeParse(data);
     if (r.success) return r.data;
     for (const issue of r.error.issues) errors.push(`${file}: ${issue.path.join('.') || '(root)'}: ${issue.message}`);
