@@ -165,14 +165,14 @@ export function shotsFor(pack: ScenarioPack, replay: Replay): DirectorShot[] {
     }
     const flight = first.tLaunch + Math.max(8, Math.min(40, (firstArrival - first.tLaunch) * 0.18));
     if (flight < firstArrival - 12) {
-      addShot(eventShot(`flight:${event.id}`, 'flight', flight, [from.id, to.id], to.theater, { planId: event.id, packets: firstWave }, 'Macro wide · missiles in flight',
+      addShot(eventShot(`flight:${event.id}`, 'flight', flight, [from.id, to.id], to.theater, { planId: event.id, packets: firstWave }, `Macro wide · missiles from ${from.name}`,
         `${fmtCount(missiles(firstWave))} missiles from ${from.name} close on ${to.name}; first arrivals in ${fmtDuration(firstArrival - flight)}.`));
     }
     if (!shots.some((s) => s.kind === 'impact' && s.focus?.planId === event.id)) {
       addShot(eventShot(`impact:${event.id}`, 'impact', Math.max(first.tLaunch, firstArrival - 8), [to.id], to.theater, { planId: event.id, packets: firstWave }, `Close · ${to.name} under fire`,
         `${fmtCount(missiles(firstWave))} missiles run into the counter-missiles and point defense of ${to.name}.`));
     }
-    addShot(eventShot(`aftermath:${event.id}`, 'aftermath', lastArrival + 1, [to.id], to.theater, { planId: event.id }, 'Wide · after the first wave', lossesText(to, lastArrival + 1)));
+    addShot(eventShot(`aftermath:${event.id}`, 'aftermath', lastArrival + 1, [to.id], to.theater, { planId: event.id }, `Wide · ${to.name} after the first wave`, lossesText(to, lastArrival + 1)));
   }
   shots.sort((a, b) => a.t0 - b.t0 || a.id.localeCompare(b.id));
   const budget = 40;

@@ -93,6 +93,15 @@ const INTRO_ENDS = ['t', 'playing', 'camera', 'menu', 'drawer', 'selectedShip', 
 export const endsIntro = (next: ViewerState, prev: ViewerState): boolean => 
   next.intro && (INTRO_ENDS.some((k) => next[k] !== prev[k]) || (next.camera === 'free' && next.scale !== prev.scale));
 
+/** Whose picture the plot shows: the truth, one commander's sensor picture, or that picture drawn over the truth. */
+export type Viewpoint = 'actual' | `sees:${string}` | `compare:${string}`;
+export const viewpoint = (s: Pick<ViewerState, 'perceived' | 'layers'>): Viewpoint =>
+  (s.perceived.enabled ? `sees:${s.perceived.side}` : s.layers.commander ? `compare:${s.perceived.side}` : 'actual');
+export function viewpointPatch(s: Pick<ViewerState, 'perceived' | 'layers'>, v: Viewpoint): Partial<ViewerState> {
+  const [mode, side] = v.split(':');
+  return { perceived: { enabled: mode === 'sees', side: side ?? s.perceived.side }, layers: { ...s.layers, commander: mode === 'compare' } };
+}
+
 export function scaleSelection(scale: ScaleId): Partial<ViewerState> {
   return { scale, camera: 'free', absentUnit: null, drawer: 'none', menu: 'none', fireStartedAt: null };
 }

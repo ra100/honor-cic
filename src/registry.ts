@@ -6,6 +6,9 @@ import { formatIssues, validateStatic } from './core/validate';
 const jsonFiles = import.meta.glob('/scenarios/*/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const noteFiles = import.meta.glob('/scenarios/*/notes.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 
+/** Optional catalog picture: scenarios/<id>/cover.jpg, 16:9. */
+const coverFiles = import.meta.glob('/scenarios/*/cover.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
 type FileKey = 'meta' | 'bodies' | 'forces' | 'timeline';
 
 export function rawPacks(): Record<string, RawPack> {
@@ -32,6 +35,8 @@ export interface CatalogEntry {
   location: string;
   summary: string;
   stub: boolean;
+  starter: boolean;
+  cover: string | null;
   sides: Array<{ id: string; name: string; color: string }>;
   /** Share of P and W labels across the pack's values and events, 0..1. */
   evidence: number;
@@ -47,7 +52,7 @@ function brokenEntry(id: string, raw: RawPack, errors: string[]): CatalogEntry {
     date: null, dateEvidence: null,
     year_pd: typeof meta.year_pd === 'number' ? meta.year_pd : null,
     location: typeof meta.location === 'string' ? meta.location : '',
-    summary: '', stub: false, sides: [], evidence: 0, ok: false, errors,
+    summary: '', stub: false, starter: false, cover: null, sides: [], evidence: 0, ok: false, errors,
   };
 }
 
@@ -65,7 +70,8 @@ export function listScenarios(): CatalogEntry[] {
       ];
       return {
         id, title: p.meta.title, date: p.meta.date.value, dateEvidence: p.meta.date.evidence, year_pd: p.meta.year_pd,
-        location: p.meta.location, summary: p.meta.summary, stub: p.meta.stub, sides: p.meta.sides,
+        location: p.meta.location, summary: p.meta.summary, stub: p.meta.stub, starter: p.meta.starter,
+        cover: coverFiles[`/scenarios/${id}/cover.jpg`] ?? null, sides: p.meta.sides,
         evidence: evidenceScore(labels), ok: true, errors: [],
       };
     })

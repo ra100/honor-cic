@@ -18,6 +18,7 @@ import { clear, h } from '../dom';
 import { CATALOG_HREF } from '../router';
 import { createStore, type Store } from '../store';
 import { buildHud, type Live } from './hud';
+import { momentHref, momentState } from './link';
 import { advance, autoSpeed, eventIndex, followUnitPatch, following, initialState, knownSide, perceivedSelection, phaseMarks, type ViewerState } from './model';
 import { watchReducedMotion } from './motion';
 import { continuousScene, renderScheduler } from './scheduler';
@@ -28,6 +29,7 @@ declare global {
 
 const WEBGL_TEXT = 'This viewer needs WebGL. Turn on hardware acceleration or try another browser.';
 const SCRUB_CUT_S = 30;
+const ADDRESS_MS = 1000;
 
 function renderError(root: HTMLElement, lines: string[], title = 'This replay could not be computed'): void {
   clear(root);
@@ -39,7 +41,7 @@ function renderError(root: HTMLElement, lines: string[], title = 'This replay co
   );
 }
 
-export function mountViewer(root: HTMLElement, id: string): () => void {
+export function mountViewer(root: HTMLElement, id: string, query = ''): () => void {
   let disposed = false;
   const abort = new AbortController();
   let computed = false;
@@ -62,7 +64,7 @@ export function mountViewer(root: HTMLElement, id: string): () => void {
   }, abort.signal)
     .then(({ replay }) => {
       computed = true;
-      if (!disposed) cleanup = startViewer(root, pack, replay);
+      if (!disposed) cleanup = startViewer(root, pack, replay, query);
     })
     .catch((err: unknown) => {
       if (disposed) return;
@@ -76,11 +78,12 @@ export function mountViewer(root: HTMLElement, id: string): () => void {
   };
 }
 
-function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () => void {
+function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, query: string): () => void {
   clear(root);
   document.title = `${pack.meta.title}: honor-cic`;
   const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const store = createStore<ViewerState>(initialState(pack, motionMedia.matches));
+  store.set(momentState(pack, replay, query, store.get()) ?? {});
   const shots = shotsFor(pack, replay);
   const marks = phaseMarks(pack, replay);
   const ix = eventIndex(replay);
@@ -321,6 +324,14 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () 
     }
   };
   scheduler = renderScheduler(draw);
+  // The address follows what is on screen, so a reload or a copied link comes back to it. replaceState fires no
+  // hashchange. Browsers limit how often it may run, hence one write at most every ADDRESS_MS.
+  let addressTimer: ReturnType<typeof setTimeout> | null = null;
+  const writeAddress = () => {
+    addressTimer = null;
+    if (!store.get().intro) window.history.replaceState(window.history.state, '', momentHref(pack, replay, store.get()));
+  };
+  const unsubscribeAddress = store.subscribe(() => { addressTimer ??= setTimeout(writeAddress, ADDRESS_MS); });
   const unsubscribe = store.subscribe(invalidate);
   const onVisibility = () => {
     if (!document.hidden) invalidate();
@@ -335,6 +346,8 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay): () 
     active = false;
     scheduler?.dispose();
     unsubscribe();
+    unsubscribeAddress();
+    if (addressTimer !== null) clearTimeout(addressTimer);
     stopMotion();
     document.removeEventListener('visibilitychange', onVisibility);
     document.removeEventListener('fullscreenchange', onFullscreen);

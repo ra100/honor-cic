@@ -14,11 +14,13 @@ describe('catalog model', () => {
     expect(m.evidencePct).toBeLessThanOrEqual(100);
     expect(m.href).toBe('#/battle/manticore');
     expect(m.broken).toBe(false);
+    expect(cards.every((c) => c.cover)).toBe(true);
+    expect(cards.filter((c) => c.starter).map((c) => c.id)).toEqual(['basilisk']);
   });
   it('keeps an invalid pack visible with its first three errors', () => {
     const bad: CatalogEntry = {
       id: 'bad', title: 'Broken pack', date: null, dateEvidence: null, year_pd: null, location: '', summary: '',
-      stub: false, sides: [], evidence: 0, ok: false, errors: ['e1', 'e2', 'e3', 'e4'],
+      stub: false, starter: false, cover: null, sides: [], evidence: 0, ok: false, errors: ['e1', 'e2', 'e3', 'e4'],
     };
     const [card] = catalogCards([bad]);
     expect(card.broken).toBe(true);

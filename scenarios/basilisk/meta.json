@@ -18,6 +18,7 @@
   "location": "Basilisk system, between Medusa and the hyper limit",
   "summary": "HMS Fearless, a light cruiser rebuilt around an experimental grav lance, runs down the Havenite Q-ship Sirius before she can reach the hyper limit and summon a waiting task force. Crippled by laserheads, Fearless plays dead, lets Sirius close and destroys her with the lance and energy torpedoes.",
   "stub": false,
+  "starter": true,
   "sides": [
     {
       "id": "manticore",
