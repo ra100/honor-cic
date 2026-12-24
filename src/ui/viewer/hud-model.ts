@@ -1,4 +1,4 @@
-import { createFrame, DrivePhase, lacCountAt, packetAliveAt, packetPhaseAt, sampleFrame, ShipStatus, unitPresent, type Frame, type Replay } from '../../core/replay';
+import { createFrame, DrivePhase, lacCountAt, packetAliveAt, packetPhaseAt, sampleFrame, ShipStatus, unitPresent, type Frame, type Replay, type UnitTrack } from '../../core/replay';
 import type { OutcomeEvent, ScenarioPack } from '../../core/schema';
 import { exclusionsAt, indexBodies, type SphereExclusion } from '../../core/solver/orbits';
 import { fmtCount, LM_KM } from '../../core/units';
@@ -64,6 +64,11 @@ export function limitText(pack: ScenarioPack, p: Vec3, t: number): string | null
   return dist(p, nearest.center) < nearest.radius ? 'Inside limit' : 'Outside limit';
 }
 
+/** Where a unit that is not on the plot is. LACs wait aboard their carriers, which may already be in the system. */
+const awayText = (u: UnitTrack, t: number): string => (t < u.tAppear
+  ? u.appearVia === 'launch' ? 'Aboard carriers' : 'Not yet in system'
+  : u.departVia === 'recovered' ? 'Recovered' : 'Departed');
+
 /** Site A Forces rows: per role, operational/degraded fill plus crippled (mission kill) in amber. */
 export function forceUnits(pack: ScenarioPack, r: Replay, frame: Frame, only: string | null = null): ForceUnit[] {
   const ally = r.sides[0]?.id;
@@ -74,7 +79,7 @@ export function forceUnits(pack: ScenarioPack, r: Replay, frame: Frame, only: st
     const pos: Vec3 = [frame.unitPos[u.idx * 3], frame.unitPos[u.idx * 3 + 1], frame.unitPos[u.idx * 3 + 2]];
     const base = {
       idx: u.idx, id: u.id, name: u.name, ally: u.side === ally, commander, dormant: !present,
-      limit: present ? limitText(pack, pos, frame.t) : frame.t < u.tAppear ? 'Not yet in system' : 'Departed',
+      limit: present ? limitText(pack, pos, frame.t) : awayText(u, frame.t),
       firstShip: u.shipIdx[0] ?? null, theater: u.theater,
     };
     if (u.kind === 'lac') {
@@ -129,11 +134,11 @@ export function followLabel(r: Replay, ids: string[]): string | null {
 }
 
 /** Scrubber segments: each phase runs to the next mark (Site A §7.7). */
-export function phaseSpans(marks: PhaseMark[], duration: number): Array<{ label: string; left: number; width: number; t: number }> {
+export function phaseSpans(marks: PhaseMark[], duration: number): Array<{ label: string; short: string; left: number; width: number; t: number }> {
   const sorted = [...marks].sort((a, b) => a.t - b.t);
   return sorted.map((m, i) => {
     const end = i + 1 < sorted.length ? sorted[i + 1].t : duration;
-    return { label: m.label, t: m.t, left: (m.t / duration) * 100, width: (Math.max(0, end - m.t) / duration) * 100 };
+    return { label: m.label, short: m.short, t: m.t, left: (m.t / duration) * 100, width: (Math.max(0, end - m.t) / duration) * 100 };
   }).filter((s) => s.width > 0);
 }
 

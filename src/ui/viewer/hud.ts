@@ -55,7 +55,7 @@ const KEYS: Array<[string, string]> = [
   ['Space', 'Play or pause'], ['Left / Right', 'Step 1 s, with Shift 60 s'], ['[ ]', 'Previous or next phase'],
   ['+ / -', 'Faster or slower'], ['1 2 3', 'System, Engagement or Ship detail'], ['D', 'Director camera'],
   ['F', 'Free camera'], ['G', 'Follow on or off'], ['N', 'Follow the next fleet or LAC group, with Shift the previous one'],
-  ['P', 'Switch between what happened and what a commander sees'], ['Esc', 'Close a menu, then clear the selection'],
+  ['P', 'Switch between what happened and what a commander sees'], ['Up / Down', 'In the log, move between entries; Enter jumps to one'], ['Esc', 'Close a menu, then clear the selection'],
 ];
 const LAYER_SWATCH: Record<(typeof LAYERS)[number], string> = {
   celestial: '#7ab0ff', truth: '#00ff66', commander: '#ffb300', courses: '#5ae0f3', engagement: '#28ff80', protection: '#00d2ff', comms: '#8a2be2', damage: '#c08060',
@@ -249,7 +249,7 @@ export function buildHud(d: HudDeps): Hud {
   const next = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Next phase', title: 'Next phase (])', onclick: () => { const t = nextPhase(d.marks, store.get().t); if (t !== null) set({ t }); } }, '›');
   const tclock = h('span', { class: 'tclock' });
   const phasesBar = h('div', { class: 'phases' }, phaseSpans(d.marks, replay.duration_s).map((span) =>
-    h('div', { style: `width:${span.width}%` }, h('span', null, span.label))));
+    h('div', { style: `width:${span.width}%` }, h('span', null, span.short))));
   const fill = h('div', { class: 'fill' });
   const ticks = h('div', { class: 'ticks' }, salvoTicks(replay).map((tk) => h('i', { class: tk.cls, style: `left:${tk.left}%` })));
   const head = h('div', { class: 'head' });

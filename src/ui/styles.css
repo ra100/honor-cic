@@ -244,11 +244,13 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 .x { background: none; border: 0; color: var(--ink-dim); font-size: 18px; line-height: 1; padding: 0 2px; }
 .x:hover { color: var(--ink); }
 #logWrap { display: flex; flex-direction: column; min-height: 0; padding: 10px 0 6px 12px; }
+#logWrap h2 > span:first-child { white-space: nowrap; }
 #logWrap h2 { padding-right: 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.log-tools { display: flex; align-items: center; gap: 8px; }
-.log-filter { background: transparent; border: 0; color: var(--ink-dim); font: 500 10px/1 var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; }
+.log-tools { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.log-filter { min-width: 0; flex: 0 1 auto; text-overflow: ellipsis; background: transparent; border: 0; color: var(--ink-dim); font: 500 10px/1 var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; }
 #log { list-style: none; margin: 0; padding: 0 12px 0 0; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; scrollbar-width: thin; }
 #log li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 6px; padding: 4px 4px 4px 0; border-left: 2px solid transparent; font-size: 12.5px; line-height: 1.32; color: #b9cadb; cursor: pointer; }
+#log li:focus-visible { outline: 1px solid var(--wedge); outline-offset: -1px; }
 #log li:hover { background: rgba(120, 190, 255, 0.06); }
 #log li .lt { font: 400 11px/1.32 var(--f-mono); color: var(--ink-faint); padding-left: 6px; font-variant-numeric: tabular-nums; }
 #log li .evl { font-family: var(--f-mono); font-size: 10px; color: var(--ink-faint); }
@@ -333,8 +335,10 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 .tclock { font: 400 12px/1 var(--f-mono); color: var(--ink-dim); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
 .scrub { position: relative; flex: 1 1 auto; min-width: 120px; height: 32px; }
 .scrub .phases { position: absolute; left: 0; right: 0; top: 7px; height: 18px; display: flex; }
-.scrub .phases div { position: relative; height: 100%; border-left: 1px solid rgba(255, 179, 0, 0.35); background: rgba(120, 190, 255, 0.05); overflow: hidden; }
-.scrub .phases div span { position: absolute; left: 5px; top: 2px; font: 500 9.5px/1.4 var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); white-space: nowrap; right: 2px; overflow: hidden; text-overflow: ellipsis; }
+.scrub .phases div { position: relative; height: 100%; border-left: 1px solid rgba(255, 179, 0, 0.35); background: rgba(120, 190, 255, 0.05); overflow: hidden; display: flex; flex-wrap: wrap; }
+/* A name that does not fit wraps below the bar, out of sight, instead of being cut short. */
+.scrub .phases div::before { content: ''; width: 1px; height: 100%; }
+.scrub .phases div span { padding: 2px 2px 0 4px; height: 100%; font: 500 9.5px/1.4 var(--f-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-dim); white-space: nowrap; }
 .scrub .fill { position: absolute; left: 0; top: 7px; height: 18px; background: linear-gradient(to right, rgba(0, 210, 255, 0.10), rgba(0, 210, 255, 0.22)); pointer-events: none; }
 .scrub .ticks { position: absolute; left: 0; right: 0; top: 21px; height: 4px; pointer-events: none; }
 .scrub .ticks i { position: absolute; top: 0; width: 1px; height: 4px; }

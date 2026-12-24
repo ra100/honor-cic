@@ -1,3 +1,4 @@
+import { countOf } from '../units';
 import { needBase } from '../evidence';
 import { binomial, rngFor } from '../rng';
 import { capOf, type TechRegistry } from '../tech';
@@ -89,7 +90,7 @@ export function resolveArrivals(ctx: CombatContext): { planStats: Map<string, Pl
     }
     if (ds.length === 0) {
       for (const p of group) p.survivors.push({ t: p.tArrive, attack: 0, ew: 0, controller: 0 });
-      ctx.log.push({ t: tw, side: group[0].side, kind: 'arrival', text: `${attack.toLocaleString('en-US')} missiles reach ${target.name}'s position and find no target`, evidence: 'D', source_id: 'honor-cic' });
+      ctx.log.push({ t: tw, side: group[0].side, kind: 'arrival', text: `${countOf(attack, 'missile')} ${attack === 1 ? 'reaches' : 'reach'} ${target.name}'s position and ${attack === 1 ? 'finds' : 'find'} no target`, evidence: 'D', source_id: 'honor-cic' });
       continue;
     }
 
@@ -165,7 +166,7 @@ export function resolveArrivals(ctx: CombatContext): { planStats: Map<string, Pl
 
     ctx.log.push({
       t: tw, side: group[0].side, kind: 'arrival',
-      text: `${attack.toLocaleString('en-US')} attack missiles reach ${target.name}: CM ${killedCm.toLocaleString('en-US')}, PD ${killedPd.toLocaleString('en-US')}, stopped by wedges ${blocked.toLocaleString('en-US')}, hits ${hits.toLocaleString('en-US')}`,
+      text: `${countOf(attack, 'attack missile')} ${attack === 1 ? 'reaches' : 'reach'} ${target.name}: CM ${killedCm.toLocaleString('en-US')}, PD ${killedPd.toLocaleString('en-US')}, stopped by wedges ${blocked.toLocaleString('en-US')}, hits ${hits.toLocaleString('en-US')}`,
       evidence: 'S', source_id: 'honor-cic',
     });
   }

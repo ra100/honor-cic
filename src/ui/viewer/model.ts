@@ -81,9 +81,11 @@ export function followUnitPatch(scale: ScaleId, u: UnitTrack, present: boolean):
 /** Why a unit cannot be followed at t, and the nearest moment it can be. */
 export function absence(u: UnitTrack, t: number, duration: number): { text: string; jump: number | null } {
   if (t < u.tAppear) {
+    if (u.appearVia === 'launch' && u.tAppear <= duration) return { text: `${u.name} are still aboard their carriers`, jump: u.tAppear };
     const joins = u.tAppear <= duration;
     return { text: joins ? `${u.name} is not in the system yet` : `${u.name} does not arrive during this replay`, jump: joins ? u.tAppear : null };
   }
+  if (t >= u.tDepart && u.departVia === 'recovered') return { text: `${u.name} are back aboard their carriers`, jump: Math.max(0, u.tAppear) };
   if (t >= u.tDepart) return { text: `${u.name} has left the system`, jump: Math.max(0, u.tAppear) };
   return { text: `${u.name} has nothing left to follow`, jump: Math.max(0, u.tAppear) };
 }
@@ -152,26 +154,15 @@ export function advance(s: ViewerState, dtWall: number, ix: EventIndex, duration
   return { t, playing: t < duration };
 }
 
-export interface PhaseMark { id: string; label: string; t: number }
+export interface PhaseMark { id: string; label: string; short: string; t: number }
 
 export function phaseMarks(pack: ScenarioPack, r: Replay): PhaseMark[] {
   return pack.meta.phases
-    .map((p) => ({ id: p.id, label: p.label, t: r.resolvedTimes[`phase:${p.id}`] ?? 0 }))
+    .map((p) => ({ id: p.id, label: p.label, short: p.short ?? p.label, t: r.resolvedTimes[`phase:${p.id}`] ?? 0 }))
     .sort((a, b) => a.t - b.t);
 }
 
 export const nextPhase = (marks: PhaseMark[], t: number): number | null => marks.find((m) => m.t > t + 0.5)?.t ?? null;
-
-/** Timeline ticks in percent; a label closer than `minGap` (share of the timeline) to the last shown label is hidden. */
-export function tickLabels(marks: PhaseMark[], duration: number, minGap = 0.07): Array<PhaseMark & { left: number; showLabel: boolean }> {
-  let lastShown = -Infinity;
-  return marks.map((m) => {
-    const frac = duration > 0 ? m.t / duration : 0;
-    const showLabel = frac - lastShown >= minGap;
-    if (showLabel) lastShown = frac;
-    return { ...m, left: frac * 100, showLabel };
-  });
-}
 
 /** Pressing "previous" just after a phase starts goes to the one before it, like a media player. */
 export function prevPhase(marks: PhaseMark[], t: number): number {

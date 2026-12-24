@@ -43,6 +43,8 @@ describe('HUD model (Site A tallies, forces, scrubber and captions)', () => {
     const hfLacs = replay.units.find((u) => u.id === 'hf-lacs')!;
     const lacsAt = (t: number) => forceUnits(pack, replay, sampleFrame(replay, t, createFrame(replay))).find((u) => u.id === 'hf-lacs')!;
     expect(lacsAt(0).lacText).toBe('2,300/2,300');
+    expect(lacsAt(0).limit).toBe('Aboard carriers');
+    expect(lacsAt(replay.duration_s).limit).toBe('Recovered');
     expect(lacsAt(replay.duration_s).lacText).toBe(`${lacCountAt(hfLacs, replay.duration_s).toLocaleString('en-US')}/2,300`);
     expect(lacCountAt(hfLacs, replay.duration_s)).toBeGreaterThan(0);
   });

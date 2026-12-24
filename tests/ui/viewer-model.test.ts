@@ -4,7 +4,7 @@ import { solve } from '../../src/core/solver/solve';
 import { TECH } from '../../src/core/tech';
 import {
   advance, autoSpeed, eventIndex, forcesModel, initialState, inspectorModel, logModel, nextPhase, phaseMarks, prevPhase,
-  absence, endsIntro, following, followUnitPatch, hitsBy, scaleSelection, setFollowing, shipClassId, sourceText, tickLabels, knownSide, perceivedSelection,
+  absence, endsIntro, following, followUnitPatch, hitsBy, scaleSelection, setFollowing, shipClassId, sourceText, knownSide, perceivedSelection,
 } from '../../src/ui/viewer/model';
 import { getPack } from '../../src/registry';
 
@@ -59,13 +59,6 @@ describe('viewer model', () => {
     expect(prevPhase(marks, 100)).toBe(0);
   });
 
-  it('hides a phase label that would collide with the previous one, keeping the tick', () => {
-    const marks = [{ id: 'a', label: 'A', t: 0 }, { id: 'b', label: 'B', t: 100 }, { id: 'c', label: 'C', t: 5000 }];
-    const ticks = tickLabels(marks, 10_000);
-    expect(ticks.map((k) => k.showLabel)).toEqual([true, false, true]);
-    expect(ticks.map((k) => k.left)).toEqual([0, 1, 50]);
-  });
-
   it('counts ships by status per unit, with text for every status', () => {
     const frame = sampleFrame(replay, replay.duration_s, createFrame(replay));
     const sides = forcesModel(replay, frame);
@@ -108,6 +101,9 @@ describe('viewer model', () => {
     expect(absence(u, 0, 1200)).toEqual({ text: `${u.name} is not in the system yet`, jump: 600 });
     expect(absence(u, 0, 500).jump).toBeNull();
     expect(absence(u, 1000, 1200)).toEqual({ text: `${u.name} has left the system`, jump: 600 });
+    const lacs = { ...u, name: 'Home Fleet LACs', appearVia: 'launch', departVia: 'recovered' };
+    expect(absence(lacs, 0, 1200)).toEqual({ text: 'Home Fleet LACs are still aboard their carriers', jump: 600 });
+    expect(absence(lacs, 1000, 1200).text).toBe('Home Fleet LACs are back aboard their carriers');
   });
 
   it('puts the start card away on input, not when the director picks a view', () => {
