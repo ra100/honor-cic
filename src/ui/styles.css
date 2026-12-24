@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Site A glass panel with corner brackets. */
-.panel { position: relative; background: var(--glass); border: 1px solid var(--hair); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.panel { position: relative; background: var(--glass); border: 1px solid var(--hair); backdrop-filter: blur(6px); }
 .panel::before, .panel::after { content: ''; position: absolute; width: 9px; height: 9px; border-color: var(--hair-hi); border-style: solid; pointer-events: none; }
 .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
 .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }

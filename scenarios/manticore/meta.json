@@ -51,6 +51,7 @@
     { "id": "mts", "title": "Honorverse Master Technical Specification (project reference document)", "kind": "W" },
     { "id": "wiki-bom", "title": "Battle of Manticore, Honorverse wiki", "url": "https://honorverse.fandom.com/wiki/Battle_of_Manticore", "kind": "W" },
     { "id": "obs", "title": "David Weber, On Basilisk Station (quoted by the MTS)", "kind": "P" },
+    { "id": "aac", "title": "David Weber, At All Costs", "kind": "P" },
     { "id": "honor-cic", "title": "honor-cic reconstruction (this project)", "kind": "S" }
   ]
 }

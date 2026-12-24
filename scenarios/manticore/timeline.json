@@ -143,6 +143,17 @@
     { "id": "out-2f-surrender-carrier", "type": "outcome", "t": { "ref": "sur-2f", "anchor": "t", "offset_s": 0 }, "engagement": "e5", "unit": "second-fleet", "from": 0, "roles": ["carrier"],
       "counts": { "captured": 7 }, "evidence": "W", "source_id": "wiki-bom", "seed": 53 },
     { "id": "out-sflacs-surrender", "type": "outcome", "t": { "ref": "sur-2f", "anchor": "t", "offset_s": 0 }, "engagement": "e5", "unit": "sf-lacs", "from": 0, "roles": ["lac"],
-      "counts": { "captured": 1500 }, "evidence": "S", "source_id": "honor-cic", "note": "the remaining Cimeterres; the casualty box gives 3,000 or more captured LACs (W), more than the modeled groups hold", "seed": 54 }
+      "counts": { "captured": 1500 }, "evidence": "S", "source_id": "honor-cic", "note": "The remaining Cimeterres. With Fifth Fleet's 1,588 they make the just over 3,000 LACs captured (P, At All Costs ch. 69).", "seed": 54 },
+    { "id": "m-hf-screen", "type": "maneuver", "t": 0, "unit": "hf-screen-lacs", "until": 714,
+      "accel": { "value": 300, "unit": "g", "evidence": "S", "source_id": "honor-cic", "uncertainty": "below the slowest member's normal acceleration (321.7 g)" },
+      "direction": { "toward": "second-fleet" }, "evidence": "S", "source_id": "honor-cic", "note": "keeps station on Home Fleet", "seed": 61 },
+    { "id": "out-hf-screen", "type": "outcome", "t": 714, "engagement": "e1", "unit": "hf-screen-lacs", "from": { "ref": "fp-2f-hf", "anchor": "arrival", "offset_s": 0 }, "roles": ["lac"],
+      "counts": { "destroyed": 1313 }, "evidence": "D", "source_id": "aac", "note": "The LAC screen took heavy losses, mostly from missiles that had lost their own targets (P ch. 65); the count is D.", "seed": 62 },
+    { "id": "out-5f-carriers-escape", "type": "outcome", "t": { "ref": "fp-apollo-5f", "anchor": "arrival", "offset_s": -8 }, "engagement": "e5", "unit": "fifth-carriers", "from": 3330, "roles": ["carrier"],
+      "counts": { "escaped": 30 }, "escape": { "via": "hyper", "readiness_from": { "ref": "sig-chin-hyper", "anchor": "t", "offset_s": 0 } }, "evidence": "S", "source_id": "honor-cic", "note": "No Havenite carrier is missing beyond Second Fleet's sixteen (D); that these escaped, and when, is S.", "seed": 63 },
+    { "id": "out-5f-lacs", "type": "outcome", "t": { "ref": "fp-apollo-5f", "anchor": "arrival", "offset_s": 20 }, "engagement": "e5", "unit": "fifth-lacs", "from": { "ref": "fp-apollo-5f", "anchor": "arrival", "offset_s": -5 }, "roles": ["lac"],
+      "counts": { "destroyed": 3412 }, "partial": true, "evidence": "D", "source_id": "aac", "note": "4,612 destroyed (P ch. 69) less the 1,200 in the LAC strike (D); that Eighth Fleet's salvo killed them is S.", "seed": 64 },
+    { "id": "out-5f-lacs-captured", "type": "outcome", "t": { "ref": "sur-2f", "anchor": "t", "offset_s": 0 }, "engagement": "e5", "unit": "fifth-lacs", "from": 0, "roles": ["lac"],
+      "counts": { "captured": 1588 }, "evidence": "D", "source_id": "aac", "note": "Left without carriers. With Second Fleet's 1,500 this makes 3,088: just over 3,000 captured (P ch. 69).", "seed": 65 }
   ]
 }

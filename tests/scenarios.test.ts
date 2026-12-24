@@ -117,6 +117,17 @@ describe('Manticore LAC strike', () => {
     expect(sf.lacCount[sf.lacCount.length - 1].cause).toBe('captured');
   });
 
+  it('accounts for every LAC in the casualty lists', () => {
+    const lost = (side: string, cause: string) => r.units.filter((u) => u.kind === 'lac' && u.side === side)
+      .reduce((n, u) => n + u.lacCount.reduce((m, s, i) => m + (s.cause === cause ? u.lacCount[i - 1].count - s.count : 0), 0), 0);
+    expect(lost('alliance', 'destroyed')).toBe(2806);
+    expect(lost('haven', 'destroyed')).toBe(4612);
+    expect(lost('haven', 'captured')).toBe(3088);
+    // The screen dies under Second Fleet's missiles, not before they arrive.
+    const screen = r.units.find((u) => u.id === 'hf-screen-lacs')!;
+    expect(screen.lacCount[1].t).toBeGreaterThan(Math.min(...r.packets.map((p) => p.tArrive)) - 1);
+  });
+
   it('spreads the drawn shots of each energy attack over its whole window', () => {
     for (const id of ['lac-dogfight-a', 'lac-dogfight-b', 'lac-shrike-grasers']) {
       const ev = pack.events.find((e) => e.id === id);
