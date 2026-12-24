@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBattle, setState, state, stubFonts, watchErrors } from './helpers';
+import { firstFrame, openBattle, setState, state, stubFonts, watchErrors } from './helpers';
 
 test.beforeEach(async ({ page }) => stubFonts(page));
 
@@ -131,7 +131,8 @@ test('sound is off until asked for and plays without errors', async ({ page, isM
     await page.getByRole('checkbox', { name: /^Sound/ }).check();
   } else await page.getByRole('button', { name: 'Sound', exact: true }).click();
   expect(await state<boolean>(page, 'sound')).toBe(true);
-  await setState(page, { t: 5500, speed: 15, playing: true });
+  // Each frame plays at most a quarter second, and a machine without a graphics card may draw one every two seconds.
+  await setState(page, { t: 5500, speed: 60, playing: true });
   await expect.poll(() => state<number>(page, 't'), { timeout: 20_000 }).toBeGreaterThan(5540);
   if (!isMobile) {
     await page.keyboard.press('m');
@@ -158,6 +159,9 @@ test('a what-if says it is not canon and sets its losses beside canon', async ({
   const errors = watchErrors(page);
   await openBattle(page, 'manticore');
   await page.locator('#intro').getByRole('link', { name: 'Eighth Fleet arrives without Apollo' }).click();
+  // Canon's own start card says "not canon" over its list of what-ifs, so wait for the line only a what-if has.
+  await expect(page.locator('.whatif-line')).toBeVisible();
+  await firstFrame(page);
   await expect(page.locator('#intro')).toContainText('not canon');
   await setState(page, { t: 5399.5, playing: true });
   await expect(page.getByRole('row', { name: /^Fifth Fleet Admiral Chin/ })).toContainText('canon 79');
