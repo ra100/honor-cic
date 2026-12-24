@@ -21,6 +21,7 @@ import { createStore, type Store } from '../store';
 import { buildHud, type Live } from './hud';
 import { momentHref, momentState } from './link';
 import { advance, autoSpeed, eventIndex, followUnitPatch, following, initialState, knownSide, perceivedSelection, phaseMarks, type ViewerState } from './model';
+import { Soundscape } from './sound';
 import { watchReducedMotion } from './motion';
 import { continuousScene, renderScheduler } from './scheduler';
 
@@ -217,10 +218,12 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, cano
   let shownScale: ScaleId | null = null;
   let prevShot: { id: string; scale: string } | null = null;
   let live: Live = { frame, samplingText: null, scaleNote: '', notice: plotFailure };
+  let sound: Soundscape | null = null;
   const renderScene = (dt: number): boolean => {
     let s = store.get();
     const cinematicRate = s.camera === 'director' && s.speed === 'auto' ? directorSpeed(shots, s.t) : null;
     const rate = s.speed === 'auto' ? cinematicRate ?? autoSpeed(ix, s.t) : s.speed;
+    const tBefore = s.t;
     if (s.playing) {
       store.set(advance(s, dt, ix, replay.duration_s, cinematicRate));
       s = store.get();
@@ -272,6 +275,7 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, cano
     prevT = s.t;
     prevFollowUnit = s.followUnit;
 
+    if (s.sound && s.playing) sound?.play(tBefore, s.t, knownSide(s));
     hud.render(s, { ...live, frame, rate, notice: actionFailure ?? live.notice });
     const plotInsets = hud.plotInsets();
     live = { frame, rate, samplingText: null, scaleNote: '', notice: actionFailure ?? plotFailure };
@@ -335,6 +339,12 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, cano
   };
   const unsubscribeAddress = store.subscribe(() => { addressTimer ??= setTimeout(writeAddress, ADDRESS_MS); });
   const unsubscribe = store.subscribe(invalidate);
+  // Runs inside the click or key press that asked for sound, which is when browsers let audio start.
+  const unsubscribeSound = store.subscribe((next, prev) => {
+    if (next.sound === prev.sound) return;
+    if (next.sound) (sound ??= new Soundscape(replay, pack.meta.sides[0].id)).start();
+    else sound?.stop();
+  });
   const onVisibility = () => {
     if (!document.hidden) invalidate();
   };
@@ -349,6 +359,8 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, cano
     scheduler?.dispose();
     unsubscribe();
     unsubscribeAddress();
+    unsubscribeSound();
+    sound?.dispose();
     if (addressTimer !== null) clearTimeout(addressTimer);
     stopMotion();
     document.removeEventListener('visibilitychange', onVisibility);

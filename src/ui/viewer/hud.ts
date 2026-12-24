@@ -57,13 +57,14 @@ const KEYS: Array<[string, string]> = [
   ['Space', 'Play or pause'], ['Left / Right', 'Step 1 s, with Shift 60 s'], ['[ ]', 'Previous or next phase'],
   ['+ / -', 'Faster or slower'], ['1 2 3', 'System, Engagement or Ship detail'], ['D', 'Director camera'],
   ['F', 'Free camera'], ['G', 'Follow on or off'], ['N', 'Follow the next fleet or LAC group, with Shift the previous one'],
-  ['P', 'Switch between what happened and what a commander sees'], ['Up / Down', 'In the log, move between entries; Enter jumps to one'], ['/', 'Search the log'], ['Esc', 'Close a menu, then clear the selection'],
+  ['P', 'Switch between what happened and what a commander sees'], ['Up / Down', 'In the log, move between entries; Enter jumps to one'], ['/', 'Search the log'], ['M', 'Sound on or off'], ['Esc', 'Close a menu, then clear the selection'],
 ];
 const LAYER_SWATCH: Record<(typeof LAYERS)[number], string> = {
   celestial: '#7ab0ff', truth: '#00ff66', commander: '#ffb300', courses: '#5ae0f3', engagement: '#28ff80', ew: '#e6dcff', protection: '#00d2ff', comms: '#8a2be2', damage: '#c08060',
 };
 const ICON = {
   play: 'M4 2.5v11l9.5-5.5z', pause: 'M4 3h3v10H4zM9 3h3v10H9z', back: 'M8 3v3L3 8l5 2v3L1 8zM15 3v10L9 8z',
+  sound: 'M2 6h3l4-3v10l-4-3H2zM11 6.2a2.6 2.6 0 0 1 0 3.6M12.8 4.2a5.4 5.4 0 0 1 0 7.6',
   link: 'M6.5 9.5l3-3M7 4.5l1.6-1.6a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.6 1.6a2.8 2.8 0 0 1-4-4L5 7.5',
   full: 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4',
 };
@@ -313,8 +314,9 @@ export function buildHud(d: HudDeps): Hud {
   let copiedTimer: ReturnType<typeof setTimeout> | undefined;
   const copied = h('span', { class: 'copied', role: 'status', hidden: true });
   const linkBtn = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Copy link to this moment', title: 'Copy link to this moment', onclick: () => copyLink(linkBtn) }, icon(ICON.link, true));
+  const soundBtn = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Sound', 'aria-pressed': 'false', title: 'Sound (M)', onclick: () => set({ sound: !store.get().sound }) }, icon(ICON.sound, true));
   const transport = h('footer', { id: 'transport', class: 'hud' },
-    play, back, prev, next, tclock, scrub, speed, cameraSwitch, menuButtons.shots, menuButtons.charts, menuButtons.layers, menuButtons.key, linkBtn, fullscreen);
+    play, back, prev, next, tclock, scrub, speed, cameraSwitch, menuButtons.shots, menuButtons.charts, menuButtons.layers, menuButtons.key, soundBtn, linkBtn, fullscreen);
 
   // Narrow screens: Forces, Log and the ship's class data open as sheets.
   const sheetBtn = (id: Exclude<ViewerState['drawer'], 'none'>, label: string) => h('button', {
@@ -363,11 +365,13 @@ export function buildHud(d: HudDeps): Hud {
   });
   const densityButtons = DENSITIES.map((n) => ({ n, el: h('button', { type: 'button', onclick: () => set({ density: n }) }, `1 : ${n}`) }));
   const reduce = h('input', { type: 'checkbox', onchange: () => set({ reducedMotion: reduce.checked, motionOverride: reduce.checked }) });
+  const soundBox = h('input', { type: 'checkbox', onchange: () => set({ sound: soundBox.checked }) });
   const layersMenu = menu('layers', 'Layers',
     layerToggles.map((t) => t.el),
     h('h3', null, 'Missile density'), h('div', { class: 'seg' }, densityButtons.map((b) => b.el)),
     h('p', { class: 'help' }, 'One streak stands for N missiles. Physical counts never change.'),
-    h('h3', null, 'Comfort'), h('label', { class: 'tog' }, h('span', null, 'Reduce motion', h('small', null, 'Camera cuts instead of easing')), reduce));
+    h('h3', null, 'Comfort'), h('label', { class: 'tog' }, h('span', null, 'Reduce motion', h('small', null, 'Camera cuts instead of easing')), reduce),
+    h('label', { class: 'tog' }, h('span', null, 'Sound', h('small', null, 'Quiet console sounds for launches, hits, losses and signals')), soundBox));
   const notesDlg = h('dialog', { class: 'dialog panel', 'aria-label': 'Notes and sources' });
   notesDlg.append(
     h('h2', null, `${pack.meta.title}: notes and sources`), renderNotes(pack.notes),
@@ -512,6 +516,7 @@ export function buildHud(d: HudDeps): Hud {
         break;
       }
       case 'p': case 'P': set(viewpointPatch(s, s.perceived.enabled ? 'actual' : `sees:${s.perceived.side}`)); break;
+      case 'm': case 'M': set({ sound: !s.sound }); break;
       case '/': if (s.scale !== 'ship') { e.preventDefault(); log.startSearch(); } break;
       case '?': set({ menu: 'key' }); break;
     }
@@ -699,6 +704,9 @@ export function buildHud(d: HudDeps): Hud {
         button.hidden = (id === 'ship') !== ship;
       }
       // Layers menu state.
+      toggleClass(soundBtn, 'on', s.sound);
+      setAttr(soundBtn, 'aria-pressed', String(s.sound));
+      soundBox.checked = s.sound;
       for (const layer of layerToggles) layer.box.checked = s.layers[layer.id];
       for (const b of densityButtons) toggleClass(b.el, 'on', b.n === s.density);
       if (theater.value !== s.theater) theater.value = s.theater;

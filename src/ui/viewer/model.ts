@@ -46,6 +46,8 @@ export interface ViewerState {
   fireStartedAt: number | null;
   reducedMotion: boolean;
   motionOverride: boolean | null;
+  /** Console sounds during playback; off until asked for, and never kept in a link. */
+  sound: boolean;
   /** Narrow screens: which panel is open as a bottom sheet. */
   drawer: 'none' | 'forces' | 'log' | 'ship' | 'card';
   menu: 'none' | 'shots' | 'charts' | 'layers' | 'key';
@@ -61,7 +63,7 @@ export function initialState(pack: ScenarioPack, reducedMotion: boolean): Viewer
     perceived: { enabled: false, side: pack.meta.sides[0].id }, density: 4, selectedShip: null, selectedClass: null,
     logSide: 'all',
     systemFocus: 'primary', shipRoll: false, shipPods: true, shipSails: false, fireStartedAt: null,
-    reducedMotion, motionOverride: null, drawer: 'none', menu: 'none', intro: true,
+    reducedMotion, motionOverride: null, sound: false, drawer: 'none', menu: 'none', intro: true,
   };
 }
 

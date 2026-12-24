@@ -108,6 +108,25 @@ test('decoys and jamming can be switched off and the readout says what the targe
   await expect(page.locator('#readout .ew')).toBeHidden();
 });
 
+test('sound is off until asked for and plays without errors', async ({ page, isMobile }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openBattle(page, 'basilisk');
+  expect(await state<boolean>(page, 'sound')).toBe(false);
+  if (isMobile) {
+    await setState(page, { menu: 'layers' });
+    await page.getByRole('checkbox', { name: /^Sound/ }).check();
+  } else await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  expect(await state<boolean>(page, 'sound')).toBe(true);
+  await setState(page, { t: 5500, speed: 15, playing: true });
+  await expect.poll(() => state<number>(page, 't'), { timeout: 20_000 }).toBeGreaterThan(5540);
+  if (!isMobile) {
+    await page.keyboard.press('m');
+    expect(await state<boolean>(page, 'sound')).toBe(false);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('battle charts take the replay to the moment clicked and stay open', async ({ page, isMobile }) => {
   await openBattle(page, 'manticore');
   if (isMobile) {
