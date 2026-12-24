@@ -10,6 +10,7 @@ import { fmtClock } from '../format';
 import { GLOSSARY, glossaryTips, term, type TermId } from '../glossary';
 import { renderNotes, safeNoteUrl } from '../notes';
 import { CATALOG_HREF } from '../router';
+import { ChartsPanel } from './charts';
 import type { Store } from '../store';
 import { CAPTION as SHIP_CAPTION } from '../../render/ship/site-b';
 import {
@@ -290,7 +291,7 @@ export function buildHud(d: HudDeps): Hud {
   const director = cameraBtn('director', 'Director', 'The camera follows the battle for you (D)', d.shots.length === 0);
   const free = cameraBtn('free', 'Free', 'You move the camera (F)');
   const cameraSwitch = h('div', { class: 'camera-switch', role: 'group', 'aria-label': 'Camera' }, director, free);
-  const menuButtons = { shots: menuBtn('shots', 'Shots'), layers: menuBtn('layers', 'Layers'), key: menuBtn('key', 'Key') };
+  const menuButtons = { shots: menuBtn('shots', 'Shots'), charts: menuBtn('charts', 'Charts', 'phone-hide'), layers: menuBtn('layers', 'Layers'), key: menuBtn('key', 'Key') };
   const fullscreen = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Fullscreen', title: 'Fullscreen', onclick: () => d.onFullscreen() }, icon(ICON.full, true));
   const copyLink = (button: HTMLElement) => {
     const href = momentHref(pack, replay, store.get());
@@ -309,7 +310,7 @@ export function buildHud(d: HudDeps): Hud {
   const copied = h('span', { class: 'copied', role: 'status', hidden: true });
   const linkBtn = h('button', { class: 'tb icon phone-hide', type: 'button', 'aria-label': 'Copy link to this moment', title: 'Copy link to this moment', onclick: () => copyLink(linkBtn) }, icon(ICON.link, true));
   const transport = h('footer', { id: 'transport', class: 'hud' },
-    play, back, prev, next, tclock, scrub, speed, cameraSwitch, menuButtons.shots, menuButtons.layers, menuButtons.key, linkBtn, fullscreen);
+    play, back, prev, next, tclock, scrub, speed, cameraSwitch, menuButtons.shots, menuButtons.charts, menuButtons.layers, menuButtons.key, linkBtn, fullscreen);
 
   // Narrow screens: Forces, Log and the ship's class data open as sheets.
   const sheetBtn = (id: Exclude<ViewerState['drawer'], 'none'>, label: string) => h('button', {
@@ -348,7 +349,9 @@ export function buildHud(d: HudDeps): Hud {
   const menuLink = h('button', { class: 'tb', type: 'button', onclick: () => copyLink(menuLink) }, 'Copy link to this moment');
   const shotsMenu = menu('shots', 'Shot list',
     h('p', { class: 'help' }, d.shots.length ? 'The Director plays these in order. Pick one to jump to it.' : 'This pack has no director shots. Use the free camera.'),
-    menuLink, shotGroups.map((g) => g.el));
+    menuLink, h('button', { class: 'tb phone-only', type: 'button', onclick: () => set({ menu: 'charts' }) }, 'Battle charts'), shotGroups.map((g) => g.el));
+  const charts = new ChartsPanel(replay, d.marks, store);
+  const chartsMenu = menu('charts', 'Battle charts', charts.el);
   // The commander's contacts belong to the Viewpoint choice in the top bar.
   const layerToggles = LAYERS.filter((id) => id !== 'commander').map((id) => {
     const box = h('input', { type: 'checkbox', onchange: () => set({ layers: { ...store.get().layers, [id]: box.checked } }) });
@@ -405,7 +408,7 @@ export function buildHud(d: HudDeps): Hud {
     h('dl', { class: 'keys' }, (Object.keys(EVIDENCE_TEXT) as EvidenceLabel[]).map((k) => [h('dt', null, `[${k}]`), h('dd', null, EVIDENCE_TEXT[k])])),
     h('p', { class: 'help' }, 'Drag to orbit, scroll to zoom, right-drag to pan. Click a ship to inspect it, double-click to follow it. Symbols are screen-sized; distances are physical.'),
     h('button', { class: 'tb', type: 'button', onclick: () => { set({ menu: 'none' }); notesDlg.showModal(); } }, 'Notes and sources'));
-  const menus = { shots: shotsMenu, layers: layersMenu, key: keyMenu };
+  const menus = { shots: shotsMenu, charts: chartsMenu, layers: layersMenu, key: keyMenu };
 
   // Site A's after-action summary (JS:7597-7634), opened when playback reaches the end.
   const debriefEl = h('section', { id: 'debrief', class: 'hud panel', 'aria-label': 'After-action summary' });
@@ -429,6 +432,7 @@ export function buildHud(d: HudDeps): Hud {
         `Peak in space: ${fmt(db.peak.n)} at ${fmtClock(db.peak.t)}. Laserheads detonated: ${fmt(db.detonated)}.`),
       h('div', { class: 'btns' },
         h('button', { class: 'tb', type: 'button', onclick: () => { debriefEl.hidden = true; set({ camera: 'free' }); } }, 'Free look'),
+        h('button', { class: 'tb', type: 'button', onclick: () => { debriefEl.hidden = true; set({ menu: 'charts' }); } }, 'Charts'),
         h('button', { class: 'tb on', type: 'button', onclick: () => { debriefEl.hidden = true; set({ t: 0, playing: true, menu: 'none', ...(d.shots.length ? { camera: 'director' as const } : {}) }); } }, 'Replay')));
     debriefEl.hidden = false;
   };
@@ -657,6 +661,7 @@ export function buildHud(d: HudDeps): Hud {
       }
       const shotsOpening = s.menu === 'shots' && shotsMenu.hidden;
       for (const [id, element] of Object.entries(menus)) element.hidden = s.menu !== id;
+      if (s.menu === 'charts') charts.render(t, only);
       if (s.menu === 'shots') {
         const now = [...shotItems].reverse().find((x) => x.shot.t0 <= t + 1e-6);
         for (const item of shotItems) toggleClass(item.el, 'cur', item === now);

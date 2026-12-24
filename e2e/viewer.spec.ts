@@ -81,6 +81,20 @@ test('the log works from the keyboard and its header stays inside the panel', as
   await expect(page.locator('#log li').first()).toBeFocused();
 });
 
+test('battle charts take the replay to the moment clicked and stay open', async ({ page, isMobile }) => {
+  await openBattle(page, 'manticore');
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Shots' }).click();
+    await page.getByRole('button', { name: 'Battle charts' }).click();
+  } else await page.getByRole('button', { name: 'Charts', exact: true }).click();
+  const plot = page.locator('[data-chart="missiles"] .chart-plot');
+  const box = (await plot.boundingBox())!;
+  await plot.click({ position: { x: box.width / 2, y: 20 } });
+  expect(Math.abs((await state<number>(page, 't')) - 2700)).toBeLessThan(30);
+  await expect(page.locator('#menu-charts')).toBeVisible();
+  await expect(page.locator('.charts-when')).toContainText('LAC strike');
+});
+
 test('the start card offers two ways in and goes away on input', async ({ page }) => {
   const errors = watchErrors(page);
   await openBattle(page, 'manticore');

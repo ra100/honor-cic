@@ -40,6 +40,7 @@ The look and controls follow two earlier visualizers of the Battle of Manticore:
 - **Links to a moment.** The address keeps the time and view. Reload to come back, or copy the link from the transport bar or the shot list.
 - **Plain words.** Terms with a dotted underline explain themselves on hover or tap, and Key holds the glossary.
 - **CIC console.** The battle clock and phase, tallies of missiles in space, stopped, detonated and ships lost, Forces with per-role strength bars, the CIC log, a ship inspector, a scale bar and an after-action debrief when the replay ends.
+- **Battle charts.** Missiles in space, ships lost and LACs lost over the whole battle, your side above the line and the enemy below. Click a moment to go there.
 - **Idle when paused.** A paused plot redraws only after input, a resize or a camera move; replay, demos and camera easing animate.
 
 ## Quick start
@@ -91,7 +92,7 @@ flowchart LR
 | `P` | What happened, or what a commander sees |
 | `?` / `Esc` | Key / close menus and the debrief |
 
-Shots, Layers and Key open from the transport bar. Below 860 px wide, Forces, the log and the ship's class data open as sheets from the toggles under the top bar, and below 520 px the scrubber gets its own row.
+Shots, Charts, Layers and Key open from the transport bar (on a phone, Charts opens from Shots). Below 860 px wide, Forces, the log and the ship's class data open as sheets from the toggles under the top bar, and below 520 px the scrubber gets its own row.
 
 ## Evidence policy
 

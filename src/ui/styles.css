@@ -375,6 +375,36 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 
 /* Menus (Site A §7.8). */
 .menu { position: absolute; bottom: 56px; right: var(--gutter); width: 320px; max-height: min(70%, 560px); overflow: auto; padding: 10px 12px 12px; z-index: 5; scrollbar-width: thin; }
+#menu-charts { width: 560px; max-height: min(78%, 640px); }
+.phone-only { display: none; }
+.charts-when { margin: 0 0 6px; font: 400 12px/1.4 var(--f-mono); color: var(--amber); }
+.chart { margin: 0 0 12px; }
+.chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 12px; color: var(--ink-dim); margin-bottom: 4px; }
+.chart-title { font: 500 12px/1.5 var(--f-display); color: var(--ink); }
+.chart-now { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.chart-now i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; }
+.chart-now i.up { background: var(--allied); }
+.chart-now i.down { background: var(--hostile-ink); }
+.chart-now b { display: inline-block; font: 400 12px/1.4 var(--f-mono); color: var(--ink); min-width: 7ch; text-align: right; font-variant-numeric: tabular-nums; }
+.chart-plot { position: relative; height: 104px; background: rgba(120, 190, 255, 0.04); cursor: pointer; touch-action: none; }
+.chart-plot svg { display: block; width: 100%; height: 100%; }
+.chart-plot :is(path, line) { vector-effect: non-scaling-stroke; fill: none; stroke-width: 1; }
+.chart-plot .mark { stroke: rgba(255, 179, 0, 0.18); }
+.chart-plot .axis { stroke: var(--hair-hi); }
+.chart-plot path.line { stroke-width: 1.5; stroke-linejoin: round; }
+.chart-plot .line.up { stroke: var(--allied); }
+.chart-plot .line.down { stroke: var(--hostile-ink); }
+.chart-plot .area.up { fill: var(--allied); fill-opacity: 0.14; }
+.chart-plot .area.down { fill: var(--hostile-ink); fill-opacity: 0.16; }
+.chart-max { position: absolute; left: 5px; top: 3px; font: 400 10.5px/1.2 var(--f-mono); color: var(--ink-dim); pointer-events: none; }
+.chart-head, .chart-cross { position: absolute; top: 0; bottom: 0; width: 1px; pointer-events: none; background: #fff; }
+.chart-cross { background: var(--wedge); }
+.chart-table { overflow-x: auto; }
+.chart-table table { border-collapse: collapse; font-size: 12px; width: 100%; }
+.chart-table :is(th, td) { padding: 4px 8px 4px 0; border-top: 1px solid var(--hair); text-align: right; font-weight: 400; vertical-align: bottom; }
+.chart-table td { font-family: var(--f-mono); }
+.chart-table th { color: var(--ink-dim); }
+.chart-table :is(th:first-child, tbody th) { text-align: left; }
 .menu h2 { margin: 2px 0 8px; display: flex; justify-content: space-between; align-items: center; }
 .menu h3 { font: 500 10.5px/1.4 var(--f-display); text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-faint); margin: 12px 0 6px; }
 .mi { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--hair); padding: 7px 0; color: var(--ink); }
@@ -457,7 +487,7 @@ dialog .notes { font-size: 0.875rem; }
   #caption .shot-desc { display: none; }
   #scalebar { bottom: 58px; }
   .wide-only { display: none !important; }
-  .menu { left: 8px; right: 8px; width: auto; }
+  .menu, #menu-charts { left: 8px; right: 8px; width: auto; }
 }
 @media (max-width: 520px) {
   .ident .eyebrow-rest { display: none; }
@@ -465,6 +495,7 @@ dialog .notes { font-size: 0.875rem; }
   .ident .theater { font-size: 10px; letter-spacing: 0.08em; }
   .tabs .tab { padding-inline: 8px; font-size: 10.5px; letter-spacing: 0.1em; }
   .tclock, .phone-hide { display: none !important; }
+  .phone-only { display: inline-block; margin-left: 6px; }
   #transport { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   #transport .scrub { order: -1; flex: 1 1 100%; height: 26px; }
   #btnPlay { margin-right: auto; }

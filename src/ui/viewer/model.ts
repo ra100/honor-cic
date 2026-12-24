@@ -48,7 +48,7 @@ export interface ViewerState {
   motionOverride: boolean | null;
   /** Narrow screens: which panel is open as a bottom sheet. */
   drawer: 'none' | 'forces' | 'log' | 'ship' | 'card';
-  menu: 'none' | 'shots' | 'layers' | 'key';
+  menu: 'none' | 'shots' | 'charts' | 'layers' | 'key';
   /** The start card is up: the first thing shown, gone after any choice or input. */
   intro: boolean;
 }
