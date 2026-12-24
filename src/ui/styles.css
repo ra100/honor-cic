@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Site A glass panel with corner brackets. */
-.panel { position: relative; background: var(--glass); border: 1px solid var(--hair); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.panel { position: relative; background: var(--glass); border: 1px solid var(--hair); backdrop-filter: blur(6px); }
 .panel::before, .panel::after { content: ''; position: absolute; width: 9px; height: 9px; border-color: var(--hair-hi); border-style: solid; pointer-events: none; }
 .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
 .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
@@ -247,6 +247,13 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 #logWrap h2 > span:first-child { white-space: nowrap; }
 #logWrap h2 { padding-right: 12px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .log-tools { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.log-tools .num { white-space: nowrap; }
+.log-search { flex: none; margin: 0 12px 6px 0; padding: 5px 8px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--hair); color: var(--ink); font: 400 12.5px/1.3 var(--f-body); }
+.log-search::placeholder { color: var(--ink-dim); }
+.log-search:focus-visible { outline: 1px solid var(--wedge); outline-offset: -1px; }
+#log li.ahead { opacity: 0.62; }
+#log li.none { display: block; padding-left: 8px; color: var(--ink-dim); cursor: default; }
+#log mark { background: rgba(255, 179, 0, 0.28); color: inherit; }
 .log-filter { min-width: 0; flex: 0 1 auto; text-overflow: ellipsis; background: transparent; border: 0; color: var(--ink-dim); font: 500 10px/1 var(--f-display); letter-spacing: 0.1em; text-transform: uppercase; }
 #log { list-style: none; margin: 0; padding: 0 12px 0 0; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; scrollbar-width: thin; }
 #log li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 6px; padding: 4px 4px 4px 0; border-left: 2px solid transparent; font-size: 12.5px; line-height: 1.32; color: #b9cadb; cursor: pointer; }
@@ -293,6 +300,7 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 #caption.free .shot-no { color: var(--wedge); }
 #readout { max-width: 100%; padding-left: 14px; font-size: 12px; color: #c4d4df; text-shadow: 0 0 6px #000; }
 .viewer[data-scale='ship'] #readout { padding-left: 0; }
+#readout .ew { margin-top: 3px; color: #e6dcff; }
 #readout .note { margin-top: 4px; font: 400 10px/1.4 var(--f-mono); letter-spacing: 0.045em; color: #648798; }
 
 /* After-action debrief (Site A CSS:184-192). */
@@ -370,11 +378,50 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 .choice b { display: block; font: 600 15px/1.3 var(--f-display); letter-spacing: 0.03em; }
 .choice.primary b { color: var(--wedge); }
 .choice span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink-dim); }
+#intro .starter { margin: 0 0 4px; }
+#intro .class-details { margin: 0 0 12px; }
+.whatifs { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.whatifs h3 { font: 500 10.5px/1.4 var(--f-display); text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-dim); }
+.whatifs ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.whatif-links { margin: 6px 0 0; font-size: 13px; color: var(--ink-dim); }
+.whatif-line { margin: 1px 0 3px; font-size: 13px; color: var(--ink); text-shadow: 0 0 4px #000; }
+.whatif-line b { font: 600 10.5px/1.4 var(--f-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); margin-right: 4px; }
+.whatif-line a { margin-left: 6px; white-space: nowrap; }
 #intro .help { margin: 12px 0 0; }
 .viewer[data-intro='true'] :is(#forces, #side, #dock, #scalebar, #hudToggles) { display: none; }
 
 /* Menus (Site A §7.8). */
 .menu { position: absolute; bottom: 56px; right: var(--gutter); width: 320px; max-height: min(70%, 560px); overflow: auto; padding: 10px 12px 12px; z-index: 5; scrollbar-width: thin; }
+#menu-charts { width: 560px; max-height: min(78%, 640px); }
+.phone-only { display: none; }
+.charts-when { margin: 0 0 6px; font: 400 12px/1.4 var(--f-mono); color: var(--amber); }
+.chart { margin: 0 0 12px; }
+.chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 12px; color: var(--ink-dim); margin-bottom: 4px; }
+.chart-title { font: 500 12px/1.5 var(--f-display); color: var(--ink); }
+.chart-now { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.chart-now i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; }
+.chart-now i.up { background: var(--allied); }
+.chart-now i.down { background: var(--hostile-ink); }
+.chart-now b { display: inline-block; font: 400 12px/1.4 var(--f-mono); color: var(--ink); min-width: 7ch; text-align: right; font-variant-numeric: tabular-nums; }
+.chart-plot { position: relative; height: 104px; background: rgba(120, 190, 255, 0.04); cursor: pointer; touch-action: none; }
+.chart-plot svg { display: block; width: 100%; height: 100%; }
+.chart-plot :is(path, line) { vector-effect: non-scaling-stroke; fill: none; stroke-width: 1; }
+.chart-plot .mark { stroke: rgba(255, 179, 0, 0.18); }
+.chart-plot .axis { stroke: var(--hair-hi); }
+.chart-plot path.line { stroke-width: 1.5; stroke-linejoin: round; }
+.chart-plot .line.up { stroke: var(--allied); }
+.chart-plot .line.down { stroke: var(--hostile-ink); }
+.chart-plot .area.up { fill: var(--allied); fill-opacity: 0.14; }
+.chart-plot .area.down { fill: var(--hostile-ink); fill-opacity: 0.16; }
+.chart-max { position: absolute; left: 5px; top: 3px; font: 400 10.5px/1.2 var(--f-mono); color: var(--ink-dim); pointer-events: none; }
+.chart-head, .chart-cross { position: absolute; top: 0; bottom: 0; width: 1px; pointer-events: none; background: #fff; }
+.chart-cross { background: var(--wedge); }
+.chart-table { overflow-x: auto; }
+.chart-table table { border-collapse: collapse; font-size: 12px; width: 100%; }
+.chart-table :is(th, td) { padding: 4px 8px 4px 0; border-top: 1px solid var(--hair); text-align: right; font-weight: 400; vertical-align: bottom; }
+.chart-table td { font-family: var(--f-mono); }
+.chart-table th { color: var(--ink-dim); }
+.chart-table :is(th:first-child, tbody th) { text-align: left; }
 .menu h2 { margin: 2px 0 8px; display: flex; justify-content: space-between; align-items: center; }
 .menu h3 { font: 500 10.5px/1.4 var(--f-display); text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-faint); margin: 12px 0 6px; }
 .mi { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--hair); padding: 7px 0; color: var(--ink); }
@@ -425,12 +472,13 @@ dialog .notes { font-size: 0.875rem; }
   /* The title block flattens into the bar so the tabs and tallies get full rows. */
   #top {
     grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; padding-top: 10px;
-    grid-template-areas: 'eyebrow clock' 'title clock' 'theater clock' 'tallies tallies' 'tabs tabs';
+    grid-template-areas: 'eyebrow clock' 'title clock' 'whatif clock' 'theater clock' 'tallies tallies' 'tabs tabs';
   }
   .ident { display: contents; }
   .ident .eyebrow { grid-area: eyebrow; }
   .ident h1 { grid-area: title; font-size: 17px; }
   .ident .theater { grid-area: theater; }
+  .ident .whatif-line { grid-area: whatif; }
   .tabs { grid-area: tabs; margin-top: 4px; }
   .tab { min-height: 36px; }
   .sheet-x { display: block; font-size: 22px; min-width: 32px; min-height: 28px; }
@@ -453,11 +501,12 @@ dialog .notes { font-size: 0.875rem; }
   .viewer:is([data-drawer='log'], [data-drawer='card']) :is(#dock, #scalebar),
   .viewer[data-drawer='ship'] :is(#dock, #scalebar) { display: none; }
   .viewer[data-drawer='card'] #logWrap { display: none; }
+  .log-search { font-size: 16px; }
   #dock, .viewer[data-scale='ship'] #dock { bottom: 64px; gap: 8px; }
   #caption .shot-desc { display: none; }
   #scalebar { bottom: 58px; }
   .wide-only { display: none !important; }
-  .menu { left: 8px; right: 8px; width: auto; }
+  .menu, #menu-charts { left: 8px; right: 8px; width: auto; }
 }
 @media (max-width: 520px) {
   .ident .eyebrow-rest { display: none; }
@@ -465,6 +514,7 @@ dialog .notes { font-size: 0.875rem; }
   .ident .theater { font-size: 10px; letter-spacing: 0.08em; }
   .tabs .tab { padding-inline: 8px; font-size: 10.5px; letter-spacing: 0.1em; }
   .tclock, .phone-hide { display: none !important; }
+  .phone-only { display: inline-block; margin-left: 6px; }
   #transport { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   #transport .scrub { order: -1; flex: 1 1 100%; height: 26px; }
   #btnPlay { margin-right: auto; }
@@ -473,7 +523,10 @@ dialog .notes { font-size: 0.875rem; }
   .ctx { height: 28px; padding: 0 8px; font-size: 12px; }
   .ctx-select { flex: 1 1 100%; min-width: 0; height: 28px; font-size: 12px; }
   .viewer[data-drawer='forces'] #forces, .viewer:is([data-drawer='log'], [data-drawer='card']) #side, .viewer[data-drawer='ship'] .object-panel { bottom: 92px; }
-  #intro .choices { grid-template-columns: 1fr; }
+  #intro .choices { grid-template-columns: 1fr; gap: 8px; }
+  /* Between the view tabs and the transport, whatever the summary's length; it scrolls when the phone is short. */
+  #intro { top: calc(var(--plot-top, 170px) + 8px); transform: translateX(-50%); max-height: calc(100% - var(--plot-top, 170px) - 108px); overflow: auto; padding: 14px 16px 12px; }
+  #intro .choice { padding: 9px 12px; }
   /* One row down to 390 px: the camera switch took the slack. */
   #transport { column-gap: 4px; }
   #transport > .tb { padding: 0 5px; letter-spacing: 0.03em; }
@@ -484,6 +537,7 @@ dialog .notes { font-size: 0.875rem; }
   #context { width: 100%; }
   #dock, .viewer[data-scale='ship'] #dock { bottom: 92px; max-width: calc(100% - 2 * var(--gutter)); }
   #readout { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #readout .ew { white-space: normal; line-height: 1.35; }
   .menu { bottom: 92px; max-height: calc(100% - var(--plot-top, 170px) - 100px); }
   #scalebar { bottom: auto; top: calc(var(--plot-top, 170px) + 6px); left: var(--gutter); right: auto; align-items: flex-start; }
 }

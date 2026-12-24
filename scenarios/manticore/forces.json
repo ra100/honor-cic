@@ -44,6 +44,16 @@
       "note": "240 SD(P), 16 CLAC with about 3,200 LACs, 106 BC and CA (W). 32 battlecruisers are with Diamato at the Junction (D: 106 less the 74 the LAC strike engaged)."
     },
     {
+      "kind": "lac", "id": "hf-screen-lacs", "name": "Home Fleet LAC screen", "side": "alliance", "theater": "sphinx",
+      "commander": { "value": null, "unit": "text", "evidence": "S", "source_id": "honor-cic", "uncertainty": "not established" },
+      "classes": { "katana": 600, "shrike-b": 513, "ferret": 200 }, "class_evidence": "S",
+      "formation": { "kind": "swarm", "facing": [-0.115501, 0.993307, 0], "up": [0, 0, 1], "spacing": { "value": 2000, "unit": "km", "evidence": "S", "source_id": "honor-cic", "uncertainty": "display spacing for a LAC wing" } },
+      "state": { "t": 0, "place": { "relative_to": "home-fleet", "position": { "value": [-0.05775, 0.49665, 0], "unit": "Mkm" } }, "velocity": { "relative_to": "home-fleet", "velocity_km_s": [0, 0, 0] }, "evidence": "S", "note": "ahead of the fleet for the best counter-missile arcs (P ch. 65); the 0.5 Mkm is S" },
+      "present": { "from": null, "from_via": null, "until": null, "until_via": null },
+      "evidence": "D", "source_id": "aac",
+      "note": "The LACs that died shielding Home Fleet: 2,806 Alliance LACs destroyed (P ch. 69) less the strike's 1,493. With the strike's 2,300 that makes 3,613, against just over 3,500 with the fleet and some 500 more on the way (P ch. 65). The class split is S."
+    },
+    {
       "kind": "lac", "id": "hf-lacs", "name": "Home Fleet LACs", "side": "alliance", "theater": "sphinx",
       "commander": { "value": null, "unit": "text", "evidence": "S", "source_id": "honor-cic", "uncertainty": "not established" },
       "classes": { "shrike-b": 1550, "ferret": 450, "katana": 300 }, "class_evidence": "S",
@@ -104,7 +114,29 @@
       "present": { "from": 3330, "from_via": "hyper", "until": null, "until_via": null },
       "stores": { "pods": { "value": 6000, "unit": "count", "evidence": "S", "source_id": "honor-cic", "uncertainty": "pod stock not established" }, "pod_load": "rhn-mdm-10" },
       "evidence": "W", "source_id": "wiki-bom",
-      "note": "96 SD(P) (W). Its 30 CLACs and about 5,000 LACs are not placed: the sources do not show them engaged (notes.md)."
+      "note": "96 SD(P) (W). Its carriers and LACs are separate groups."
+    },
+    {
+      "kind": "fleet", "id": "fifth-carriers", "name": "Fifth Fleet carriers", "side": "haven", "theater": "sphinx",
+      "commander": { "value": null, "unit": "text", "evidence": "S", "source_id": "honor-cic", "uncertainty": "not established" },
+      "flagship_name": { "value": null, "unit": "text", "evidence": "S", "source_id": "honor-cic", "uncertainty": "not established" },
+      "ships": [{ "class_id": "rhn-clac", "count": 30, "hyper_readiness": "ready", "note": "count from the project's first order of battle; no source checked since gives it (S)" }],
+      "formation": { "kind": "wall", "facing": [-0.563001, -0.826456, 0], "up": [0, 0, 1], "spacing": { "value": 25000, "unit": "km", "evidence": "S", "source_id": "honor-cic", "uncertainty": "display-friendly dispersion" } },
+      "state": { "t": 3330, "place": { "relative_to": "fifth-fleet", "position": { "value": [0, 0, 3], "unit": "Mkm" } }, "velocity": { "relative_to": "fifth-fleet", "velocity_km_s": [0, 0, 0] }, "evidence": "S", "note": "3 Mkm off the wall, out of the line of fire between Third, Fifth and Eighth Fleets" },
+      "present": { "from": 3330, "from_via": "hyper", "until": null, "until_via": null },
+      "stores": null,
+      "evidence": "S", "source_id": "honor-cic",
+      "note": "Bring the LACs that Haven's losses imply. All sixteen Havenite CLACs lost or captured are Second Fleet's, so these must have left (D)."
+    },
+    {
+      "kind": "lac", "id": "fifth-lacs", "name": "Fifth Fleet LACs", "side": "haven", "theater": "sphinx",
+      "commander": { "value": null, "unit": "text", "evidence": "S", "source_id": "honor-cic", "uncertainty": "not established" },
+      "classes": { "cimeterre": 5000 }, "class_evidence": "S",
+      "formation": { "kind": "swarm", "facing": [0.563001, 0.826456, 0], "up": [0, 0, 1], "spacing": { "value": 1500, "unit": "km", "evidence": "S", "source_id": "honor-cic", "uncertainty": "display spacing for a LAC wing" } },
+      "state": { "t": 3420, "place": { "relative_to": "fifth-fleet", "position": { "value": [0.2815, 0.41323, 0], "unit": "Mkm" } }, "velocity": { "relative_to": "fifth-fleet", "velocity_km_s": [0, 0, 0] }, "evidence": "S", "note": "between Fifth Fleet and Eighth Fleet's salvo" },
+      "present": { "from": 3420, "from_via": "launch", "until": null, "until_via": null },
+      "evidence": "D", "source_id": "aac",
+      "note": "4,612 Havenite LACs destroyed and just over 3,000 captured (P ch. 69), less Second Fleet's 2,700, leaves about 5,000 (D). Where they flew and when they launched is S."
     },
     {
       "kind": "fleet", "id": "eighth-fleet", "name": "Eighth Fleet", "side": "alliance", "theater": "sphinx",

@@ -13,7 +13,7 @@ import { alive, present, shipPos, unitBasis, type BeamEvent, type LogEntry, type
 export const WINDOW_S = 15;
 /** Fraction of defensive channels lost per EW vehicle per attack missile, capped at 50%. S constant (MTS §7.4). */
 export const JAM_PER_EW = 2;
-/** Apparent tracks each EW vehicle presents to defensive fire control. S constant. */
+/** Tracks each EW vehicle shows defensive fire control, its own included. S constant. */
 export const DECOY_TRACKS = 3;
 const KEYHOLE_BONUS = 1.25;
 const APOLLO_PK_FACTOR = 0.85;
@@ -21,15 +21,25 @@ const OVERKILL = 1.5;
 const VISUAL_BEAMS_PER_PACKET = 6;
 const VISUAL_KILLS_PER_PACKET = 4;
 
+/** What a fleet's fire control faced from one arrival with EW missiles in it. Extra tracks are never extra missiles. */
+export interface EwAssessment { t: number; unit: number; attack: number; ew: number; falseTracks: number; jam: number }
+
 export interface PlanStat { arriving: number; intercepted: number }
 
+/** When the last ship of a fleet was gone; Infinity while one is left, and always for LAC groups. */
+export const unitGoneAt = (u: UnitRuntime, ships: ShipRuntime[]): number =>
+  (u.ships.length ? Math.max(...u.ships.map((i) => Math.min(ships[i].goneAt, ships[i].escapedAt))) : Infinity);
+
 export interface CombatContext {
+  /** What-ifs only: a fleet that is gone no longer fires what canon has it fire later. */
+  deadHoldFire?: boolean;
   tech: TechRegistry;
   units: UnitRuntime[];
   ships: ShipRuntime[];
   packets: PacketTrack[];
   beams: BeamEvent[];
   log: LogEntry[];
+  ew: EwAssessment[];
 }
 
 function defenders(ctx: CombatContext, unitIdx: number, t: number): ShipRuntime[] {
@@ -66,8 +76,10 @@ export function apportion(total: number, weights: number[]): number[] {
   return out;
 }
 
-export function resolveArrivals(ctx: CombatContext): { planStats: Map<string, PlanStat> } {
+/** Resolves arrivals in time order. `pause` runs once, before the first arrival after its time. */
+export function resolveArrivals(ctx: CombatContext, pause?: { t: number; run: () => void }): { planStats: Map<string, PlanStat> } {
   const planStats = new Map<string, PlanStat>();
+  let paused = pause;
   const groups = new Map<string, PacketTrack[]>();
   for (const p of ctx.packets) {
     if (p.infeasible) continue;
@@ -76,8 +88,14 @@ export function resolveArrivals(ctx: CombatContext): { planStats: Map<string, Pl
   }
   const ordered = [...groups.values()].sort((a, b) => Math.min(...a.map((p) => p.tArrive)) - Math.min(...b.map((p) => p.tArrive)));
 
-  for (const group of ordered) {
+  for (const planned of ordered) {
+    const group = ctx.deadHoldFire ? planned.filter((p) => unitGoneAt(ctx.units[p.fromUnit], ctx.ships) > p.tLaunch) : planned;
+    if (!group.length) continue;
     const tw = Math.min(...group.map((p) => p.tArrive));
+    if (paused && tw >= paused.t) {
+      paused.run();
+      paused = undefined;
+    }
     const target = ctx.units[group[0].toUnit];
     const rng = rngFor('defense', target.id, group.map((p) => p.seed).join(','));
     const ds = defenders(ctx, target.idx, tw);
@@ -99,6 +117,8 @@ export function resolveArrivals(ctx: CombatContext): { planStats: Map<string, Pl
     const pkScale = 1 - apolloShare * (1 - APOLLO_PK_FACTOR);
     const jam = Math.min(0.5, (JAM_PER_EW * ew) / Math.max(1, attack));
     const apparent = attack + ew * DECOY_TRACKS;
+    // A lone warning shot is carried as an "ew" vehicle too; it hides nothing.
+    if (ew > 0 && attack > 0) ctx.ew.push({ t: tw, unit: target.idx, attack, ew, falseTracks: ew * (DECOY_TRACKS - 1), jam });
     const cmOnReal = Math.min(attack, Math.round((ch.cm * (1 - jam) * attack) / Math.max(1, apparent)));
     const killedCm = binomial(rng, cmOnReal, ch.cmPk * pkScale);
     const afterCm = attack - killedCm;
@@ -170,5 +190,6 @@ export function resolveArrivals(ctx: CombatContext): { planStats: Map<string, Pl
       evidence: 'S', source_id: 'honor-cic',
     });
   }
+  paused?.run();
   return { planStats };
 }

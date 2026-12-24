@@ -14,10 +14,10 @@ export function narrativeLog(pack: ScenarioPack, times: TimeResolver, units: Uni
   for (const def of pack.units) {
     const u = unit(def.id);
     if (u && Number.isFinite(u.tAppear) && def.present.from_via) {
-      out.push({ t: u.tAppear, side: u.side, kind: 'transit', text: `${u.name} ${VIA[def.present.from_via]}`, evidence: def.evidence, source_id: def.source_id });
+      out.push({ t: u.tAppear, side: u.side, kind: 'transit', text: `${u.name} ${u.kind === 'lac' && def.present.from_via === 'launch' ? 'launch' : VIA[def.present.from_via]}`, evidence: def.evidence, source_id: def.source_id });
     }
     if (u && Number.isFinite(u.tDepart) && def.present.until_via) {
-      out.push({ t: u.tDepart, side: u.side, kind: 'transit', text: `${u.name} ${DEPART[def.present.until_via]}`, evidence: def.evidence, source_id: def.source_id });
+      out.push({ t: u.tDepart, side: u.side, kind: 'transit', text: `${u.name} ${u.kind === 'lac' && def.present.until_via === 'recovered' ? 'are recovered' : DEPART[def.present.until_via]}`, evidence: def.evidence, source_id: def.source_id });
     }
   }
   for (const ev of pack.events) {
@@ -49,6 +49,9 @@ export function narrativeLog(pack: ScenarioPack, times: TimeResolver, units: Uni
         break;
       case 'surrender':
         out.push({ t, side: unit(ev.unit)?.side ?? null, kind: 'surrender', text: `${unit(ev.unit)?.name} surrenders`, ...base });
+        break;
+      case 'decoys':
+        out.push({ t, side: unit(ev.unit)?.side ?? null, kind: 'maneuver', text: ev.text, ...base });
         break;
       case 'note':
         out.push({ t, side: ev.side, kind: 'note', text: ev.text, ...base });

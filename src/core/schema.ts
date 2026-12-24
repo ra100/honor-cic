@@ -24,7 +24,7 @@ export const SVNumZ = z.object({ value: z.number().finite().nullable(), ...svFie
 export const SVStrZ = z.object({ value: z.string().nullable(), ...svFields }).strict();
 export const Vec3Z = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 export const PosZ = z.object({ value: Vec3Z, unit: z.enum(['km', 'Mkm', 'LM']) }).strict();
-export const TimeRefZ = z.union([
+const TimeRefZ = z.union([
   z.number().finite(),
   z.object({
     ref: z.string(),
@@ -100,7 +100,7 @@ export const ShipEntryZ = z.object({
   equipment: z.array(z.enum(['keyhole', 'keyhole-ii'])).default([]),
   equipment_evidence: EvidenceZ.default('S'),
   hyper_readiness: z.enum(['powered-down', 'routine', 'standby', 'ready']).default('routine'),
-  overrides: z.record(SVNumZ).default({}),
+  overrides: z.record(z.string(), SVNumZ).default({}),
   note: z.string().optional(),
 }).strict();
 
@@ -136,7 +136,7 @@ export const FleetZ = z.object({
 }).strict();
 export const LacGroupZ = z.object({
   kind: z.literal('lac'), ...unitCommon,
-  classes: z.record(z.number().int().nonnegative()),
+  classes: z.record(z.string(), z.number().int().nonnegative()),
   class_evidence: EvidenceZ,
 }).strict();
 export const UnitDefZ = z.discriminatedUnion('kind', [FleetZ, LacGroupZ]);
@@ -189,7 +189,7 @@ export const OutcomeZ = z.object({
   counts: z.object({
     destroyed: n0, mission_kill: n0, degraded: n0, undamaged: n0, abandoned: n0, captured: n0, escaped: n0,
   }).strict(),
-  by_class: z.record(z.number().int().nonnegative()).nullable().default(null),
+  by_class: z.record(z.string(), z.number().int().nonnegative()).nullable().default(null),
   partial: z.boolean().default(false),
   escape: z.object({ via: z.literal('hyper'), readiness_from: TimeRefZ }).strict().nullable().default(null),
 }).strict();
@@ -208,10 +208,49 @@ export const SurrenderZ = z.object({
 export const NoteZ = z.object({
   type: z.literal('note'), ...evBase, text: z.string(), side: z.string().nullable(),
 }).strict();
+/** Moored decoys a ship has out from this moment, by side. Their protection is part of the ship's defense numbers. */
+export const DecoysZ = z.object({
+  type: z.literal('decoys'), ...evBase, unit: z.string(), text: z.string(),
+  out: z.array(z.enum(['port', 'starboard'])),
+}).strict();
 export const EventZ = z.discriminatedUnion('type', [
-  ManeuverZ, RollZ, FirePlanZ, BeamAttackZ, OutcomeZ, RangeZ, SignalZ, SurrenderZ, NoteZ,
+  ManeuverZ, RollZ, FirePlanZ, BeamAttackZ, OutcomeZ, RangeZ, SignalZ, SurrenderZ, NoteZ, DecoysZ,
 ]);
 const TimelineFileZ = z.object({ events: z.array(EventZ) }).strict();
+
+/** Changes one event may take: any of its own fields except what identifies it. `totals` merges, the rest replace. */
+const ChangeZ = z.record(z.string(), z.unknown()).refine((c) => !('id' in c) && !('type' in c), 'a change cannot rename or retype an event');
+
+/**
+ * A non-canon variation of a battle, as data: what is taken out, changed or added, and from when the solver decides
+ * losses itself. Outcomes that stay listed are still applied as canon; remove the ones the change puts in question.
+ */
+export const WhatIfZ = z.object({
+  id: Id,
+  title: z.string(),
+  /** What is different and what stays the same, in one or two sentences. */
+  text: z.string(),
+  /** Why the change is modeled the way it is, and what the model cannot say. */
+  basis: z.string(),
+  /** From here on modeled damage stands wherever no outcome is listed. */
+  from: TimeRefZ,
+  /** The replay stops here when what follows no longer makes sense. */
+  end_s: z.number().positive().nullable().default(null),
+  /** Chance decides much of this one, so the viewer offers another roll. */
+  reroll: z.boolean().default(false),
+  remove: z.array(z.string()).default([]),
+  remove_units: z.array(z.string()).default([]),
+  change: z.record(z.string(), ChangeZ).default({}),
+  add: z.array(EventZ).default([]),
+  /** Equipment given to every ship of a fleet whose class can carry it. */
+  equip: z.record(z.string(), ShipEntryZ.shape.equipment.removeDefault()).default({}),
+  phases: z.record(z.string(), z.object({ label: z.string(), short: z.string().optional() }).strict()).default({}),
+}).strict();
+const WhatIfFileZ = z.object({ what_ifs: z.array(WhatIfZ) }).strict();
+export type WhatIf = z.infer<typeof WhatIfZ>;
+
+/** The variation a derived pack was made with. */
+export interface AppliedWhatIf { id: string; title: string; text: string; basis: string; from: z.infer<typeof TimeRefZ>; reroll: boolean; roll: number }
 
 export type TimeRef = z.infer<typeof TimeRefZ>;
 export type Pos = z.infer<typeof PosZ>;
@@ -231,6 +270,7 @@ export type OutcomeEvent = z.infer<typeof OutcomeZ>;
 export type RangeEvent = z.infer<typeof RangeZ>;
 export type SignalEvent = z.infer<typeof SignalZ>;
 export type SurrenderEvent = z.infer<typeof SurrenderZ>;
+export type DecoysEvent = z.infer<typeof DecoysZ>;
 export type NoteEvent = z.infer<typeof NoteZ>;
 
 export interface ScenarioPack {
@@ -239,8 +279,12 @@ export interface ScenarioPack {
   units: UnitDef[];
   events: TimelineEvent[];
   notes: string;
+  /** Non-canon variations on offer (whatif.json). */
+  whatIfs: WhatIf[];
+  /** Set when this pack is one of those variations. */
+  whatIf?: AppliedWhatIf;
 }
-export interface RawPack { meta: unknown; bodies: unknown; forces: unknown; timeline: unknown; notes: string }
+export interface RawPack { meta: unknown; bodies: unknown; forces: unknown; timeline: unknown; notes: string; whatif?: unknown }
 export type ParseResult = { ok: true; pack: ScenarioPack } | { ok: false; errors: string[] };
 
 export function posToKm(p: Pos): Vec3 {
@@ -252,7 +296,7 @@ export function eventUnitRefs(ev: TimelineEvent): string[] {
   const observer = 'reacts_to' in ev && ev.reacts_to ? [ev.reacts_to.observer] : [];
   switch (ev.type) {
     case 'maneuver': case 'surrender': return [ev.unit, ...observer];
-    case 'roll': return [ev.unit];
+    case 'roll': case 'decoys': return [ev.unit];
     case 'fire_plan': case 'beam_attack': return [ev.from, ev.to];
     case 'outcome': return [ev.unit];
     case 'range': return [ev.a, ev.b];
@@ -345,9 +389,26 @@ export function integrityErrors(p: ScenarioPack): string[] {
   return e;
 }
 
+function whatIfErrors(p: ScenarioPack): string[] {
+  const e: string[] = [];
+  const events = new Set(p.events.map((x) => x.id));
+  const units = new Set(p.units.map((u) => u.id));
+  const phases = new Set(p.meta.phases.map((x) => x.id));
+  const seen = new Set<string>();
+  for (const w of p.whatIfs) {
+    const at = `whatif.json: ${w.id}`;
+    if (seen.has(w.id)) e.push(`${at}: duplicate id`);
+    seen.add(w.id);
+    for (const id of [...w.remove, ...Object.keys(w.change)]) if (!events.has(id)) e.push(`${at}: "${id}" is not an event id`);
+    for (const id of [...w.remove_units, ...Object.keys(w.equip)]) if (!units.has(id)) e.push(`${at}: "${id}" is not a unit`);
+    for (const id of Object.keys(w.phases)) if (!phases.has(id)) e.push(`${at}: "${id}" is not a phase`);
+  }
+  return e;
+}
+
 export function parsePack(raw: RawPack): ParseResult {
   const errors: string[] = [];
-  const take = <T>(file: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>, data: unknown): T | null => {
+  const take = <T>(file: string, schema: z.ZodType<T>, data: unknown): T | null => {
     const r = schema.safeParse(data);
     if (r.success) return r.data;
     for (const issue of r.error.issues) errors.push(`${file}: ${issue.path.join('.') || '(root)'}: ${issue.message}`);
@@ -357,8 +418,9 @@ export function parsePack(raw: RawPack): ParseResult {
   const bodies = take('bodies.json', BodiesFileZ, raw.bodies);
   const forces = take('forces.json', ForcesFileZ, raw.forces);
   const timeline = take('timeline.json', TimelineFileZ, raw.timeline);
-  if (!meta || !bodies || !forces || !timeline) return { ok: false, errors };
-  const pack: ScenarioPack = { meta, bodies: bodies.bodies, units: forces.units, events: timeline.events, notes: raw.notes };
-  errors.push(...integrityErrors(pack));
+  const whatif = raw.whatif === undefined ? { what_ifs: [] } : take('whatif.json', WhatIfFileZ, raw.whatif);
+  if (!meta || !bodies || !forces || !timeline || !whatif) return { ok: false, errors };
+  const pack: ScenarioPack = { meta, bodies: bodies.bodies, units: forces.units, events: timeline.events, notes: raw.notes, whatIfs: whatif.what_ifs };
+  errors.push(...integrityErrors(pack), ...whatIfErrors(pack));
   return errors.length ? { ok: false, errors } : { ok: true, pack };
 }

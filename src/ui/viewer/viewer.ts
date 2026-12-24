@@ -4,7 +4,8 @@ import type { ScenarioPack } from '../../core/schema';
 import { TECH } from '../../core/tech';
 import { formatIssues } from '../../core/validate';
 import { dist } from '../../core/vec';
-import { getPack } from '../../registry';
+import type { Canon } from '../../core/worker/protocol';
+import { getBattle, getPack } from '../../registry';
 import { observerUnit } from '../../core/perceived';
 import { continueOrbitDamping, orbitDamping, snapshotCamera, type CameraSnapshot } from '../../render/camera-motion';
 import { CameraRig, directorPose, directorSpeed, followSubjects, perceivedSubject, shotAt, shotsFor, subjectCentroid } from '../../render/director';
@@ -15,11 +16,12 @@ import { ShipView } from '../../render/scales/ship-view';
 import { SystemView } from '../../render/scales/system-view';
 import { FIRE_DEMO_S, type ScaleId, type ScaleView, type ViewContext } from '../../render/scales/types';
 import { clear, h } from '../dom';
-import { CATALOG_HREF } from '../router';
+import { CATALOG_HREF, parseWhatIf } from '../router';
 import { createStore, type Store } from '../store';
 import { buildHud, type Live } from './hud';
 import { momentHref, momentState } from './link';
 import { advance, autoSpeed, eventIndex, followUnitPatch, following, initialState, knownSide, perceivedSelection, phaseMarks, type ViewerState } from './model';
+import { Soundscape } from './sound';
 import { watchReducedMotion } from './motion';
 import { continuousScene, renderScheduler } from './scheduler';
 
@@ -47,24 +49,25 @@ export function mountViewer(root: HTMLElement, id: string, query = ''): () => vo
   let computed = false;
   let cleanup: () => void = () => {};
   clear(root);
-  const pack = getPack(id);
+  const { whatIf, roll } = parseWhatIf(query);
+  const pack = getBattle(id, whatIf, roll);
   if (!pack) {
-    renderError(root, [`No valid scenario pack has the id "${id}".`]);
+    renderError(root, [whatIf !== null && getPack(id) ? `This battle has no what-if called "${whatIf}".` : `No valid scenario pack has the id "${id}".`]);
     return () => {};
   }
   const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Replay progress' });
   const phaseText = h('span', null, 'starting');
   root.append(h('main', { class: 'panel state', role: 'status' },
-    h('h1', null, pack.meta.title), h('p', null, 'Computing replay: ', phaseText), bar,
+    h('h1', null, pack.meta.title), pack.whatIf ? h('p', null, `What if: ${pack.whatIf.title}`) : null, h('p', null, 'Computing replay: ', phaseText), bar,
     h('p', null, h('a', { class: 'btn', href: CATALOG_HREF }, 'Back to catalog'))));
-  solveInWorker(id, (phase, fraction) => {
+  solveInWorker({ id, whatIf, roll }, (phase, fraction) => {
     if (disposed) return;
     phaseText.textContent = phase;
     bar.value = fraction;
   }, abort.signal)
-    .then(({ replay }) => {
+    .then(({ replay, canon }) => {
       computed = true;
-      if (!disposed) cleanup = startViewer(root, pack, replay, query);
+      if (!disposed) cleanup = startViewer(root, pack, replay, canon, query);
     })
     .catch((err: unknown) => {
       if (disposed) return;
@@ -78,9 +81,9 @@ export function mountViewer(root: HTMLElement, id: string, query = ''): () => vo
   };
 }
 
-function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, query: string): () => void {
+function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, canon: Canon | null, query: string): () => void {
   clear(root);
-  document.title = `${pack.meta.title}: honor-cic`;
+  document.title = `${pack.whatIf ? `What if: ${pack.whatIf.title}` : pack.meta.title}: honor-cic`;
   const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const store = createStore<ViewerState>(initialState(pack, motionMedia.matches));
   store.set(momentState(pack, replay, query, store.get()) ?? {});
@@ -102,7 +105,7 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, quer
   const invalidate = () => { if (active && !drawing) scheduler?.invalidate(); };
 
   const hud = buildHud({
-    pack, tech: TECH, replay, store, marks, shots,
+    pack, tech: TECH, replay, canon, store, marks, shots,
     onResetView: () => resetView(),
     onFullscreen: () => {
       actionFailure = null;
@@ -215,10 +218,12 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, quer
   let shownScale: ScaleId | null = null;
   let prevShot: { id: string; scale: string } | null = null;
   let live: Live = { frame, samplingText: null, scaleNote: '', notice: plotFailure };
+  let sound: Soundscape | null = null;
   const renderScene = (dt: number): boolean => {
     let s = store.get();
     const cinematicRate = s.camera === 'director' && s.speed === 'auto' ? directorSpeed(shots, s.t) : null;
     const rate = s.speed === 'auto' ? cinematicRate ?? autoSpeed(ix, s.t) : s.speed;
+    const tBefore = s.t;
     if (s.playing) {
       store.set(advance(s, dt, ix, replay.duration_s, cinematicRate));
       s = store.get();
@@ -270,6 +275,7 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, quer
     prevT = s.t;
     prevFollowUnit = s.followUnit;
 
+    if (s.sound && s.playing) sound?.play(tBefore, s.t, knownSide(s));
     hud.render(s, { ...live, frame, rate, notice: actionFailure ?? live.notice });
     const plotInsets = hud.plotInsets();
     live = { frame, rate, samplingText: null, scaleNote: '', notice: actionFailure ?? plotFailure };
@@ -333,6 +339,12 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, quer
   };
   const unsubscribeAddress = store.subscribe(() => { addressTimer ??= setTimeout(writeAddress, ADDRESS_MS); });
   const unsubscribe = store.subscribe(invalidate);
+  // Runs inside the click or key press that asked for sound, which is when browsers let audio start.
+  const unsubscribeSound = store.subscribe((next, prev) => {
+    if (next.sound === prev.sound) return;
+    if (next.sound) (sound ??= new Soundscape(replay, pack.meta.sides[0].id)).start();
+    else sound?.stop();
+  });
   const onVisibility = () => {
     if (!document.hidden) invalidate();
   };
@@ -347,6 +359,8 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, quer
     scheduler?.dispose();
     unsubscribe();
     unsubscribeAddress();
+    unsubscribeSound();
+    sound?.dispose();
     if (addressTimer !== null) clearTimeout(addressTimer);
     stopMotion();
     document.removeEventListener('visibilitychange', onVisibility);

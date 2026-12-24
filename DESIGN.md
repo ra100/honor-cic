@@ -35,12 +35,14 @@ Chakra Petch (`--f-display`) for names, eyebrows, buttons and labels; IBM Plex S
 
 - **Top bar**: identity (catalog link, eyebrow, title, Location and Viewpoint choices, Site B scale tabs) | big clock with phase name and speed chip | tallies (missiles in space by side, stopped by defenses, laserheads detonated, ships lost).
 - **Left**: Forces, per fleet: commander, inside or outside the hyper limit, role bars (operational fill, crippled in amber), counts.
-- **Right**: inspector card for the selected ship above the CIC log (newest first, side-coloured, click to seek). In Ship detail the right column is Site B's object panel.
+- **Right**: inspector card for the selected ship above the CIC log (newest first, side-coloured, click to seek). Its search runs through the whole battle in order, marks the words found and dims what has not happened yet. In Ship detail the right column is Site B's object panel.
 - **Bottom left**, stacked in one column that grows upward so nothing overlaps: a one-line readout (missile sampling, ship demo status), Site B's context tools for the current view (system presets; Follow, the Follow list of fleets and LAC groups, and Reset in System and Engagement, each view keeping its own Follow; ship class, Belly-up roll, Pods, Transit sails, Fire / defense demo) and the shot caption (amber in Director, cyan in the free camera, with Resume Director beside it). Asking to follow a fleet that is not in the system leaves the camera alone and offers a jump to its arrival. Plot labels keep clear of these boxes.
 - **Start card**: a battle opens on an otherwise clear plot with its summary, two choices (Watch the battle, Take the controls) and the gestures for the device. Any input puts it away.
 - **Bottom right**: Site A's scale bar, snapped to 1, 2 or 5 of a decade in metres, km, million km or light-minutes.
 - **End of the replay**: Site A's after-action debrief with each force's losses, launch totals and the peak missiles in space, offering Free look or Replay.
-- **Bottom**: transport: play, back 30 s, phase steps, the phase-segmented scrubber with salvo ticks, speed, the Director / Free camera switch, Shots, Layers (layers, missile density, reduce motion), Key (legend, glossary, keys, evidence labels, notes and sources), copy link, fullscreen. The shot list folds by phase and opens at the shot running now. Hovering or dragging the scrubber shows the phase and time in a bubble.
+- **Bottom**: transport: play, back 30 s, phase steps, the phase-segmented scrubber with salvo ticks, speed, the Director / Free camera switch, Shots, Charts, Layers (layers, missile density, reduce motion), Key (legend, glossary, keys, evidence labels, notes and sources), Sound (off by default; on a phone it is in Layers), copy link, fullscreen. The shot list folds by phase and opens at the shot running now. Hovering or dragging the scrubber shows the phase and time in a bubble.
+- **Battle charts** mirror the two sides about one centre line on one scale, so they read without colour. They use the side colours, share a playhead with the scrubber, and in a commander's picture show only that side.
+- **What-ifs** say so everywhere: "What if" and a way back to canon under the title, "not canon" on the start card with the modeling reasons one click away, and canon's numbers beside the result in the debrief.
 - **Viewpoint** is one choice: what happened, as one side's commander sees it, or what happened with that side's contacts drawn over it.
 - **Terms** (CLAC, hyper limit, laserhead) carry a dotted underline and a plain definition on hover, focus or tap; the same list is the glossary in Key (`src/ui/glossary.ts`).
 - **Address**: the hash query holds the time, view, follow target, selection and viewpoint, so a reload or a copied link returns to the moment. The exact camera angle is not kept.
@@ -62,3 +64,5 @@ Site A labels: display-font uppercase name, condensed subtitle, a 6 px leader ti
 ## Honesty
 
 Every number shown comes from the pack or the replay. Reconstructions carry their evidence label ([P], [W], [D], [S]); schematic geometry is captioned as schematic. Copy avoids em dashes and marketing phrases (`tests/ui/copy.test.ts`).
+
+Electronic warfare never adds missiles. False contacts are hollow diamonds, jamming is broken arcs, both pale violet and in their own layer; the tallies count real missiles only, and the readout gives contacts and real missiles side by side.

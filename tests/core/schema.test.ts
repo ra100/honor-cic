@@ -16,7 +16,7 @@ describe('parsePack', () => {
     delete (raw.meta as Any).title;
     const r = parsePack(raw);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors).toContain('meta.json: title: Required');
+    if (!r.ok) expect(r.errors).toContain('meta.json: title: Invalid input: expected string, received undefined');
   });
 
   it('accepts null for unknown values and rejects "unknown" strings', () => {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openBattle, setState, state, stubFonts, watchErrors } from './helpers';
+import { firstFrame, openBattle, setState, state, stubFonts, watchErrors } from './helpers';
 
 test.beforeEach(async ({ page }) => stubFonts(page));
 
@@ -69,6 +69,7 @@ test('the log works from the keyboard and its header stays inside the panel', as
   test.skip(isMobile, 'keyboard');
   await openBattle(page, 'basilisk');
   await setState(page, { t: 6000 });
+  await expect(page.locator('#side')).toBeVisible();
   const panel = (await page.locator('#side').boundingBox())!;
   const count = (await page.locator('.log-tools .num').boundingBox())!;
   expect(count.x + count.width).toBeLessThanOrEqual(panel.x + panel.width);
@@ -79,6 +80,95 @@ test('the log works from the keyboard and its header stays inside the panel', as
   await page.keyboard.press('Enter');
   expect(await state<number>(page, 't')).toBeLessThan(6000);
   await expect(page.locator('#log li').first()).toBeFocused();
+});
+
+test('log search finds a later moment and jumps to it', async ({ page, isMobile }) => {
+  await openBattle(page, 'basilisk');
+  await setState(page, { t: 100 });
+  if (isMobile) await page.locator('#hudToggles').getByRole('button', { name: 'Log' }).click();
+  else await page.keyboard.press('/');
+  const box = page.getByRole('searchbox', { name: 'Search the log of the whole battle' });
+  if (!isMobile) await expect(box).toBeFocused();
+  await box.fill('port decoy');
+  await expect(page.locator('.log-tools .num')).toHaveText('2 found');
+  await expect(page.locator('#log li.ahead')).toHaveCount(2);
+  await page.locator('#log li').first().click();
+  expect(await state<number>(page, 't')).toBe(5007);
+  await expect(page.locator('#log li.ahead')).toHaveCount(1);
+  await box.press('Escape');
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.log-tools .num')).not.toContainText('found');
+});
+
+test('decoys and jamming can be switched off and the readout says what the target sees', async ({ page }) => {
+  await openBattle(page, 'manticore');
+  await setState(page, { t: 3985, scale: 'engagement' });
+  await expect(page.locator('#readout .ew')).toContainText('78,208 contacts, 62,208 real');
+  await setState(page, { menu: 'layers' });
+  await page.getByLabel('Decoys and jamming').uncheck();
+  await expect(page.locator('#readout .ew')).toBeHidden();
+});
+
+test('phone: the start card leaves the view tabs and the transport free', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await openBattle(page, 'manticore');
+  for (const height of [839, 640]) {
+    await page.setViewportSize({ width: 412, height });
+    const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+    await expect.poll(async () => { const tabs = await box('[role="tablist"]'); return (await box('#intro')).y - tabs.y - tabs.height; }).toBeGreaterThanOrEqual(0);
+    const card = await box('#intro');
+    expect(card.y + card.height).toBeLessThanOrEqual((await box('#transport')).y);
+  }
+});
+
+test('sound is off until asked for and plays without errors', async ({ page, isMobile }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openBattle(page, 'basilisk');
+  expect(await state<boolean>(page, 'sound')).toBe(false);
+  if (isMobile) {
+    await setState(page, { menu: 'layers' });
+    await page.getByRole('checkbox', { name: /^Sound/ }).check();
+  } else await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  expect(await state<boolean>(page, 'sound')).toBe(true);
+  // Each frame plays at most a quarter second, and a machine without a graphics card may draw one every two seconds.
+  await setState(page, { t: 5500, speed: 60, playing: true });
+  await expect.poll(() => state<number>(page, 't'), { timeout: 20_000 }).toBeGreaterThan(5540);
+  if (!isMobile) {
+    await page.keyboard.press('m');
+    expect(await state<boolean>(page, 'sound')).toBe(false);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('battle charts take the replay to the moment clicked and stay open', async ({ page, isMobile }) => {
+  await openBattle(page, 'manticore');
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Shots' }).click();
+    await page.getByRole('button', { name: 'Battle charts' }).click();
+  } else await page.getByRole('button', { name: 'Charts', exact: true }).click();
+  const plot = page.locator('[data-chart="missiles"] .chart-plot');
+  const box = (await plot.boundingBox())!;
+  await plot.click({ position: { x: box.width / 2, y: 20 } });
+  expect(Math.abs((await state<number>(page, 't')) - 2700)).toBeLessThan(30);
+  await expect(page.locator('#menu-charts')).toBeVisible();
+  await expect(page.locator('.charts-when')).toContainText('LAC strike');
+});
+
+test('a what-if says it is not canon and sets its losses beside canon', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openBattle(page, 'manticore');
+  await page.locator('#intro').getByRole('link', { name: 'Eighth Fleet arrives without Apollo' }).click();
+  // Canon's own start card says "not canon" over its list of what-ifs, so wait for the line only a what-if has.
+  await expect(page.locator('.whatif-line')).toBeVisible();
+  await firstFrame(page);
+  await expect(page.locator('#intro')).toContainText('not canon');
+  await setState(page, { t: 5399.5, playing: true });
+  await expect(page.getByRole('row', { name: /^Fifth Fleet Admiral Chin/ })).toContainText('canon 79');
+  await expect(page).toHaveURL(/what=no-apollo/);
+  await page.locator('#debrief').getByRole('link', { name: 'Back to canon' }).click();
+  await expect(page.locator('.whatif-line')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test('the start card offers two ways in and goes away on input', async ({ page }) => {
@@ -384,7 +474,7 @@ test('WebGL unavailable keeps the console usable', async ({ page, isMobile }) =>
       return getContext.call(this, kind, options);
     } as HTMLCanvasElement['getContext'];
   });
-  await openBattle(page, 'training');
+  await openBattle(page, 'training', { webgl: false });
   await expect(page.locator('.notice')).toContainText('This viewer needs WebGL');
   await expect(page.locator('.plot')).toBeHidden();
   if (isMobile) await page.locator('#hudToggles').getByRole('button', { name: 'Forces' }).click();

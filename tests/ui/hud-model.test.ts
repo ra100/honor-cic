@@ -5,13 +5,21 @@ import { TECH } from '../../src/core/tech';
 import { LM_KM } from '../../src/core/units';
 import { shotsFor } from '../../src/render/director';
 import { getPack } from '../../src/registry';
-import { cycleFollow, debrief, followGroups, followLabel, forceUnits, limitText, monthYear, phaseAt, phaseSpans, salvoTicks, scaleBar, shotNumbers, speedChip, tallies } from '../../src/ui/viewer/hud-model';
+import { cycleFollow, debrief, ewReadout, followGroups, followLabel, forceUnits, limitText, monthYear, phaseAt, phaseSpans, salvoTicks, scaleBar, shotNumbers, speedChip, tallies } from '../../src/ui/viewer/hud-model';
 import { phaseMarks } from '../../src/ui/viewer/model';
 
 describe('HUD model (Site A tallies, forces, scrubber and captions)', () => {
   const pack = getPack('manticore')!;
   const replay = solve(pack, TECH);
   const marks = phaseMarks(pack, replay);
+
+  it('says what the fleet under the Apollo strike sees, only while the EW missiles are active', () => {
+    const e = replay.ew.find((x) => replay.units[x.unit].id === 'fifth-fleet')!;
+    expect(ewReadout(replay, e.t - 10, 'sphinx')).toBe('Fifth Fleet sees 78,208 contacts, 62,208 real. Jamming cuts its defensive fire by 30%.');
+    expect(ewReadout(replay, e.t - 60, 'sphinx')).toBeNull();
+    expect(ewReadout(replay, e.t, 'sphinx')).toBeNull();
+    expect(ewReadout(replay, e.t - 10, 'elsewhere')).toBeNull();
+  });
 
   it('counts missiles in space, detonations and losses from the replay only', () => {
     const before = tallies(replay, sampleFrame(replay, 0, createFrame(replay)));

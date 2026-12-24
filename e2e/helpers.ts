@@ -14,9 +14,15 @@ export async function stubFonts(page: Page): Promise<void> {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
 }
 
-export async function openBattle(page: Page, id: string): Promise<void> {
+export async function openBattle(page: Page, id: string, { webgl = true } = {}): Promise<void> {
   await page.goto(`/#/battle/${id}`);
   await page.locator('.viewer').waitFor({ state: 'visible', timeout: 90_000 });
+  if (webgl) await firstFrame(page);
+}
+
+/** The first frame compiles every shader. Without a graphics card that takes many seconds, and nothing on the page updates meanwhile. */
+export async function firstFrame(page: Page): Promise<void> {
+  await page.waitForFunction(() => (window.__honorCic?.renderCount() ?? 0) > 0, undefined, { timeout: 90_000 });
 }
 
 type Patch = Record<string, unknown>;

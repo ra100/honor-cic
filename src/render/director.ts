@@ -289,9 +289,13 @@ export function directorPose(shot: DirectorShot, replay: Replay, frame: Frame, r
     points.push(centre);
     if (u.kind === 'lac') {
       if (frame.unitCount[i] > 0) discs.push([centre, scales[i] * radii[i]]);
-    } else for (const ship of u.shipIdx) {
+      return;
+    }
+    // A fleet wiped out leaves only its wrecks to frame, however old; without them the shot would close in on nothing.
+    const wipedOut = u.shipIdx.every((ship) => frame.shipStatus[ship] === ShipStatus.Destroyed);
+    for (const ship of u.shipIdx) {
       const status = frame.shipStatus[ship];
-      const recentWreck = shot.kind === 'aftermath' && replay.ships[ship].status.some((s) => s.status === ShipStatus.Destroyed && s.t <= frame.t && frame.t - s.t <= 30);
+      const recentWreck = shot.kind === 'aftermath' && (wipedOut || replay.ships[ship].status.some((s) => s.status === ShipStatus.Destroyed && s.t <= frame.t && frame.t - s.t <= 30));
       if (status === ShipStatus.Absent || status === ShipStatus.Escaped || (status === ShipStatus.Destroyed && !recentWreck)) continue;
       points.push(drawnShip(ship));
     }

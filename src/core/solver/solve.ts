@@ -1,12 +1,12 @@
 import { baseValue } from '../evidence';
 import { computeHash, type Replay, type ShipTrack, type UnitTrack } from '../replay';
 import { rngFor } from '../rng';
-import type { BeamAttackEvent, FirePlanEvent, OutcomeEvent, ScenarioPack } from '../schema';
+import type { BeamAttackEvent, DecoysEvent, FirePlanEvent, OutcomeEvent, ScenarioPack } from '../schema';
 import { TECH, shipEquipment, type TechRegistry } from '../tech';
 import type { Issue } from '../validate/types';
 import { resolveBeamAttacks } from './beams';
-import { applyEscapes, finalStatus, reconcileOutcomes, subsystemSteps, type TimedOutcome } from './damage';
-import { resolveArrivals, type CombatContext } from './defense';
+import { applyEscapes, finalStatus, reconcileOutcomes, resumeFrom, subsystemSteps, type TimedOutcome } from './damage';
+import { resolveArrivals, unitGoneAt, type CombatContext } from './defense';
 import { formationOffsets, toSystem } from './formation';
 import { lacFront } from './lac-wing';
 import { buildUnitTracks } from './kinematics';
@@ -91,7 +91,7 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
     },
   };
   const firePlans = pack.events.filter((e): e is FirePlanEvent => e.type === 'fire_plan');
-  const packets = expandFirePlans(firePlans, tech, timesA, launch);
+  let packets = expandFirePlans(firePlans, tech, timesA, launch);
   const anchors = arrivalAnchors(packets);
   const times = timesA.withAnchors(anchors);
 
@@ -110,21 +110,36 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   applyEscapes(outcomes, units, ships);
   const beams: BeamEvent[] = [];
   const log: LogEntry[] = [];
-  const combat: CombatContext = { tech, units, ships, packets, beams, log };
+  const combat: CombatContext = { tech, units, ships, packets, beams, log, ew: [], deadHoldFire: !!pack.whatIf };
   resolveBeamAttacks(
     pack.events.filter((e): e is BeamAttackEvent => e.type === 'beam_attack').map((ev) => ({ ev, t0: times.resolve(ev.t), t1: times.resolve(ev.until) })),
     combat,
   );
-  const { planStats } = resolveArrivals(combat);
+  // A what-if applies canon outcomes up to its turning point first, so what follows starts from the canon state.
+  const turn = pack.whatIf ? times.resolve(pack.whatIf.from) : null;
+  let later = outcomes;
+  const finalized = new Set<number>();
+  const { planStats } = resolveArrivals(combat, turn === null ? undefined : { t: turn, run: () => {
+    later = outcomes.filter((o) => o.t > turn);
+    diagnostics.push(...reconcileOutcomes(outcomes.filter((o) => o.t <= turn), units, ships, log, finalized));
+    resumeFrom(turn, ships);
+  } });
 
   onProgress('outcomes', 0.75);
-  diagnostics.push(...reconcileOutcomes(outcomes, units, ships, log));
+  diagnostics.push(...reconcileOutcomes(later, units, ships, log, finalized));
   for (const u of units) {
     if (!Number.isFinite(u.tAppear)) continue;
     const p = unitPos(u, u.tAppear);
     beams.push({ t: u.tAppear, dur: 2.5, kind: 'transit', from: p, to: p, side: u.side, aspect: null, ship: -1, unit: u.idx, toUnit: u.idx });
   }
-  log.push(...narrativeLog(pack, times, units));
+  let story = narrativeLog(pack, times, units);
+  if (pack.whatIf) {
+    const gone = new Map(units.map((u) => [u.id, unitGoneAt(u, ships)]));
+    packets = packets.filter((p) => gone.get(units[p.fromUnit].id)! > p.tLaunch);
+    const actor = new Map(pack.events.map((ev) => [ev.id, ev.type === 'fire_plan' ? ev.from : ev.type === 'maneuver' || ev.type === 'roll' || ev.type === 'signal' || ev.type === 'decoys' ? ev.unit : null]));
+    story = story.filter((e) => (gone.get(actor.get(e.ref ?? '') ?? '') ?? Infinity) > e.t);
+  }
+  log.push(...story);
   log.sort((a, b) => a.t - b.t);
   beams.sort((a, b) => a.t - b.t);
 
@@ -164,6 +179,9 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   const replay: Omit<Replay, 'hash'> = {
     scenarioId: pack.meta.id, duration_s: pack.meta.duration_s, sides: pack.meta.sides,
     units: unitTracks, ships: shipTracks, packets, beams, log,
+    ew: combat.ew,
+    decoys: pack.events.filter((e): e is DecoysEvent => e.type === 'decoys')
+      .map((ev) => ({ t: times.resolve(ev.t), unit: unitOf(ev.unit).idx, out: ev.out })).sort((a, b) => a.t - b.t),
     stats: { launched, intercept: Object.fromEntries(planStats), finalStatus: finalCounts },
     diagnostics, resolvedTimes,
   };

@@ -46,9 +46,13 @@ Times are from Sirius breaking orbit (T+0). Accelerations use g = 9.80665 m/s²,
 
 ## Reconstruction choices
 - **Geometry (S)**: Sirius runs straight out through Medusa, the shortest course to the limit. The extract's "274° by 093°" bearing has no reference frame and is not used. Medusa's orbital speed (about 29 km/s, D) is shared by every ship at T+0.
-- **Hits (S)**: the defense constants (Pk 0.8 for Fearless, 0.75 for Sirius) and the fire plans' seeds are chosen so the replay follows the novel's order of hits: none from the first ninety-odd missiles, the bow hit 17 minutes in, one Fearless hit on a cargo hold and one on Sirius's beta nodes, then the heavy hits as Coglin turns. The decoys and the Echo-Seven-One evasion pattern are folded into Fearless's constants, not modeled.
+- **Hits (S)**: the defense constants (Pk 0.8 for Fearless, 0.75 for Sirius) and the fire plans' seeds are chosen so the replay follows the novel's order of hits: none from the first ninety-odd missiles, the bow hit 17 minutes in, one Fearless hit on a cargo hold and one on Sirius's beta nodes, then the heavy hits as Coglin turns. The protection from her decoys and the Echo-Seven-One evasion pattern is folded into Fearless's constants, not modeled apart.
+- **Decoys**: chapter 30 has two driveless 50-ton decoys moored off Fearless's flanks by tractor as Sirius opens fire, the port one shot away and replaced, and another lost later (P). They are drawn, and the order is the novel's; the times are S. Some of Sirius's missiles also carried ECM emitters (P); how many is not given, so none are counted.
 - **Warning shot**: carried as one non-attack vehicle, so it does no damage. The solver aims it at Sirius; the real one burst 5,000 km clear, which changes the flight time by under 0.1 s.
 - **Statuses**: Fearless is shown crippled from the first impeller hit, though she fights on; she was a constructive total loss (W). The courier boat is crippled in orbit before the chase (P).
 - **Turns**: Sirius turns her bow toward Fearless when Coglin turns back and swings across Fearless's bow for the crossing burn. Fearless turns across Sirius's path when she plays dead and rolls 180° before the lance fires. Timings are S.
 - **Weapons**: Fearless's broadside counts are S beyond the wiki's fourteen energy torpedo launchers; Sirius's armament is S throughout.
 - **Not shown**: the Havenite task force waiting beyond the limit and Home Fleet's arrival after Case Zulu are outside the replay.
+
+## What-if (not canon)
+"The dice fall differently" uses other seeds for every interception and hit and imposes no loss. It stops at T+1:50:00, where Coglin turns back in the novel. Everything it shows is S.

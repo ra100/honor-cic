@@ -279,6 +279,19 @@ describe('EngagementView in 3D: formations and launches (Manticore)', () => {
     v.setPose([centre[0] + km * Math.cos(el) * Math.cos(az), centre[1] + km * Math.cos(el) * Math.sin(az), centre[2] + km * Math.sin(el)], centre);
   };
 
+  it('draws false contacts only while EW missiles close, in their own layer, without changing the missiles', () => {
+    const e = replay.ew.find((x) => x.unit === unit('fifth-fleet'))!;
+    const v = new EngagementView(pack, replay, null);
+    const c = ctx(replay, e.t - 5);
+    v.update(c);
+    const { ew, dots } = v.drawCounts();
+    expect(ew).toBeGreaterThan(100);
+    v.update({ ...c, layers: { ...c.layers, ew: false } });
+    expect(v.drawCounts()).toMatchObject({ ew: 0, dots });
+    v.update(ctx(replay, e.t - 60));
+    expect(v.drawCounts().ew).toBe(0);
+  });
+
   it('keeps each fleet\'s formation in 3D while the camera orbits it, instead of turning a flat grid to face the camera', () => {
     const v = new EngagementView(pack, replay, null);
     const c = ctx(replay, 0);

@@ -48,7 +48,7 @@ void main() {
 
 /** Site A clamps the bloom high-pass input so a single hot pixel cannot flare the frame. */
 export function clampBloomHighPass(fragmentShader: string, limit = 6): string {
-  const target = 'vec4 texel = texture2D( tDiffuse, vUv );';
+  const target = 'clamp( texture2D( tDiffuse, vUv ), 0.0, 65504.0 )';
   if (!fragmentShader.includes(target)) return fragmentShader;
-  return fragmentShader.replace(target, `vec4 texel = min( texture2D( tDiffuse, vUv ), vec4( ${limit.toFixed(1)} ) );`);
+  return fragmentShader.replace(target, `clamp( texture2D( tDiffuse, vUv ), 0.0, ${limit.toFixed(1)} )`);
 }

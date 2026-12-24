@@ -19,7 +19,7 @@ describe('linear, bounded plot energy', () => {
   });
 
   it('develops every frame through Site A grade: clamped bloom, exposure, ACES and gamma', () => {
-    expect(clampBloomHighPass(LuminosityHighPassShader.fragmentShader)).toContain('min( texture2D( tDiffuse, vUv ), vec4( 6.0 ) )');
+    expect(clampBloomHighPass(LuminosityHighPassShader.fragmentShader)).toContain('clamp( texture2D( tDiffuse, vUv ), 0.0, 6.0 )');
     expect(GRADE_CINEMATIC).toEqual({ exposure: 1.1, bloomStrength: 0.45, bloomRadius: 0.4, bloomThreshold: 1.1, vignette: 0.32 });
     expect(GRADE_SHADER.fragmentShader).toContain('c = aces(c);');
     expect(GRADE_SHADER.fragmentShader).toContain('pow(c, vec3(1.0 / 2.2))');

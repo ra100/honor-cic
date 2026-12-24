@@ -7,14 +7,14 @@ import type { ScenarioPack } from '../../core/schema';
 import type { TechRegistry } from '../../core/tech';
 import { fmtCount } from '../../core/units';
 import type { LayerId, ScaleId, SystemFocus } from '../../render/scales/types';
-import { logLine } from '../format';
+import { fmtClock, logLine } from '../format';
 
 export const SPEEDS = [0.25, 0.5, 1, 2, 4, 8, 15, 30, 60, 120, 240] as const;
 export const DENSITIES = [1, 2, 4, 8, 16] as const;
 export type Speed = number | 'auto';
 
 export const DEFAULT_LAYERS: Record<LayerId, boolean> = {
-  celestial: true, truth: true, commander: false, courses: true, engagement: true, protection: true, comms: true, damage: true,
+  celestial: true, truth: true, commander: false, courses: true, engagement: true, ew: true, protection: true, comms: true, damage: true,
 };
 
 export interface ViewerState {
@@ -46,9 +46,11 @@ export interface ViewerState {
   fireStartedAt: number | null;
   reducedMotion: boolean;
   motionOverride: boolean | null;
+  /** Console sounds during playback; off until asked for, and never kept in a link. */
+  sound: boolean;
   /** Narrow screens: which panel is open as a bottom sheet. */
   drawer: 'none' | 'forces' | 'log' | 'ship' | 'card';
-  menu: 'none' | 'shots' | 'layers' | 'key';
+  menu: 'none' | 'shots' | 'charts' | 'layers' | 'key';
   /** The start card is up: the first thing shown, gone after any choice or input. */
   intro: boolean;
 }
@@ -61,7 +63,7 @@ export function initialState(pack: ScenarioPack, reducedMotion: boolean): Viewer
     perceived: { enabled: false, side: pack.meta.sides[0].id }, density: 4, selectedShip: null, selectedClass: null,
     logSide: 'all',
     systemFocus: 'primary', shipRoll: false, shipPods: true, shipSails: false, fireStartedAt: null,
-    reducedMotion, motionOverride: null, drawer: 'none', menu: 'none', intro: true,
+    reducedMotion, motionOverride: null, sound: false, drawer: 'none', menu: 'none', intro: true,
   };
 }
 
@@ -268,6 +270,20 @@ export function inspectorModel(pack: ScenarioPack, tech: TechRegistry, r: Replay
 export interface LogRow { t: number; side: string | null; text: string; entry: LogEntry }
 
 /** The last `limit` entries up to t, optionally for one side (entries without a side always show). */
+/**
+ * Entries of the whole battle that contain every word of the query, oldest first; empty for a blank query.
+ * The time counts too, so "1:06" finds that minute.
+ */
+export function logSearch(r: Replay, query: string, side: string, only: string | null = null): LogEntry[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return r.log.filter((e) => {
+    if (!logVisible(e, side, only)) return false;
+    const text = `${fmtClock(e.t)} ${e.text}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+}
+
 export function logModel(r: Replay, t: number, side: string, limit = 300, only: string | null = null): LogRow[] {
   const rows = logUntil(r, t).filter((e) => logVisible(e, side, only));
   return rows.slice(-limit).map((e) => ({ t: e.t, side: e.side, text: logLine(e), entry: e }));

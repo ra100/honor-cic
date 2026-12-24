@@ -222,4 +222,15 @@ describe('scenario-driven close-range choreography', () => {
     expect(replay.beams.map((b) => [b.t, b.dur])).toEqual(durations);
     expect(replay.packets.map((p) => [p.tLaunch, p.tArrive])).toEqual(packetTimes);
   });
+
+  it('keeps the wrecks of a wiped-out fleet in frame however long the shot runs', () => {
+    const p = getPack('manticore')!;
+    const r = solve(p, TECH);
+    const shot = shotsFor(p, r).find((x) => x.kind === 'aftermath' && x.subject.includes('home-fleet'))!;
+    const reach = (t: number) => {
+      const pose = directorPose(shot, r, sampleFrame(r, t, createFrame(r)), true);
+      return dist(pose.eye, pose.target);
+    };
+    expect(reach(1000)).toBeGreaterThan(200_000);
+  });
 });

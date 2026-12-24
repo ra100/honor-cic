@@ -20,7 +20,7 @@ describe('catalog model', () => {
   it('keeps an invalid pack visible with its first three errors', () => {
     const bad: CatalogEntry = {
       id: 'bad', title: 'Broken pack', date: null, dateEvidence: null, year_pd: null, location: '', summary: '',
-      stub: false, starter: false, cover: null, sides: [], evidence: 0, ok: false, errors: ['e1', 'e2', 'e3', 'e4'],
+      stub: false, starter: false, cover: null, sides: [], whatIfs: [], evidence: 0, ok: false, errors: ['e1', 'e2', 'e3', 'e4'],
     };
     const [card] = catalogCards([bad]);
     expect(card.broken).toBe(true);

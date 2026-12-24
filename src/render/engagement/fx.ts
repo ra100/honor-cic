@@ -8,8 +8,9 @@ function flush(attr: THREE.InstancedBufferAttribute, n: number): void {
   attr.needsUpdate = true;
 }
 
-/** Glow shapes: Site A's blast billboard, a ring with a core (hyper footprints, shock fronts), and a tight spark. */
-export const GLOW = { blast: 0, ring: 1, spark: 2 } as const;
+/** Glow shapes: Site A's blast billboard, a ring with a core (hyper footprints, shock fronts), a tight spark,
+ * and the EW marks: a hollow diamond for a false contact and broken arcs for jamming. */
+export const GLOW = { blast: 0, ring: 1, spark: 2, ghost: 3, jam: 4 } as const;
 
 const GLOW_VERT = /* glsl */ `
 #include <common>
@@ -47,7 +48,12 @@ void main() {
   float g;
   if (vShape < 0.5) g = exp(-d * d * 10.0) * 1.4 + exp(-d * 4.0) * 0.35;
   else if (vShape < 1.5) g = exp(-pow((d - 0.74) * 10.0, 2.0)) * 0.85 + exp(-d * d * 40.0) * 0.8;
-  else g = exp(-d * d * 22.0) * 1.6 + exp(-d * 6.0) * 0.12;
+  else if (vShape < 2.5) g = exp(-d * d * 22.0) * 1.6 + exp(-d * 6.0) * 0.12;
+  else if (vShape < 3.5) g = 1.0 - smoothstep(0.1, 0.24, abs(abs(vUv.x) + abs(vUv.y) - 0.7));
+  else {
+    float arc = step(0.35, fract(atan(vUv.y, vUv.x) * 1.2732395 + floor(d * 6.0) * 0.37));
+    g = arc * (1.0 - smoothstep(0.03, 0.1, abs(fract(d * 6.0) - 0.5))) * (1.0 - d);
+  }
   g *= 1.0 - smoothstep(0.8, 1.0, d);
   gl_FragColor = vec4(vCol.rgb * g * vCol.a, 1.0);
 }`;
@@ -63,7 +69,7 @@ export class GlowBatch {
   private readonly shape: Float32Array;
   private n = 0;
 
-  constructor(readonly capacity: number, renderOrder = 6) {
+  constructor(readonly capacity: number, renderOrder = 6, blend: 'add' | 'max' = 'add') {
     this.pos = new Float32Array(capacity * 3);
     this.size = new Float32Array(capacity * 2);
     this.col = new Float32Array(capacity * 4);
@@ -77,7 +83,11 @@ export class GlowBatch {
     this.geometry.instanceCount = 0;
     this.material = new THREE.ShaderMaterial({
       vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, uniforms: { uPx: { value: 1000 } },
-      transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false, depthTest: true,
+      // Hundreds of EW marks share a salvo's few pixels: with `max` the brightest wins there instead of summing to white.
+      ...(blend === 'max'
+        ? { blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }
+        : { blending: THREE.AdditiveBlending }),
     });
     this.mesh = new THREE.Mesh(this.geometry, this.material);
     this.mesh.frustumCulled = false;

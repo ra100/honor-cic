@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { createFrame, logBetween, logUntil, sampleFrame } from '../../src/core/replay';
+import { createFrame, decoysOut, logBetween, logUntil, sampleFrame } from '../../src/core/replay';
 import { solve } from '../../src/core/solver/solve';
 import { TECH } from '../../src/core/tech';
 import { C_KM_S } from '../../src/core/units';
+import { getPack } from '../../src/registry';
 import { miniPack } from '../fixtures/mini-pack';
+
+describe('moored decoys', () => {
+  it('follow Fearless through the losses and replacements of On Basilisk Station', () => {
+    const r = solve(getPack('basilisk')!, TECH);
+    const u = r.units.findIndex((x) => x.id === 'fearless');
+    expect([4000, 4700, 5015, 5100, 5410, 6000, 6900].map((t) => decoysOut(r, u, t).length)).toEqual([0, 2, 1, 2, 1, 2, 0]);
+  });
+});
 
 describe('solve and the Replay', () => {
   const r = solve(miniPack(), TECH);

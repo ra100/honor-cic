@@ -191,6 +191,8 @@ const beamRangeCheck: ReplayCheck = ({ pack, replay }) => {
 /** MTS §12.2 check 6, replay part: packets carry exactly what the plan launched. */
 const conservationCheck: ReplayCheck = ({ pack, replay }) => {
   const out: Issue[] = [];
+  // In a what-if a fleet that is gone stops firing, so its plan is not flown in full.
+  if (pack.whatIf) return out;
   const sums = new Map<string, { attack: number; ew: number; controller: number }>();
   for (const p of replay.packets) {
     const s = sums.get(p.planId) ?? { attack: 0, ew: 0, controller: 0 };
