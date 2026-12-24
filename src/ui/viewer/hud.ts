@@ -57,7 +57,7 @@ const KEYS: Array<[string, string]> = [
   ['Space', 'Play or pause'], ['Left / Right', 'Step 1 s, with Shift 60 s'], ['[ ]', 'Previous or next phase'],
   ['+ / -', 'Faster or slower'], ['1 2 3', 'System, Engagement or Ship detail'], ['D', 'Director camera'],
   ['F', 'Free camera'], ['G', 'Follow on or off'], ['N', 'Follow the next fleet or LAC group, with Shift the previous one'],
-  ['P', 'Switch between what happened and what a commander sees'], ['Up / Down', 'In the log, move between entries; Enter jumps to one'], ['Esc', 'Close a menu, then clear the selection'],
+  ['P', 'Switch between what happened and what a commander sees'], ['Up / Down', 'In the log, move between entries; Enter jumps to one'], ['/', 'Search the log'], ['Esc', 'Close a menu, then clear the selection'],
 ];
 const LAYER_SWATCH: Record<(typeof LAYERS)[number], string> = {
   celestial: '#7ab0ff', truth: '#00ff66', commander: '#ffb300', courses: '#5ae0f3', engagement: '#28ff80', ew: '#e6dcff', protection: '#00d2ff', comms: '#8a2be2', damage: '#c08060',
@@ -512,6 +512,7 @@ export function buildHud(d: HudDeps): Hud {
         break;
       }
       case 'p': case 'P': set(viewpointPatch(s, s.perceived.enabled ? 'actual' : `sees:${s.perceived.side}`)); break;
+      case '/': if (s.scale !== 'ship') { e.preventDefault(); log.startSearch(); } break;
       case '?': set({ menu: 'key' }); break;
     }
   };

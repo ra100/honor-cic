@@ -7,12 +7,21 @@ import { fmtClock } from '../format';
 import { term, type TermId } from '../glossary';
 import type { Store } from '../store';
 import { forceUnits } from './hud-model';
-import { followUnitPatch, inspectorModel, logModel, logVisible, scaleSelection, sourceText, type ViewerState } from './model';
+import { followUnitPatch, inspectorModel, knownSide, logModel, logSearch, logVisible, scaleSelection, sourceText, type ViewerState } from './model';
 
 const ROLE_TERM: Record<string, TermId> = { Wall: 'wall', CLAC: 'clac', Screen: 'screen', LAC: 'lac' };
 /** Narrow screens show panels as sheets; this closes the open one. */
 const sheetClose = (store: Store<ViewerState>, label: string): HTMLElement =>
   h('button', { class: 'x sheet-x', type: 'button', 'aria-label': `Close ${label}`, onclick: () => store.set({ drawer: 'none' }) }, '×');
+/** Text with the words of a search query marked. */
+function marked(text: string, query: string): Array<string | HTMLElement> {
+  const words = query.split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!words.length) return [text];
+  return text.split(new RegExp(`(${words.join('|')})`, 'gi')).map((part, i) => (i % 2 ? h('mark', null, part) : part));
+}
+
+/** A log entry opens this long before it happens. */
+const LEAD_S = 3;
 const LOG_LIMIT = 300;
 const MAJOR = new Set(['loss', 'surrender', 'transit', 'signal', 'arrival']);
 
@@ -80,6 +89,8 @@ export class LogPanel {
   private readonly filter: HTMLSelectElement;
   private lastT = -Infinity;
   private lastKey = '';
+  private readonly search: HTMLInputElement;
+  private found: Array<{ t: number; el: HTMLElement }> = [];
   private shown = 0;
 
   constructor(private readonly replay: Replay, private readonly store: Store<ViewerState>) {
@@ -88,7 +99,49 @@ export class LogPanel {
       replay.sides.map((s) => h('option', { value: s.id }, s.name)));
     this.count = h('span', { class: 'num' });
     this.list = h('ol', { id: 'log', role: 'log', 'aria-label': 'CIC log entries', 'aria-live': 'off', onkeydown: (e: KeyboardEvent) => this.onKey(e) });
-    this.el = h('section', { id: 'logWrap', 'aria-label': 'CIC log' }, h('h2', null, h('span', null, 'CIC log'), h('span', { class: 'log-tools' }, this.filter, this.count, sheetClose(store, 'Log'))), this.list);
+    this.search = h('input', {
+      class: 'log-search', type: 'search', placeholder: 'Search the whole battle', 'aria-label': 'Search the log of the whole battle', autocomplete: 'off', spellcheck: 'false',
+      oninput: () => this.refresh(),
+      onkeydown: (e: KeyboardEvent) => {
+        // Escape clears the search first, then leaves the box; the viewer's own shortcuts stay out of it.
+        if (e.key === 'Escape') {
+          if (this.search.value) { this.search.value = ''; this.refresh(); } else this.search.blur();
+          e.preventDefault();
+        } else if (e.key === 'ArrowDown') {
+          (this.list.querySelector('[tabindex="0"]') as HTMLElement | null)?.focus();
+          e.preventDefault();
+        }
+        e.stopPropagation();
+      },
+    }) as HTMLInputElement;
+    this.el = h('section', { id: 'logWrap', 'aria-label': 'CIC log' }, h('h2', null, h('span', null, 'CIC log'), h('span', { class: 'log-tools' }, this.filter, this.count, sheetClose(store, 'Log'))), this.search, this.list);
+  }
+
+  /** Opens the log where it is folded away and puts the cursor in its search box. */
+  startSearch(): void {
+    if (!this.el.offsetParent) this.store.set({ drawer: 'log', menu: 'none' });
+    requestAnimationFrame(() => this.search.focus());
+  }
+
+  private refresh(): void {
+    const s = this.store.get();
+    this.render(s.t, s.logSide, knownSide(s));
+  }
+
+  /** Search results run through the whole battle in order; entries still to come are dimmed. */
+  private renderFound(query: string, t: number, side: string, only: string | null, key: string): void {
+    if (key !== this.lastKey) {
+      clear(this.list);
+      this.found = logSearch(this.replay, query, side, only).map((e) => {
+        const el = this.row(e, false, query);
+        this.list.append(el);
+        return { t: e.t, el };
+      });
+      if (!this.found.length) this.list.append(h('li', { class: 'none' }, 'Nothing in the log matches.'));
+      else this.tabStop(this.found[0].el);
+      this.count.textContent = `${this.found.length} found`;
+    }
+    for (const f of this.found) f.el.classList.toggle('ahead', f.t > t + LEAD_S);
   }
 
   /** One tab stop for the whole log: up and down move between entries, Enter jumps to one. */
@@ -110,18 +163,25 @@ export class LogPanel {
     return row;
   }
 
-  private row(e: LogEntry, fresh: boolean): HTMLLIElement {
+  private row(e: LogEntry, fresh: boolean, query = ''): HTMLLIElement {
     const cls = e.side === null ? 'sn' : e.side === this.replay.sides[0].id ? 's0' : 's1';
     return h('li', {
       class: `${cls}${MAJOR.has(e.kind) ? ' major' : ''}${fresh ? ' fresh' : ''}`,
-      tabindex: '-1', onclick: () => this.store.set({ t: Math.max(0, e.t - 3) }),
-    }, h('span', { class: 'lt' }, fmtClock(e.t)), h('span', null, `${e.text} `, h('small', { class: 'evl' }, `[${e.evidence}]`)));
+      tabindex: '-1', onclick: () => this.store.set({ t: Math.max(0, e.t - LEAD_S) }),
+    }, h('span', { class: 'lt' }, fmtClock(e.t)), h('span', null, ...marked(e.text, query), ' ', h('small', { class: 'evl' }, `[${e.evidence}]`)));
   }
 
   render(t: number, side: string, only: string | null = null): void {
     if (this.filter.value !== side) this.filter.value = side;
     this.filter.disabled = only !== null;
-    const key = `${side}|${only ?? ''}`;
+    const query = this.search.value.trim();
+    const key = `${side}|${only ?? ''}|${query}`;
+    if (query) {
+      this.renderFound(query, t, side, only, key);
+      this.lastT = t;
+      this.lastKey = key;
+      return;
+    }
     let refocus = false;
     if (t < this.lastT || key !== this.lastKey) {
       // Jumping back rebuilds the list; keep the keyboard in it.

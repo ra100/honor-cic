@@ -41,6 +41,7 @@ The look and controls follow two earlier visualizers of the Battle of Manticore:
 - **Plain words.** Terms with a dotted underline explain themselves on hover or tap, and Key holds the glossary.
 - **CIC console.** The battle clock and phase, tallies of missiles in space, stopped, detonated and ships lost, Forces with per-role strength bars, the CIC log, a ship inspector, a scale bar and an after-action debrief when the replay ends.
 - **Decoys and jamming.** False missile contacts around a closing salvo, the jamming that blinds the defenders, and the decoys a ship moors off its flanks. A line under the plot says how many contacts the defending fleet sees and how many are real.
+- **Log search.** Find a ship, an order or a minute anywhere in the battle and jump to it.
 - **Battle charts.** Missiles in space, ships lost and LACs lost over the whole battle, your side above the line and the enemy below. Click a moment to go there.
 - **What if.** Some battles offer variations that are not canon, such as Eighth Fleet without Apollo. The solver decides what the change touches, everything before it stays canon, and the debrief sets the result beside canon's losses.
 - **Idle when paused.** A paused plot redraws only after input, a resize or a camera move; replay, demos and camera easing animate.
@@ -92,6 +93,7 @@ flowchart LR
 | `D` / `F` / `G` | Director / free camera / Follow on or off |
 | `N` (with `Shift`) | Follow the next (previous) fleet or LAC group |
 | `P` | What happened, or what a commander sees |
+| `/` | Search the log |
 | `?` / `Esc` | Key / close menus and the debrief |
 
 Shots, Charts, Layers and Key open from the transport bar (on a phone, Charts opens from Shots). Below 860 px wide, Forces, the log and the ship's class data open as sheets from the toggles under the top bar, and below 520 px the scrubber gets its own row.

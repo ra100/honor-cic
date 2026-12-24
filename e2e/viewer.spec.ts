@@ -81,6 +81,33 @@ test('the log works from the keyboard and its header stays inside the panel', as
   await expect(page.locator('#log li').first()).toBeFocused();
 });
 
+test('log search finds a later moment and jumps to it', async ({ page, isMobile }) => {
+  await openBattle(page, 'basilisk');
+  await setState(page, { t: 100 });
+  if (isMobile) await page.locator('#hudToggles').getByRole('button', { name: 'Log' }).click();
+  else await page.keyboard.press('/');
+  const box = page.getByRole('searchbox', { name: 'Search the log of the whole battle' });
+  if (!isMobile) await expect(box).toBeFocused();
+  await box.fill('port decoy');
+  await expect(page.locator('.log-tools .num')).toHaveText('2 found');
+  await expect(page.locator('#log li.ahead')).toHaveCount(2);
+  await page.locator('#log li').first().click();
+  expect(await state<number>(page, 't')).toBe(5007);
+  await expect(page.locator('#log li.ahead')).toHaveCount(1);
+  await box.press('Escape');
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.log-tools .num')).not.toContainText('found');
+});
+
+test('decoys and jamming can be switched off and the readout says what the target sees', async ({ page }) => {
+  await openBattle(page, 'manticore');
+  await setState(page, { t: 3985, scale: 'engagement' });
+  await expect(page.locator('#readout .ew')).toContainText('78,208 contacts, 62,208 real');
+  await setState(page, { menu: 'layers' });
+  await page.getByLabel('Decoys and jamming').uncheck();
+  await expect(page.locator('#readout .ew')).toBeHidden();
+});
+
 test('battle charts take the replay to the moment clicked and stay open', async ({ page, isMobile }) => {
   await openBattle(page, 'manticore');
   if (isMobile) {

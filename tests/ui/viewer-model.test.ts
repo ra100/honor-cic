@@ -3,7 +3,7 @@ import { createFrame, sampleFrame, ShipStatus } from '../../src/core/replay';
 import { solve } from '../../src/core/solver/solve';
 import { TECH } from '../../src/core/tech';
 import {
-  advance, autoSpeed, eventIndex, forcesModel, initialState, inspectorModel, logModel, nextPhase, phaseMarks, prevPhase,
+  advance, autoSpeed, eventIndex, forcesModel, initialState, inspectorModel, logModel, logSearch, nextPhase, phaseMarks, prevPhase,
   absence, endsIntro, following, followUnitPatch, hitsBy, scaleSelection, setFollowing, shipClassId, sourceText, knownSide, perceivedSelection,
 } from '../../src/ui/viewer/model';
 import { getPack } from '../../src/registry';
@@ -12,6 +12,16 @@ describe('viewer model', () => {
   const pack = getPack('training')!;
   const replay = solve(pack, TECH);
   const ix = eventIndex(replay);
+
+  it('searches the whole log for every word, in battle order, within what the viewpoint shows', () => {
+    const all = logSearch(replay, 'MISSILES launches', 'all');
+    expect(all.length).toBeGreaterThan(0);
+    expect(all.every((e) => /launches/.test(e.text) && /missiles/.test(e.text))).toBe(true);
+    expect(all.map((e) => e.t)).toEqual(all.map((e) => e.t).sort((a, b) => a - b));
+    expect(logSearch(replay, '  ', 'all')).toEqual([]);
+    expect(logSearch(replay, 'zzz', 'all')).toEqual([]);
+    expect(logSearch(replay, 'missiles', 'all', 'alliance').every((e) => e.side === 'alliance')).toBe(true);
+  });
 
   it('starts paused at T0 with Auto speed, director camera and 1:4 density', () => {
     const s = initialState(pack, false);

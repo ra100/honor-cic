@@ -7,7 +7,7 @@ import type { ScenarioPack } from '../../core/schema';
 import type { TechRegistry } from '../../core/tech';
 import { fmtCount } from '../../core/units';
 import type { LayerId, ScaleId, SystemFocus } from '../../render/scales/types';
-import { logLine } from '../format';
+import { fmtClock, logLine } from '../format';
 
 export const SPEEDS = [0.25, 0.5, 1, 2, 4, 8, 15, 30, 60, 120, 240] as const;
 export const DENSITIES = [1, 2, 4, 8, 16] as const;
@@ -268,6 +268,20 @@ export function inspectorModel(pack: ScenarioPack, tech: TechRegistry, r: Replay
 export interface LogRow { t: number; side: string | null; text: string; entry: LogEntry }
 
 /** The last `limit` entries up to t, optionally for one side (entries without a side always show). */
+/**
+ * Entries of the whole battle that contain every word of the query, oldest first; empty for a blank query.
+ * The time counts too, so "1:06" finds that minute.
+ */
+export function logSearch(r: Replay, query: string, side: string, only: string | null = null): LogEntry[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return r.log.filter((e) => {
+    if (!logVisible(e, side, only)) return false;
+    const text = `${fmtClock(e.t)} ${e.text}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+}
+
 export function logModel(r: Replay, t: number, side: string, limit = 300, only: string | null = null): LogRow[] {
   const rows = logUntil(r, t).filter((e) => logVisible(e, side, only));
   return rows.slice(-limit).map((e) => ({ t: e.t, side: e.side, text: logLine(e), entry: e }));
