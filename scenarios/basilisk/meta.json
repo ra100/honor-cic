@@ -50,11 +50,13 @@
     {
       "id": "breakout",
       "label": "Sirius breaks orbit",
+      "short": "Breakout",
       "t0": 0
     },
     {
       "id": "pursuit",
       "label": "Fearless gives chase",
+      "short": "The chase",
       "t0": {
         "ref": "man-fearless-chase",
         "anchor": "t",
@@ -64,6 +66,7 @@
     {
       "id": "warning",
       "label": "Warning shot",
+      "short": "Warning",
       "t0": {
         "ref": "sig-heave-to",
         "anchor": "t",
@@ -73,6 +76,7 @@
     {
       "id": "exchange",
       "label": "Sirius opens fire",
+      "short": "Exchange",
       "t0": {
         "ref": "fp-sirius-first",
         "anchor": "launch",
@@ -82,6 +86,7 @@
     {
       "id": "crippled",
       "label": "Fearless hit",
+      "short": "Fearless hit",
       "t0": {
         "ref": "man-fearless-half",
         "anchor": "t",
@@ -91,6 +96,7 @@
     {
       "id": "turn",
       "label": "Coglin turns to kill",
+      "short": "Sirius turns",
       "t0": {
         "ref": "turn-sirius",
         "anchor": "t",
@@ -100,6 +106,7 @@
     {
       "id": "trap",
       "label": "The grav lance trap",
+      "short": "Lance",
       "t0": {
         "ref": "rng-lance-approach",
         "anchor": "t",
@@ -109,6 +116,7 @@
     {
       "id": "aftermath",
       "label": "Aftermath",
+      "short": "Aftermath",
       "t0": {
         "ref": "out-sirius",
         "anchor": "t",

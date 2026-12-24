@@ -1,7 +1,7 @@
 import { lacCountAt, ShipStatus, shipStatusAt, unitPosition, type Frame, type Replay, type UnitTrack } from '../core/replay';
 import type { ScenarioPack, TimeRef } from '../core/schema';
 import { bodyPosition, indexBodies } from '../core/solver/orbits';
-import { fmtCount, fmtDistance, fmtDuration } from '../core/units';
+import { countOf, fmtCount, fmtDistance, fmtDuration } from '../core/units';
 import { dist, type Vec3 } from '../core/vec';
 import { packetSpreadKm } from './density';
 import { drawnScales, formationRadii } from './formations';
@@ -161,16 +161,16 @@ export function shotsFor(pack: ScenarioPack, replay: Replay): DirectorShot[] {
       const range = dist(unitPosition(from, launch.tLaunch), unitPosition(to, launch.tLaunch));
       addShot(eventShot(`launch:${event.id}`, 'launch', Math.max(0, launch.tLaunch - 3), [from.id], from.theater, { planId: event.id, packets: salvo },
         `Medium · ${from.name}, ${event.launch === 'tube' ? 'tube launch' : event.launch === 'tow' ? 'towed pods' : 'pod launch'}`,
-        `${fmtCount(missiles(salvo))} missiles at ${to.name}, ${fmtDistance(range)} away.`));
+        `${countOf(missiles(salvo), 'missile')} at ${to.name}, ${fmtDistance(range)} away.`));
     }
     const flight = first.tLaunch + Math.max(8, Math.min(40, (firstArrival - first.tLaunch) * 0.18));
     if (flight < firstArrival - 12) {
       addShot(eventShot(`flight:${event.id}`, 'flight', flight, [from.id, to.id], to.theater, { planId: event.id, packets: firstWave }, `Macro wide · missiles from ${from.name}`,
-        `${fmtCount(missiles(firstWave))} missiles from ${from.name} close on ${to.name}; first arrivals in ${fmtDuration(firstArrival - flight)}.`));
+        `${countOf(missiles(firstWave), 'missile')} from ${from.name} ${missiles(firstWave) === 1 ? 'closes' : 'close'} on ${to.name}; first arrivals in ${fmtDuration(firstArrival - flight)}.`));
     }
     if (!shots.some((s) => s.kind === 'impact' && s.focus?.planId === event.id)) {
       addShot(eventShot(`impact:${event.id}`, 'impact', Math.max(first.tLaunch, firstArrival - 8), [to.id], to.theater, { planId: event.id, packets: firstWave }, `Close · ${to.name} under fire`,
-        `${fmtCount(missiles(firstWave))} missiles run into the counter-missiles and point defense of ${to.name}.`));
+        `${countOf(missiles(firstWave), 'missile')} ${missiles(firstWave) === 1 ? 'runs' : 'run'} into the counter-missiles and point defense of ${to.name}.`));
     }
     addShot(eventShot(`aftermath:${event.id}`, 'aftermath', lastArrival + 1, [to.id], to.theater, { planId: event.id }, `Wide · ${to.name} after the first wave`, lossesText(to, lastArrival + 1)));
   }

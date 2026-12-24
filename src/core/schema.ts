@@ -64,7 +64,8 @@ export const MetaZ = z.object({
   duration_s: z.number().positive(),
   motion_model: z.literal('narrative-calibrated'),
   ftl_speed_c: SVNumZ,
-  phases: z.array(z.object({ id: Id, label: z.string(), t0: TimeRefZ }).strict()).min(1),
+  /** `short` is the name on the timeline, where a whole label rarely fits. */
+  phases: z.array(z.object({ id: Id, label: z.string(), short: z.string().optional(), t0: TimeRefZ }).strict()).min(1),
   theaters: z.array(z.object({ id: Id, label: z.string(), anchor_body: z.string() }).strict()).min(1),
   shots: z.array(ShotZ).default([]),
   sources: z.array(z.object({ id: z.string(), title: z.string(), url: z.string().url().optional(), kind: EvidenceZ }).strict()).min(1),

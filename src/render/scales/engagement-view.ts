@@ -13,7 +13,7 @@ import { toSystem } from '../../core/solver/formation';
 import { orientationAt } from '../../core/solver/geometry';
 import { lacWing, type LacWing } from '../../core/solver/lac-wing';
 import { bodyPosition, exclusionsAt, indexBodies } from '../../core/solver/orbits';
-import { fmtCount, fmtDistance, fmtDuration, kmToLm } from '../../core/units';
+import { countOf, fmtCount, fmtDistance, fmtDuration, kmToLm } from '../../core/units';
 import type { Vec3 } from '../../core/vec';
 import { DOT_CAP, DotCache, packetSpreadKm, planDensity, salvoSpreadKm, sampledCount } from '../density';
 import { CourseLayer, FleetCourses } from '../courses';
@@ -1248,7 +1248,7 @@ export class EngagementView implements ScaleView {
     if (on && plan.total > 0) {
       const ratio = plan.effectiveRatio === plan.ratio ? `1:${plan.ratio}` : `1:${plan.effectiveRatio} (capped from 1:${plan.ratio})`;
       const thinned = keep < 0.999 ? `, ${Math.max(1, Math.round(keep * 100))}% drawn in this crowded view` : '';
-      this.sampling = `Sampling ${ratio}, ${fmtCount(plan.total)} missiles in flight${thinned}`;
+      this.sampling = `Sampling ${ratio}, ${countOf(plan.total, 'missile')} in flight${thinned}`;
     }
   }
 

@@ -1,5 +1,5 @@
 import type { ScenarioPack } from '../schema';
-import { fmtCount } from '../units';
+import { countOf, fmtCount } from '../units';
 import type { UnitRuntime, LogEntry } from './runtime';
 import type { TimeResolver } from './timeref';
 import { splitEven } from './packets';
@@ -30,9 +30,9 @@ export function narrativeLog(pack: ScenarioPack, times: TimeResolver, units: Uni
         const attackEw = splitEven(ev.totals.attack + ev.totals.ew, ev.salvos);
         const ctl = splitEven(ev.totals.controller, ev.salvos);
         for (let k = 0; k < ev.salvos; k++) {
-          const extra = ctl[k] ? ` plus ${fmtCount(ctl[k])} Apollo controllers` : '';
+          const extra = ctl[k] ? ` plus ${countOf(ctl[k], 'Apollo controller')}` : '';
           const salvo = ev.salvos > 1 ? `salvo ${k + 1} of ${ev.salvos}` : 'salvo';
-          out.push({ t: t + k * ev.interval_s, side: from?.side ?? null, kind: 'launch', text: `${from?.name} launches ${salvo} at ${to?.name}: ${fmtCount(attackEw[k])} missiles${extra}`, ...base });
+          out.push({ t: t + k * ev.interval_s, side: from?.side ?? null, kind: 'launch', text: `${from?.name} launches ${salvo} at ${to?.name}: ${countOf(attackEw[k], 'missile')}${extra}`, ...base });
         }
         break;
       }

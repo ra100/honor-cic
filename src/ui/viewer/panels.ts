@@ -87,15 +87,34 @@ export class LogPanel {
       h('option', { value: 'all' }, 'All'),
       replay.sides.map((s) => h('option', { value: s.id }, s.name)));
     this.count = h('span', { class: 'num' });
-    this.list = h('ol', { id: 'log', role: 'log', 'aria-label': 'CIC log entries', 'aria-live': 'off' });
+    this.list = h('ol', { id: 'log', role: 'log', 'aria-label': 'CIC log entries', 'aria-live': 'off', onkeydown: (e: KeyboardEvent) => this.onKey(e) });
     this.el = h('section', { id: 'logWrap', 'aria-label': 'CIC log' }, h('h2', null, h('span', null, 'CIC log'), h('span', { class: 'log-tools' }, this.filter, this.count, sheetClose(store, 'Log'))), this.list);
+  }
+
+  /** One tab stop for the whole log: up and down move between entries, Enter jumps to one. */
+  private onKey(e: KeyboardEvent): void {
+    const row = (e.target as HTMLElement).closest('li');
+    if (!row || e.ctrlKey || e.metaKey || e.altKey) return;
+    const to = e.key === 'ArrowDown' ? row.nextElementSibling : e.key === 'ArrowUp' ? row.previousElementSibling
+      : e.key === 'Home' ? this.list.firstElementChild : e.key === 'End' ? this.list.lastElementChild : null;
+    if (e.key === 'Enter') row.click();
+    else if (to) this.tabStop(to as HTMLElement).focus();
+    else if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  private tabStop(row: HTMLElement): HTMLElement {
+    for (const el of this.list.querySelectorAll('[tabindex="0"]')) el.setAttribute('tabindex', '-1');
+    row.setAttribute('tabindex', '0');
+    return row;
   }
 
   private row(e: LogEntry, fresh: boolean): HTMLLIElement {
     const cls = e.side === null ? 'sn' : e.side === this.replay.sides[0].id ? 's0' : 's1';
     return h('li', {
       class: `${cls}${MAJOR.has(e.kind) ? ' major' : ''}${fresh ? ' fresh' : ''}`,
-      onclick: () => this.store.set({ t: Math.max(0, e.t - 3) }),
+      tabindex: '-1', onclick: () => this.store.set({ t: Math.max(0, e.t - 3) }),
     }, h('span', { class: 'lt' }, fmtClock(e.t)), h('span', null, `${e.text} `, h('small', { class: 'evl' }, `[${e.evidence}]`)));
   }
 
@@ -103,7 +122,10 @@ export class LogPanel {
     if (this.filter.value !== side) this.filter.value = side;
     this.filter.disabled = only !== null;
     const key = `${side}|${only ?? ''}`;
+    let refocus = false;
     if (t < this.lastT || key !== this.lastKey) {
+      // Jumping back rebuilds the list; keep the keyboard in it.
+      refocus = this.list.contains(document.activeElement);
       clear(this.list);
       const rows = logModel(this.replay, t, side, LOG_LIMIT, only);
       for (const r of rows.reverse()) this.list.append(this.row(r.entry, false));
@@ -116,6 +138,10 @@ export class LogPanel {
       }
       while (this.list.childElementCount > LOG_LIMIT) this.list.lastElementChild!.remove();
     }
+    const first = this.list.firstElementChild as HTMLElement | null;
+    // Tab enters at the newest entry; while the keyboard is in the list its place is kept.
+    if (first && !(this.list.contains(document.activeElement) && this.list.querySelector('[tabindex="0"]'))) this.tabStop(first);
+    if (refocus) first?.focus();
     this.lastT = t;
     this.lastKey = key;
     const total = this.replay.log.filter((e) => logVisible(e, side, only)).length;

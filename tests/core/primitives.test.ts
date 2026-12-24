@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { add, cross, dist, dot, len, norm, rotateAbout, scale, sub } from '../../src/core/vec';
 import {
-  C_KM_S, G0_KM_S2, LM_KM, MKM_KM, baseFactor, fmtCount, fmtDistance, fmtDuration,
+  C_KM_S, G0_KM_S2, LM_KM, MKM_KM, baseFactor, countOf, fmtCount, fmtDistance, fmtDuration,
   gToKmS2, kmS2ToG, kmToLm, lmToKm, toFractionC,
 } from '../../src/core/units';
 import { EVIDENCE_TEXT, MissingValueError, baseValue, evidenceScore, formatLabelled, formatSourceValue, known, need, sv } from '../../src/core/evidence';
 import { binomial, hashSeed, mulberry32, rngFor, shuffleInPlace } from '../../src/core/rng';
+
+it('counts one of a thing in the singular', () => {
+  expect([0, 1, 1200].map((n) => countOf(n, 'missile'))).toEqual(['0 missiles', '1 missile', '1,200 missiles']);
+});
 
 describe('vec', () => {
   it('does basic algebra', () => {

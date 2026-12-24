@@ -56,3 +56,6 @@ export function fmtDuration(s: number): string {
 }
 
 export const fmtCount = (n: number): string => Math.round(n).toLocaleString('en-US');
+
+/** "1 missile", "1,200 missiles". */
+export const countOf = (n: number, noun: string): string => `${fmtCount(n)} ${noun}${Math.round(n) === 1 ? '' : 's'}`;

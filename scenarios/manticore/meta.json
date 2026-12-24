@@ -21,14 +21,14 @@
   "motion_model": "narrative-calibrated",
   "ftl_speed_c": { "value": 64, "unit": "ratio", "evidence": "S", "source_id": "mts", "locator": "§7.2", "uncertainty": "declared provisional grav-pulse preset (MTS Appendix A)" },
   "phases": [
-    { "id": "home-fleet", "label": "Home Fleet meets Second Fleet", "t0": 0 },
-    { "id": "aftermath-1", "label": "Second Fleet turns away", "t0": 714 },
-    { "id": "third-fleet", "label": "Third Fleet emerges", "t0": 1200 },
-    { "id": "lac-strike", "label": "LAC strike on the screen", "t0": { "ref": "lac-ferret-flush", "anchor": "t", "offset_s": -90 } },
-    { "id": "junction", "label": "Eighth Fleet's screen at the Junction", "t0": { "ref": "fp-8fs-diamato", "anchor": "t", "offset_s": -30 } },
-    { "id": "paul-revere", "label": "Paul Revere: Fifth Fleet arrives", "t0": { "ref": "sig-paul-revere", "anchor": "t", "offset_s": 0 } },
-    { "id": "apollo", "label": "Apollo strike", "t0": { "ref": "fp-apollo-5f", "anchor": "launch", "offset_s": -20 } },
-    { "id": "surrender", "label": "Second Fleet surrenders", "t0": { "ref": "sur-2f", "anchor": "t", "offset_s": 0 } }
+    { "id": "home-fleet", "label": "Home Fleet meets Second Fleet", "short": "Home Fleet", "t0": 0 },
+    { "id": "aftermath-1", "label": "Second Fleet turns away", "short": "Turn away", "t0": 714 },
+    { "id": "third-fleet", "label": "Third Fleet emerges", "short": "Third Fleet", "t0": 1200 },
+    { "id": "lac-strike", "label": "LAC strike on the screen", "short": "LAC strike", "t0": { "ref": "lac-ferret-flush", "anchor": "t", "offset_s": -90 } },
+    { "id": "junction", "label": "Eighth Fleet's screen at the Junction", "short": "Junction", "t0": { "ref": "fp-8fs-diamato", "anchor": "t", "offset_s": -30 } },
+    { "id": "paul-revere", "label": "Paul Revere: Fifth Fleet arrives", "short": "Paul Revere", "t0": { "ref": "sig-paul-revere", "anchor": "t", "offset_s": 0 } },
+    { "id": "apollo", "label": "Apollo strike", "short": "Apollo", "t0": { "ref": "fp-apollo-5f", "anchor": "launch", "offset_s": -20 } },
+    { "id": "surrender", "label": "Second Fleet surrenders", "short": "Surrender", "t0": { "ref": "sur-2f", "anchor": "t", "offset_s": 0 } }
   ],
   "theaters": [
     { "id": "sphinx", "label": "Sphinx approaches", "anchor_body": "sphinx" },

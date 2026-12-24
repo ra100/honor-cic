@@ -65,6 +65,22 @@ test('Manticore opens in the director inside the Site A console', async ({ page,
   expect(errors).toEqual([]);
 });
 
+test('the log works from the keyboard and its header stays inside the panel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard');
+  await openBattle(page, 'basilisk');
+  await setState(page, { t: 6000 });
+  const panel = (await page.locator('#side').boundingBox())!;
+  const count = (await page.locator('.log-tools .num').boundingBox())!;
+  expect(count.x + count.width).toBeLessThanOrEqual(panel.x + panel.width);
+  await expect(page.locator('#log [tabindex="0"]')).toHaveCount(1);
+  await page.locator('#log [tabindex="0"]').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#log li').nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  expect(await state<number>(page, 't')).toBeLessThan(6000);
+  await expect(page.locator('#log li').first()).toBeFocused();
+});
+
 test('the start card offers two ways in and goes away on input', async ({ page }) => {
   const errors = watchErrors(page);
   await openBattle(page, 'manticore');
