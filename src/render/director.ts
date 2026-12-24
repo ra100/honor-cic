@@ -231,8 +231,8 @@ export function subjectCentroid(replay: Replay, frame: Frame, ids: string[]): Ve
 
 /**
  * What the free camera follows: the picked unit when it is in the theater shown, else the selected ship's unit, else the
- * current shot's subjects. In the perceived picture only the commander's own side, so following never reveals a true
- * enemy position.
+ * current shot's subjects; a shot of a star or planet, such as the opening system view, gives my first fleet present.
+ * In the perceived picture only the commander's own side, so following never reveals a true enemy position.
  */
 export function followSubjects(
   replay: Replay, shots: DirectorShot[], t: number, selectedShip: number | null, perceivedSide: string | null,
@@ -242,12 +242,11 @@ export function followSubjects(
   if (picked && (theater === null || picked.theater === theater) && (perceivedSide === null || picked.side === perceivedSide)) return [picked.id];
   const sel = selectedShip !== null ? replay.ships[selectedShip] : undefined;
   let ids = sel ? [replay.units[sel.unit].id] : shotAt(shots, t)?.subject ?? [];
-  if (perceivedSide !== null) {
-    ids = ids.filter((id) => replay.units.find((u) => u.id === id)?.side === perceivedSide);
-    if (ids.length === 0) {
-      const own = replay.units.find((u) => u.side === perceivedSide && u.kind === 'fleet' && t >= u.tAppear && t < u.tDepart);
-      ids = own ? [own.id] : [];
-    }
+  ids = ids.filter((id) => replay.units.some((u) => u.id === id && (perceivedSide === null || u.side === perceivedSide)));
+  if (ids.length === 0) {
+    const side = perceivedSide ?? replay.sides[0]?.id;
+    const own = replay.units.find((u) => u.side === side && u.kind === 'fleet' && t >= u.tAppear && t < u.tDepart);
+    ids = own ? [own.id] : [];
   }
   return ids;
 }

@@ -131,7 +131,7 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   const shipTracks: ShipTrack[] = ships.map((s) => ({
     idx: s.idx, unit: s.unit, classId: s.classId, name: s.name, nameEvidence: s.nameEvidence, side: s.side, role: s.role,
     slot: s.slot, flagship: s.flagship, equipment: s.equipment, readiness: s.readiness,
-    status: finalStatus(s), subsystems: subsystemSteps(s), damageTaken: s.damage, hitCount: s.hits.length,
+    status: finalStatus(s), subsystems: subsystemSteps(s), damageTaken: s.damage, hitTimes: s.hits.map((h) => h.t).sort((a, b) => a - b),
   }));
   const unitTracks: UnitTrack[] = units.map((u, i) => ({
     id: u.id, idx: u.idx, name: u.name, kind: u.kind, side: u.side, theater: u.theater, segments: u.segments,

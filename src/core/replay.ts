@@ -50,7 +50,8 @@ export interface ShipTrack {
   status: Array<{ t: number; status: ShipStatus; cause: string }>;
   subsystems: Array<{ t: number; sub: Subsystem; value: number }>;
   damageTaken: number;
-  hitCount: number;
+  /** When each hit landed, ascending, in seconds of battle time. */
+  hitTimes: number[];
 }
 
 export interface ReplayStats {

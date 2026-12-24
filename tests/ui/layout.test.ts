@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { occupiedPlotInsets } from '../../src/ui/viewer/layout';
+import { bubbleLeft, occupiedPlotInsets, sliderFraction } from '../../src/ui/viewer/layout';
 
 describe('current-composition plot occupancy', () => {
   it('reserves header, transport and a hull workspace without permanently reserving battle panels', () => {
@@ -27,5 +27,14 @@ describe('current-composition plot occupancy', () => {
       { edge: 'right', rect: { left: 500, top: 100, right: 610, bottom: 400 } },
       { edge: 'top', rect: { left: 0, top: 0, right: 10, bottom: 10 } },
     ])).toEqual({ top: 0, right: 128, bottom: 0, left: 0 });
+  });
+});
+
+describe('timeline bubble', () => {
+  it('maps the pointer the way the slider does and stays on screen', () => {
+    expect([0, 8, 58, 108, 116].map((x) => sliderFraction(x, 116))).toEqual([0, 0, 0.5, 1, 1]);
+    expect(bubbleLeft(5, 100, 400)).toBe(58);
+    expect(bubbleLeft(200, 100, 400)).toBe(200);
+    expect(bubbleLeft(399, 100, 400)).toBe(342);
   });
 });

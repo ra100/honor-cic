@@ -4,7 +4,7 @@ import { solve } from '../../src/core/solver/solve';
 import { TECH } from '../../src/core/tech';
 import {
   advance, autoSpeed, eventIndex, forcesModel, initialState, inspectorModel, logModel, nextPhase, phaseMarks, prevPhase,
-  scaleSelection, shipClassId, sourceText, tickLabels, knownSide, perceivedSelection,
+  absence, endsIntro, following, followUnitPatch, hitsBy, scaleSelection, setFollowing, shipClassId, sourceText, tickLabels, knownSide, perceivedSelection,
 } from '../../src/ui/viewer/model';
 import { getPack } from '../../src/registry';
 
@@ -84,6 +84,39 @@ describe('viewer model', () => {
     expect(m.figures.find((f) => f.label === 'Broadside tubes')?.value).toBe('20 [W]');
     expect(m.figures.every((f) => /\[(P|W|D|S)\]|unknown/.test(f.value))).toBe(true);
     expect(sourceText(pack, { source_id: 'mts', locator: '§5.4' })).toContain('§5.4');
+  });
+
+  it('counts only the hits a ship has taken so far', () => {
+    expect([0, 1, 2, 5, 9].map((t) => hitsBy([1, 2, 2, 5], t))).toEqual([0, 1, 3, 4, 4]);
+    const hit = replay.ships.find((s) => s.hitTimes.length > 0)!;
+    expect(hit.hitTimes).toEqual([...hit.hitTimes].sort((a, b) => a - b));
+    expect(inspectorModel(pack, TECH, replay, hit.idx, hit.hitTimes[0] - 1).hits).toBe(0);
+    expect(inspectorModel(pack, TECH, replay, hit.idx, replay.duration_s).hits).toBe(hit.hitTimes.length);
+  });
+
+  it('keeps Follow separate for System and Engagement', () => {
+    const s = { ...initialState(pack, false), ...setFollowing('system', false) };
+    expect(following({ ...s, scale: 'engagement' })).toBe(true);
+    expect(following({ ...s, ...setFollowing('system', true), scale: 'system' })).toBe(true);
+    expect(following({ ...s, scale: 'ship' })).toBe(false);
+  });
+
+  it('leaves the camera alone for a fleet that is not there, and says when it is', () => {
+    const u = { ...replay.units[0], tAppear: 600, tDepart: 900 };
+    expect(followUnitPatch('engagement', u, false)).toEqual({ absentUnit: u.id, drawer: 'none' });
+    expect(followUnitPatch('engagement', u, true)).toMatchObject({ follow: true, followUnit: u.id, absentUnit: null, camera: 'free' });
+    expect(absence(u, 0, 1200)).toEqual({ text: `${u.name} is not in the system yet`, jump: 600 });
+    expect(absence(u, 0, 500).jump).toBeNull();
+    expect(absence(u, 1000, 1200)).toEqual({ text: `${u.name} has left the system`, jump: 600 });
+  });
+
+  it('puts the start card away on input, not when the director picks a view', () => {
+    const s = initialState(pack, false);
+    expect(s.intro).toBe(true);
+    expect(endsIntro({ ...s, playing: true }, s)).toBe(true);
+    expect(endsIntro({ ...s, menu: 'key' }, s)).toBe(true);
+    expect(endsIntro({ ...s, scale: 'ship' }, s)).toBe(false);
+    expect(endsIntro({ ...s, intro: false, playing: true }, s)).toBe(false);
   });
 
   it('filters the CIC log by side and keeps the most recent entries', () => {
