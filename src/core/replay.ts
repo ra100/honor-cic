@@ -3,8 +3,10 @@ import { orientationAt, type Roll } from './solver/geometry';
 import { toSystem } from './solver/formation';
 import { segmentAt, segmentState } from './solver/kinematics';
 import type { PacketTrack } from './solver/packets';
+import type { EwAssessment } from './solver/defense';
 import type { BeamEvent, LogEntry } from './solver/runtime';
 import { DrivePhase, ShipStatus, SUBSYSTEMS, type Counts, type KinSegment, type Subsystem } from './solver/types';
+import type { DecoysEvent } from './schema';
 import type { Role } from './tech';
 import type { Issue } from './validate/types';
 import type { Vec3 } from './vec';
@@ -60,6 +62,8 @@ export interface ReplayStats {
   finalStatus: Record<string, Partial<Record<ShipStatus, number>>>;
 }
 
+export interface DecoyStep { t: number; unit: number; out: DecoysEvent['out'] }
+
 export interface Replay {
   scenarioId: string;
   duration_s: number;
@@ -69,6 +73,10 @@ export interface Replay {
   packets: PacketTrack[];
   beams: BeamEvent[];
   log: LogEntry[];
+  /** EW missiles on arrival, as the defenders' fire control faced them. */
+  ew: EwAssessment[];
+  /** Moored decoys out beside a unit's flagship, from each time on. */
+  decoys: DecoyStep[];
   stats: ReplayStats;
   diagnostics: Issue[];
   resolvedTimes: Record<string, number>;
@@ -126,6 +134,14 @@ export function shipPositionAt(r: Replay, s: ShipTrack, t: number, out: Vec3 = [
 
 export function packetPositionAt(p: PacketTrack, t: number, out?: Vec3): Vec3 {
   return segmentState(p.segments, Math.min(Math.max(t, p.tLaunch), p.tArrive), out).p;
+}
+
+/** EW missiles light up for the last stretch of the run (A report §4.7). */
+export const EW_ACTIVE_S = 45;
+export const ewActiveAt = (r: Replay, t: number): EwAssessment[] => r.ew.filter((e) => t >= e.t - EW_ACTIVE_S && t < e.t);
+
+export function decoysOut(r: Replay, unit: number, t: number): DecoyStep['out'] {
+  return lastAtOrBefore(r.decoys.filter((d) => d.unit === unit), t)?.out ?? [];
 }
 
 export function packetAliveAt(p: PacketTrack, t: number): Counts {

@@ -1,4 +1,4 @@
-import { createFrame, DrivePhase, lacCountAt, packetAliveAt, packetPhaseAt, sampleFrame, ShipStatus, unitPresent, type Frame, type Replay, type UnitTrack } from '../../core/replay';
+import { createFrame, DrivePhase, ewActiveAt, lacCountAt, packetAliveAt, packetPhaseAt, sampleFrame, ShipStatus, unitPresent, type Frame, type Replay, type UnitTrack } from '../../core/replay';
 import { forceResults } from '../../core/results';
 import type { ScenarioPack } from '../../core/schema';
 import { exclusionsAt, indexBodies, type SphereExclusion } from '../../core/solver/orbits';
@@ -47,6 +47,15 @@ export function tallies(r: Replay, frame: Frame): Tallies {
     inSpace, launched, detonated, stopped: Math.max(0, stopped), lost,
     inSpaceBySide: r.sides.map((s) => ({ id: s.id, ally: s.id === ally, n: bySide.get(s.id) ?? 0 })),
   };
+}
+
+/** What the fleet under fire makes of the EW missiles closing on it, or null when none is active in this theater. */
+export function ewReadout(r: Replay, t: number, theater: string): string | null {
+  const e = ewActiveAt(r, t).filter((x) => r.units[x.unit].theater === theater).sort((a, b) => b.falseTracks - a.falseTracks)[0];
+  if (!e) return null;
+  const real = e.attack + e.ew;
+  const n = (x: number) => x.toLocaleString('en-US');
+  return `${r.units[e.unit].name} sees ${n(real + e.falseTracks)} contacts, ${n(real)} real. Jamming cuts its defensive fire by ${Math.round(e.jam * 100)}%.`;
 }
 
 export interface ForceBar { label: string; total: number; ok: number; crippled: number }

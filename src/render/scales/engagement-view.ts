@@ -3,13 +3,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { baseValue } from '../../core/evidence';
 import { commanderPicture, replayTrackables, type CommanderPicture } from '../../core/perceived';
 import {
-  DrivePhase, lacCountAt, packetAliveAt, packetPositionAt, ShipStatus, shipStatusAt, STATUS_TEXT, subsystemsAt, unitPosition, unitPresent, unitVelocity,
+  decoysOut, DrivePhase, EW_ACTIVE_S, ewActiveAt, lacCountAt, packetAliveAt, packetPositionAt, ShipStatus, shipStatusAt, STATUS_TEXT, subsystemsAt, unitPosition, unitPresent, unitVelocity,
   type BeamEvent, type Replay,
 } from '../../core/replay';
 import { hashSeed, mulberry32 } from '../../core/rng';
 import type { ScenarioPack } from '../../core/schema';
 import type { Trackable } from '../../core/sensors';
 import { toSystem } from '../../core/solver/formation';
+import { WINDOW_S } from '../../core/solver/defense';
 import { orientationAt } from '../../core/solver/geometry';
 import { lacWing, type LacWing } from '../../core/solver/lac-wing';
 import { bodyPosition, exclusionsAt, indexBodies } from '../../core/solver/orbits';
@@ -96,10 +97,16 @@ const HULL_HIT_RGB = [1.0, 0.42, 0.12];
 const POD_FLASH_RGB = [1.0, 0.82, 0.45];
 const FOOTPRINT_RGB = [0.45, 0.7, 1.0];
 const TELEMETRY_RGB = [0.6, 0.22, 1.0];
+/** At most this many false contacts are drawn, a fixed share of each packet's. */
+const GHOST_CAP = 700;
+const EW_RGB = [0.8, 0.72, 1.0];
+/** A moored decoy is drawn at least this far from its ship's glyph, CSS px, and never closer than its true few hundred km. */
+const DECOY_PX = 30;
+const DECOY_KM = 300;
 const LIMIT_INK = '#c4a874';
 
 export interface DrawCounts {
-  ships: number; dots: number; lacDots: number; contacts: number; fx: number; wedges: number; links: number; trails: number;
+  ships: number; dots: number; lacDots: number; contacts: number; fx: number; wedges: number; links: number; ew: number; trails: number;
   /** Range-ring labels shown; 0 when the grid is off. */
   rings: number;
   /** Hyper limits and resonance zones drawn on the tactical plane. */
@@ -172,6 +179,8 @@ export class EngagementView implements ScaleView {
   private readonly bodyLayer: BodyLayer;
   private readonly streaks: StreakLayer;
   private readonly glows = new GlowBatch(FX_CAP, 6);
+  private readonly ewMarks = new GlowBatch(GHOST_CAP + 128, 4, 'max');
+  private readonly ewLines = new LineBatch(64, true, 0.6);
   private readonly beamBatch = new BeamBatch(FX_CAP, 5);
   private readonly links = new BeamBatch(LINK_CAP, 2, 'max');
   private readonly cache = new DotCache();
@@ -313,7 +322,7 @@ export class EngagementView implements ScaleView {
     this.bodyLayer = new BodyLayer(this.bodies);
     this.scene.add(
       this.plane.mesh, this.markLines.lines, this.courseLines.lines.lines, this.links.mesh, this.bodyLayer.points, this.bodyLayer.glows.mesh,
-      this.streaks.mesh, this.beamBatch.mesh, this.glows.mesh, this.wedgeLines.lines, this.contactLines.lines,
+      this.streaks.mesh, this.ewMarks.mesh, this.ewLines.lines, this.beamBatch.mesh, this.glows.mesh, this.wedgeLines.lines, this.contactLines.lines,
       this.lacCloud.points, this.shipCloud.points, this.contactCloud.points,
     );
     this.controls = dom ? new OrbitControls(this.camera, dom) : null;
@@ -466,6 +475,7 @@ export class EngagementView implements ScaleView {
     this.drawCourses(ctx, truth && ctx.layers.courses, labels, width, height);
     this.drawLacs(ctx, truth);
     this.drawMissiles(ctx, truth && ctx.layers.engagement);
+    this.drawEw(ctx, truth && ctx.layers.ew, labels);
     this.drawFx(ctx, truth && ctx.layers.engagement);
     this.drawLinks(ctx, truth && ctx.layers.comms);
     this.drawWedges(ctx, truth && ctx.layers.protection);
@@ -1240,7 +1250,7 @@ export class EngagementView implements ScaleView {
         aimOff: aimOff.set(this.aimOffKm[i * 3] * k, this.aimOffKm[i * 3 + 1] * k, this.aimOffKm[i * 3 + 2] * k),
         headPull: pull(fHead), tailPull: pull(fTail),
         rgb: [rgb[0], rgb[1], rgb[2]], intensity, keep,
-        ewShare: counts.attack + counts.ew > 0 ? counts.ew / (counts.attack + counts.ew) : 0, toArrival: p.tArrive - t,
+        ewShare: ctx.layers.ew && counts.attack + counts.ew > 0 ? counts.ew / (counts.attack + counts.ew) : 0, toArrival: p.tArrive - t,
       });
     }
     this.streaks.view(width, height, this.camera.fov, this.camera.zoom, this.camera.near, gain, t);
@@ -1343,6 +1353,69 @@ export class EngagementView implements ScaleView {
         this.streaks.setAnchor(base + k, this.w.x - f.c.x, this.w.y - f.c.y, this.w.z - f.c.z);
       }
     }
+  }
+
+  /**
+   * Electronic warfare, apart from the missiles it hides (MTS §7.4): false contacts around the EW missiles of a closing
+   * salvo, jamming at its front, and the decoys a ship has moored off its flanks. Counts come from the replay; where each
+   * false contact sits is a display aid [S].
+   */
+  private drawEw(ctx: ViewContext, on: boolean, labels: LabelSpec[]): void {
+    const { replay, frame } = ctx;
+    const t = frame.t;
+    const { height } = this.dims();
+    this.ewMarks.begin(height, this.camera.fov, this.camera.zoom);
+    this.ewLines.begin();
+    if (on) {
+      if (ctx.layers.engagement) for (const e of ewActiveAt(replay, t)) {
+        if (replay.units[e.unit].theater !== ctx.theater) continue;
+        const packets = replay.packets.flatMap((p, i) => (p.toUnit === e.unit && p.tArrive >= e.t && p.tArrive < e.t + WINDOW_S && packetAliveAt(p, t).ew > 0 && this.headSpread[i] > 0 ? [i] : []));
+        const share = Math.min(1, GHOST_CAP / Math.max(1, e.falseTracks));
+        const rise = Math.min(1, (t - (e.t - EW_ACTIVE_S)) / 4);
+        const p = new THREE.Vector3();
+        packets.forEach((i, at) => {
+          const packet = replay.packets[i];
+          const head = frame.packetPos.subarray(i * 3, i * 3 + 3);
+          // The salvo is drawn as wide as the fleets at its ends, so its false contacts sit around that cloud, not in it.
+          const wide = (this.headPull[i * 2] * this.drawnRadiusKm(packet.fromUnit) + this.headPull[i * 2 + 1] * this.drawnRadiusKm(e.unit)) / this.origin.kmPerUnit;
+          const spread = this.headSpread[i] + wide * 0.35;
+          const rng = mulberry32(hashSeed('false-tracks', packet.seed));
+          const n = Math.round(((packet.launched.ew * e.falseTracks) / e.ew) * share);
+          const anchors = this.missileAnchors(i, n);
+          for (let g = 0; g < n; g++) {
+            this.pullPoint(i, anchors[g * 2], anchors[g * 2 + 1], this.origin.point(head, p));
+            const z = rng() * 2 - 1, a = rng() * 2 * Math.PI, r = spread * (1 + 2 * rng()), phase = rng();
+            const q = Math.sqrt(1 - z * z);
+            p.x += r * q * Math.cos(a); p.y += r * q * Math.sin(a); p.z += r * z;
+            // False contacts come and go; held steady for reduced motion.
+            const blink = ctx.reducedMotion ? 0.7 : 0.25 + 0.75 * smoothstep(0.25, 0.5, Math.abs(((t * 0.35 + phase) % 1) * 2 - 1));
+            this.ewMarks.push(p, 0, 3.6, EW_RGB, 0.6 * rise * blink, GLOW.ghost);
+          }
+          // One jamming mark for the whole salvo, on its middle packet.
+          if (at === packets.length >> 1) {
+            this.ewMarks.push(this.origin.point(head, p), Math.max(spread * 3, wide * 1.6), 26, EW_RGB, 0.8 * rise * e.jam, GLOW.jam);
+          }
+        });
+      }
+      for (const u of replay.units) {
+        if (u.theater !== ctx.theater || !unitPresent(u, t)) continue;
+        const out = decoysOut(replay, u.idx, t);
+        const ship = u.shipIdx.find((s) => replay.ships[s].flagship) ?? u.shipIdx[0];
+        const c = ship === undefined || !UNDER_WAY.has(frame.shipStatus[ship] as ShipStatus) ? undefined : this.shown.get(ship);
+        if (!out.length || !c) continue;
+        const depth = this.camera.position.distanceTo(c);
+        const off = Math.max(DECOY_KM / this.origin.kmPerUnit, (DECOY_PX * 2 * depth * Math.tan((this.camera.fov * Math.PI) / 360)) / (height * this.camera.zoom));
+        const { s } = orientationAt(u.facing, u.up, u.rolls, t);
+        out.forEach((side, n) => {
+          const d = new THREE.Vector3(s[0], s[1], s[2]).multiplyScalar(side === 'port' ? -off : off).add(c);
+          this.ewMarks.push(d, 0, 6, EW_RGB, 1, GLOW.ghost);
+          this.ewLines.seg(c, d, [EW_RGB[0] * 0.5, EW_RGB[1] * 0.5, EW_RGB[2] * 0.5]);
+          if (n === 0) labels.push({ key: `decoy:${u.id}`, cls: 'ship', text: out.length > 1 ? 'Decoys' : 'Decoy', pos: d });
+        });
+      }
+    }
+    this.ewMarks.commit();
+    this.ewLines.commit();
   }
 
   /** Replay events only: launch flashes, lasing rods, energy fire, kills, hyper footprints and ship deaths (A report §4.8). */
@@ -1650,7 +1723,7 @@ export class EngagementView implements ScaleView {
   drawCounts(): DrawCounts {
     return {
       ships: this.shipCloud.drawn, dots: this.streaks.count, lacDots: this.lacCloud.drawn, contacts: this.contactCloud.drawn,
-      fx: this.glows.drawn + this.beamBatch.drawn, wedges: this.wedgeCount, links: this.links.drawn,
+      fx: this.glows.drawn + this.beamBatch.drawn, wedges: this.wedgeCount, links: this.links.drawn, ew: this.ewMarks.drawn,
       trails: this.streaks.count > 0 ? this.streaks.drawn() : 0,
       rings: this.ringLabels, boundaries: this.plane.shownSpheres + this.plane.shownCones, fleetRings: this.fleetRings,
       bodies: this.bodyLayer.drawn, courses: this.courseLines.drawn,
@@ -1693,6 +1766,7 @@ export class EngagementView implements ScaleView {
     this.bodyLayer.dispose();
     this.streaks.dispose();
     this.glows.dispose();
+    this.ewMarks.dispose();
     this.beamBatch.dispose();
     this.links.dispose();
     this.scene.traverse((o) => {

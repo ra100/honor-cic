@@ -1,7 +1,7 @@
 import { baseValue } from '../evidence';
 import { computeHash, type Replay, type ShipTrack, type UnitTrack } from '../replay';
 import { rngFor } from '../rng';
-import type { BeamAttackEvent, FirePlanEvent, OutcomeEvent, ScenarioPack } from '../schema';
+import type { BeamAttackEvent, DecoysEvent, FirePlanEvent, OutcomeEvent, ScenarioPack } from '../schema';
 import { TECH, shipEquipment, type TechRegistry } from '../tech';
 import type { Issue } from '../validate/types';
 import { resolveBeamAttacks } from './beams';
@@ -110,7 +110,7 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   applyEscapes(outcomes, units, ships);
   const beams: BeamEvent[] = [];
   const log: LogEntry[] = [];
-  const combat: CombatContext = { tech, units, ships, packets, beams, log, deadHoldFire: !!pack.whatIf };
+  const combat: CombatContext = { tech, units, ships, packets, beams, log, ew: [], deadHoldFire: !!pack.whatIf };
   resolveBeamAttacks(
     pack.events.filter((e): e is BeamAttackEvent => e.type === 'beam_attack').map((ev) => ({ ev, t0: times.resolve(ev.t), t1: times.resolve(ev.until) })),
     combat,
@@ -136,7 +136,7 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   if (pack.whatIf) {
     const gone = new Map(units.map((u) => [u.id, unitGoneAt(u, ships)]));
     packets = packets.filter((p) => gone.get(units[p.fromUnit].id)! > p.tLaunch);
-    const actor = new Map(pack.events.map((ev) => [ev.id, ev.type === 'fire_plan' ? ev.from : ev.type === 'maneuver' || ev.type === 'roll' || ev.type === 'signal' ? ev.unit : null]));
+    const actor = new Map(pack.events.map((ev) => [ev.id, ev.type === 'fire_plan' ? ev.from : ev.type === 'maneuver' || ev.type === 'roll' || ev.type === 'signal' || ev.type === 'decoys' ? ev.unit : null]));
     story = story.filter((e) => (gone.get(actor.get(e.ref ?? '') ?? '') ?? Infinity) > e.t);
   }
   log.push(...story);
@@ -179,6 +179,9 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   const replay: Omit<Replay, 'hash'> = {
     scenarioId: pack.meta.id, duration_s: pack.meta.duration_s, sides: pack.meta.sides,
     units: unitTracks, ships: shipTracks, packets, beams, log,
+    ew: combat.ew,
+    decoys: pack.events.filter((e): e is DecoysEvent => e.type === 'decoys')
+      .map((ev) => ({ t: times.resolve(ev.t), unit: unitOf(ev.unit).idx, out: ev.out })).sort((a, b) => a.t - b.t),
     stats: { launched, intercept: Object.fromEntries(planStats), finalStatus: finalCounts },
     diagnostics, resolvedTimes,
   };

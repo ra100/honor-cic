@@ -13,13 +13,16 @@ import { alive, present, shipPos, unitBasis, type BeamEvent, type LogEntry, type
 export const WINDOW_S = 15;
 /** Fraction of defensive channels lost per EW vehicle per attack missile, capped at 50%. S constant (MTS §7.4). */
 export const JAM_PER_EW = 2;
-/** Apparent tracks each EW vehicle presents to defensive fire control. S constant. */
+/** Tracks each EW vehicle shows defensive fire control, its own included. S constant. */
 export const DECOY_TRACKS = 3;
 const KEYHOLE_BONUS = 1.25;
 const APOLLO_PK_FACTOR = 0.85;
 const OVERKILL = 1.5;
 const VISUAL_BEAMS_PER_PACKET = 6;
 const VISUAL_KILLS_PER_PACKET = 4;
+
+/** What a fleet's fire control faced from one arrival with EW missiles in it. Extra tracks are never extra missiles. */
+export interface EwAssessment { t: number; unit: number; attack: number; ew: number; falseTracks: number; jam: number }
 
 export interface PlanStat { arriving: number; intercepted: number }
 
@@ -36,6 +39,7 @@ export interface CombatContext {
   packets: PacketTrack[];
   beams: BeamEvent[];
   log: LogEntry[];
+  ew: EwAssessment[];
 }
 
 function defenders(ctx: CombatContext, unitIdx: number, t: number): ShipRuntime[] {
@@ -113,6 +117,8 @@ export function resolveArrivals(ctx: CombatContext, pause?: { t: number; run: ()
     const pkScale = 1 - apolloShare * (1 - APOLLO_PK_FACTOR);
     const jam = Math.min(0.5, (JAM_PER_EW * ew) / Math.max(1, attack));
     const apparent = attack + ew * DECOY_TRACKS;
+    // A lone warning shot is carried as an "ew" vehicle too; it hides nothing.
+    if (ew > 0 && attack > 0) ctx.ew.push({ t: tw, unit: target.idx, attack, ew, falseTracks: ew * (DECOY_TRACKS - 1), jam });
     const cmOnReal = Math.min(attack, Math.round((ch.cm * (1 - jam) * attack) / Math.max(1, apparent)));
     const killedCm = binomial(rng, cmOnReal, ch.cmPk * pkScale);
     const afterCm = attack - killedCm;

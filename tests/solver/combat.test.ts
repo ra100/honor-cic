@@ -40,7 +40,7 @@ function world(opts: { attack?: number; ew?: number; rolled?: boolean; defenders
     maxSpeed: 1e5, infeasible: false, seed: 7,
   };
   return {
-    tech: TECH, ships, packets: [packet], beams: [], log: [],
+    tech: TECH, ships, packets: [packet], beams: [], log: [], ew: [],
     units: [unit(0, 'attacker', 'blue', [], [-1e7, 0, 0]), unit(1, 'target', 'red', ships.map((s) => s.idx), [0, 0, 0], opts.rolled)],
   };
 }
@@ -65,6 +65,14 @@ describe('active defense (MTS §4.7, §6.3, §7.4)', () => {
   });
   it('EW shields real missiles from defensive fire', () => {
     expect(share(2000, 500)).toBeLessThan(share(2000, 0));
+  });
+  it('reports false contacts apart from real missiles, and none for a lone warning shot', () => {
+    const w = world({ attack: 2000, ew: 500 });
+    resolveArrivals(w);
+    expect(w.ew).toEqual([{ t: 100, unit: 1, attack: 2000, ew: 500, falseTracks: 1000, jam: 0.5 }]);
+    const warning = world({ attack: 0, ew: 1 });
+    resolveArrivals(warning);
+    expect(warning.ew).toEqual([]);
   });
   it('conserves counts: every attack missile is intercepted or expended at arrival', () => {
     const w = world();

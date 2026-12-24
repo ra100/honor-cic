@@ -16,6 +16,7 @@ export const GLOSSARY = {
   sidewall: ['Sidewall', 'A weaker gravity shield that closes the open sides of the wedge.'],
   keyhole: ['Keyhole', 'A platform a ship sends out beyond its wedge to control missiles and add to its defenses.'],
   apollo: ['Apollo', 'A Manticoran control missile that steers a group of others and talks to its ship faster than light.'],
+  decoy: ['Decoys and jamming', "Electronic warfare (EW). Some missiles carry no warhead: Dragon's Teeth show up as whole swarms of false missiles, and Dazzlers blind the sensors that aim defensive fire. Ships also moor decoys off their flanks to draw missiles away."],
   crippled: ['Crippled', 'Still there, but too damaged to fight on. Bars show crippled ships in amber.'],
   lm: ['Light-minute (LM)', 'The distance light covers in a minute, about 18 million km.'],
   year: ['PD (in dates)', 'Post Diaspora: years counted from the first human colony ship.'],

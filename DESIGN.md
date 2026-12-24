@@ -64,3 +64,5 @@ Site A labels: display-font uppercase name, condensed subtitle, a 6 px leader ti
 ## Honesty
 
 Every number shown comes from the pack or the replay. Reconstructions carry their evidence label ([P], [W], [D], [S]); schematic geometry is captioned as schematic. Copy avoids em dashes and marketing phrases (`tests/ui/copy.test.ts`).
+
+Electronic warfare never adds missiles. False contacts are hollow diamonds, jamming is broken arcs, both pale violet and in their own layer; the tallies count real missiles only, and the readout gives contacts and real missiles side by side.

@@ -15,7 +15,7 @@ import { ChartsPanel } from './charts';
 import type { Store } from '../store';
 import { CAPTION as SHIP_CAPTION } from '../../render/ship/site-b';
 import {
-  cycleFollow, debrief, followGroups, followLabel, monthYear, phaseAt, phaseSpans, salvoTicks, scaleBar, shotNumbers, speedChip, tallies,
+  cycleFollow, debrief, ewReadout, followGroups, followLabel, monthYear, phaseAt, phaseSpans, salvoTicks, scaleBar, shotNumbers, speedChip, tallies,
   type Debrief, type FollowGroup,
 } from './hud-model';
 import { bubbleLeft, occupiedPlotInsets, sliderFraction, type PlotOccupancy } from './layout';
@@ -60,7 +60,7 @@ const KEYS: Array<[string, string]> = [
   ['P', 'Switch between what happened and what a commander sees'], ['Up / Down', 'In the log, move between entries; Enter jumps to one'], ['Esc', 'Close a menu, then clear the selection'],
 ];
 const LAYER_SWATCH: Record<(typeof LAYERS)[number], string> = {
-  celestial: '#7ab0ff', truth: '#00ff66', commander: '#ffb300', courses: '#5ae0f3', engagement: '#28ff80', protection: '#00d2ff', comms: '#8a2be2', damage: '#c08060',
+  celestial: '#7ab0ff', truth: '#00ff66', commander: '#ffb300', courses: '#5ae0f3', engagement: '#28ff80', ew: '#e6dcff', protection: '#00d2ff', comms: '#8a2be2', damage: '#c08060',
 };
 const ICON = {
   play: 'M4 2.5v11l9.5-5.5z', pause: 'M4 3h3v10H4zM9 3h3v10H9z', back: 'M8 3v3L3 8l5 2v3L1 8zM15 3v10L9 8z',
@@ -190,7 +190,8 @@ export function buildHud(d: HudDeps): Hud {
     h('button', { class: 'x', type: 'button', 'aria-label': 'Dismiss', onclick: () => set({ absentUnit: null }) }, '×'));
   const readoutText = h('span', null);
   const readoutNote = h('div', { class: 'note' }, SHIP_CAPTION);
-  const readout = h('div', { id: 'readout', class: 'num' }, readoutText, readoutNote);
+  const ewLine = h('div', { class: 'ew' });
+  const readout = h('div', { id: 'readout', class: 'num' }, readoutText, ewLine, readoutNote);
   const scaleBarLine = h('i', null);
   const scaleBarText = h('span', null);
   const scaleBarEl = h('div', { id: 'scalebar', class: 'hud', 'aria-hidden': 'true' }, scaleBarLine, scaleBarText);
@@ -628,6 +629,9 @@ export function buildHud(d: HudDeps): Hud {
       }
       const readoutLine = ship ? live.scaleNote : s.scale === 'engagement' ? live.samplingText ?? '' : '';
       setText(readoutText, readoutLine);
+      const ewText = s.scale === 'engagement' && live.samplingText && s.layers.ew ? ewReadout(replay, t, s.theater) : null;
+      ewLine.hidden = !ewText;
+      setText(ewLine, ewText ?? '');
       readoutNote.hidden = !ship;
       readout.hidden = (!readoutLine && !ship) || !absent.hidden;
       const bar = live.kmPerPx ? scaleBar(live.kmPerPx) : null;

@@ -50,6 +50,9 @@ export function narrativeLog(pack: ScenarioPack, times: TimeResolver, units: Uni
       case 'surrender':
         out.push({ t, side: unit(ev.unit)?.side ?? null, kind: 'surrender', text: `${unit(ev.unit)?.name} surrenders`, ...base });
         break;
+      case 'decoys':
+        out.push({ t, side: unit(ev.unit)?.side ?? null, kind: 'maneuver', text: ev.text, ...base });
+        break;
       case 'note':
         out.push({ t, side: ev.side, kind: 'note', text: ev.text, ...base });
         break;

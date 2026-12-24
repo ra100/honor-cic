@@ -661,7 +661,7 @@
         "unit": "km",
         "evidence": "W",
         "source_id": "mts",
-        "locator": "\u00a74.4 reported reach"
+        "locator": "§4.4 reported reach"
       },
       "evidence": "P",
       "source_id": "obs",
@@ -725,6 +725,91 @@
       "source_id": "obs",
       "seed": 31,
       "note": "ch. 32"
+    },
+    {
+      "id": "decoys-out",
+      "type": "decoys",
+      "t": 4680,
+      "unit": "fearless",
+      "out": [
+        "port",
+        "starboard"
+      ],
+      "text": "Fearless moors a decoy off each flank and starts jamming Sirius's missile seekers.",
+      "evidence": "P",
+      "source_id": "obs",
+      "seed": 61,
+      "note": "Two driveless 50-ton decoys held on tractors through the sidewall ports, launched as Sirius opens fire (P ch. 30)."
+    },
+    {
+      "id": "decoys-port-lost",
+      "type": "decoys",
+      "t": 5010,
+      "unit": "fearless",
+      "out": [
+        "starboard"
+      ],
+      "text": "Laser beams meant for Fearless destroy her port decoy.",
+      "evidence": "P",
+      "source_id": "obs",
+      "seed": 62,
+      "note": "The loss is P ch. 30; the second is S."
+    },
+    {
+      "id": "decoys-port-replaced",
+      "type": "decoys",
+      "t": 5030,
+      "unit": "fearless",
+      "out": [
+        "port",
+        "starboard"
+      ],
+      "text": "McKeon replaces the port decoy without waiting for the order.",
+      "evidence": "P",
+      "source_id": "obs",
+      "seed": 63,
+      "note": "P ch. 30; the second is S."
+    },
+    {
+      "id": "decoys-second-lost",
+      "type": "decoys",
+      "t": 5400,
+      "unit": "fearless",
+      "out": [
+        "port"
+      ],
+      "text": "Fearless loses another decoy, leaving one spare aboard.",
+      "evidence": "P",
+      "source_id": "obs",
+      "seed": 64,
+      "note": "P ch. 30, before the bow hit; the second and which side are S."
+    },
+    {
+      "id": "decoys-second-replaced",
+      "type": "decoys",
+      "t": 5430,
+      "unit": "fearless",
+      "out": [
+        "port",
+        "starboard"
+      ],
+      "text": "A fresh decoy takes its place.",
+      "evidence": "P",
+      "source_id": "obs",
+      "seed": 65,
+      "note": "Two are still up when Honor checks her panel in ch. 31 (P); the time is S."
+    },
+    {
+      "id": "decoys-down",
+      "type": "decoys",
+      "t": 6820,
+      "unit": "fearless",
+      "out": [],
+      "text": "The Fusion One explosion takes Fearless's forward sensors and her ECM panel down. Her decoys go silent.",
+      "evidence": "P",
+      "source_id": "obs",
+      "seed": 66,
+      "note": "Panel and sensors P ch. 31; silent decoys are D."
     }
   ]
 }

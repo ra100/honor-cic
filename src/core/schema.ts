@@ -208,8 +208,13 @@ export const SurrenderZ = z.object({
 export const NoteZ = z.object({
   type: z.literal('note'), ...evBase, text: z.string(), side: z.string().nullable(),
 }).strict();
+/** Moored decoys a ship has out from this moment, by side. Their protection is part of the ship's defense numbers. */
+export const DecoysZ = z.object({
+  type: z.literal('decoys'), ...evBase, unit: z.string(), text: z.string(),
+  out: z.array(z.enum(['port', 'starboard'])),
+}).strict();
 export const EventZ = z.discriminatedUnion('type', [
-  ManeuverZ, RollZ, FirePlanZ, BeamAttackZ, OutcomeZ, RangeZ, SignalZ, SurrenderZ, NoteZ,
+  ManeuverZ, RollZ, FirePlanZ, BeamAttackZ, OutcomeZ, RangeZ, SignalZ, SurrenderZ, NoteZ, DecoysZ,
 ]);
 const TimelineFileZ = z.object({ events: z.array(EventZ) }).strict();
 
@@ -265,6 +270,7 @@ export type OutcomeEvent = z.infer<typeof OutcomeZ>;
 export type RangeEvent = z.infer<typeof RangeZ>;
 export type SignalEvent = z.infer<typeof SignalZ>;
 export type SurrenderEvent = z.infer<typeof SurrenderZ>;
+export type DecoysEvent = z.infer<typeof DecoysZ>;
 export type NoteEvent = z.infer<typeof NoteZ>;
 
 export interface ScenarioPack {
@@ -290,7 +296,7 @@ export function eventUnitRefs(ev: TimelineEvent): string[] {
   const observer = 'reacts_to' in ev && ev.reacts_to ? [ev.reacts_to.observer] : [];
   switch (ev.type) {
     case 'maneuver': case 'surrender': return [ev.unit, ...observer];
-    case 'roll': return [ev.unit];
+    case 'roll': case 'decoys': return [ev.unit];
     case 'fire_plan': case 'beam_attack': return [ev.from, ev.to];
     case 'outcome': return [ev.unit];
     case 'range': return [ev.a, ev.b];

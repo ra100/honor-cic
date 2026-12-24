@@ -293,6 +293,7 @@ select.tb option, select option { background: #0b1424; color: var(--ink); }
 #caption.free .shot-no { color: var(--wedge); }
 #readout { max-width: 100%; padding-left: 14px; font-size: 12px; color: #c4d4df; text-shadow: 0 0 6px #000; }
 .viewer[data-scale='ship'] #readout { padding-left: 0; }
+#readout .ew { margin-top: 3px; color: #e6dcff; }
 #readout .note { margin-top: 4px; font: 400 10px/1.4 var(--f-mono); letter-spacing: 0.045em; color: #648798; }
 
 /* After-action debrief (Site A CSS:184-192). */
@@ -525,6 +526,7 @@ dialog .notes { font-size: 0.875rem; }
   #context { width: 100%; }
   #dock, .viewer[data-scale='ship'] #dock { bottom: 92px; max-width: calc(100% - 2 * var(--gutter)); }
   #readout { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #readout .ew { white-space: normal; line-height: 1.35; }
   .menu { bottom: 92px; max-height: calc(100% - var(--plot-top, 170px) - 100px); }
   #scalebar { bottom: auto; top: calc(var(--plot-top, 170px) + 6px); left: var(--gutter); right: auto; align-items: flex-start; }
 }
