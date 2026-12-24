@@ -57,6 +57,8 @@ export const MetaZ = z.object({
   location: z.string().min(1),
   summary: z.string().min(1),
   stub: z.boolean().default(false),
+  /** Marks the pack the catalog suggests to a first-time visitor. */
+  starter: z.boolean().default(false),
   sides: z.array(z.object({ id: Id, name: z.string(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).strict()).min(2),
   frame: z.object({ origin_body: z.string(), axes: z.string(), evidence: EvidenceZ }).strict(),
   duration_s: z.number().positive(),

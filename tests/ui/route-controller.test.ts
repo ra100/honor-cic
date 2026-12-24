@@ -52,7 +52,7 @@ describe('lazy battle navigation', () => {
     first.resolve(mount);
     await a;
     expect(mount).toHaveBeenCalledOnce();
-    expect(mount).toHaveBeenCalledWith('training');
+    expect(mount).toHaveBeenCalledWith('training', undefined);
     await routes.navigate({ page: 'catalog' });
     expect(cleanup).toHaveBeenCalledOnce();
   });

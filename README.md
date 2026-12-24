@@ -36,7 +36,9 @@ The look and controls follow two earlier visualizers of the Battle of Manticore:
 - **Ship detail.** Each class hull at true scale inside Site B's wedge: double stress bands, sidewalls, Keyhole platforms, pods on tethers, transit sails and the fire / defense demo, with the class figures and their sources beside it.
 - **A clear start.** A battle opens with two choices, Watch the battle or Take the controls, and how to move around.
 - **Director or free camera.** Each battle pack scripts its own shots, and the director adds captioned shots for every launch, flight, impact and close-range pass. Drag the plot to take the camera; the Director / Free switch, Resume Director or `D` gives it back. **Follow** (`G`) keeps your angle and distance while the view moves with a force: pick a fleet or LAC group in the Follow list, step through them with `N`, click a name in Forces, or double-click a ship.
-- **Actual or perceived.** Ground truth, or one commander's delayed sensor picture with contact ages and uncertainty rings.
+- **Whose picture.** The Viewpoint choice under the title shows what happened, one commander's delayed sensor picture with contact ages and uncertainty rings, or those contacts over the truth.
+- **Links to a moment.** The address keeps the time and view. Reload to come back, or copy the link from the transport bar or the shot list.
+- **Plain words.** Terms with a dotted underline explain themselves on hover or tap, and Key holds the glossary.
 - **CIC console.** The battle clock and phase, tallies of missiles in space, stopped, detonated and ships lost, Forces with per-role strength bars, the CIC log, a ship inspector, a scale bar and an after-action debrief when the replay ends.
 - **Idle when paused.** A paused plot redraws only after input, a resize or a camera move; replay, demos and camera easing animate.
 
@@ -86,7 +88,7 @@ flowchart LR
 | `1` `2` `3` | System, Engagement, Ship detail |
 | `D` / `F` / `G` | Director / free camera / Follow on or off |
 | `N` (with `Shift`) | Follow the next (previous) fleet or LAC group |
-| `P` | Actual or perceived picture |
+| `P` | What happened, or what a commander sees |
 | `?` / `Esc` | Key / close menus and the debrief |
 
 Shots, Layers and Key open from the transport bar. Below 860 px wide, Forces, the log and the ship's class data open as sheets from the toggles under the top bar, and below 520 px the scrubber gets its own row.
@@ -115,6 +117,7 @@ Shots, Layers and Key open from the transport bar. Below 860 px wide, Forces, th
    | `bodies.json` | Stars, planets, termini, with hyper limits, exclusions and resonance zones |
    | `forces.json` | Fleets and LAC groups: classes, counts, formation, state anchor, presence |
    | `timeline.json` | Fire plans, beam attacks, ranges, rolls, escapes, canon outcomes |
+   | `cover.jpg` | Optional 16:9 catalog picture (800 × 450) |
    | `notes.md` | Reconstruction choices and caveats, shown in the viewer's Notes dialog |
 
 3. Run `npm run validate`. Fix the data until there are no errors. Warnings explain S choices.

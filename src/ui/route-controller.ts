@@ -5,7 +5,7 @@ export interface RouteViews {
   loading(): void;
   notFound(): void;
   failure(error: unknown): void;
-  loadBattle(): Promise<(id: string) => () => void>;
+  loadBattle(): Promise<(id: string, query?: string) => () => void>;
 }
 
 export function createRouteController(views: RouteViews): { navigate(route: Route): Promise<void>; dispose(): void } {
@@ -21,7 +21,7 @@ export function createRouteController(views: RouteViews): { navigate(route: Rout
       views.loading();
       try {
         const mount = await views.loadBattle();
-        if (current === generation) unmount = mount(route.id);
+        if (current === generation) unmount = mount(route.id, route.query);
       } catch (error: unknown) {
         if (current === generation) views.failure(error);
       }

@@ -4,10 +4,15 @@ import type { ScenarioPack } from '../../core/schema';
 import type { ShipClass, TechRegistry } from '../../core/tech';
 import { clear, h } from '../dom';
 import { fmtClock } from '../format';
+import { term, type TermId } from '../glossary';
 import type { Store } from '../store';
 import { forceUnits } from './hud-model';
 import { followUnitPatch, inspectorModel, logModel, logVisible, scaleSelection, sourceText, type ViewerState } from './model';
 
+const ROLE_TERM: Record<string, TermId> = { Wall: 'wall', CLAC: 'clac', Screen: 'screen', LAC: 'lac' };
+/** Narrow screens show panels as sheets; this closes the open one. */
+const sheetClose = (store: Store<ViewerState>, label: string): HTMLElement =>
+  h('button', { class: 'x sheet-x', type: 'button', 'aria-label': `Close ${label}`, onclick: () => store.set({ drawer: 'none' }) }, '×');
 const LOG_LIMIT = 300;
 const MAJOR = new Set(['loss', 'surrender', 'transit', 'signal', 'arrival']);
 
@@ -33,7 +38,7 @@ export class ForcesPanel {
 
   constructor(private readonly pack: ScenarioPack, private readonly replay: Replay, private readonly store: Store<ViewerState>) {
     this.body = h('div', { class: 'forces-body' });
-    this.el = h('aside', { class: 'hud-panel panel', id: 'forces', 'aria-label': 'Forces' }, h('h2', null, 'Forces'), this.body);
+    this.el = h('aside', { class: 'hud-panel panel', id: 'forces', 'aria-label': 'Forces' }, h('h2', null, 'Forces', sheetClose(store, 'Forces')), this.body);
   }
 
   render(frame: Frame, only: string | null = null): void {
@@ -53,13 +58,13 @@ export class ForcesPanel {
               this.store.set({ ...patch, ...(patch.absentUnit ? {} : { selectedShip: u.firstShip, selectedClass: null }) });
             },
           }, u.name),
-          u.limit ? h('span', { class: 'num note-star' }, u.limit) : null),
+          u.limit ? h('span', { class: 'num note-star' }, u.dormant ? u.limit : term('limit', u.limit)) : null),
         u.commander ? h('div', { class: 'fleet-c' }, u.commander) : null,
         u.bars.map((b) => {
           const ok = b.total ? (b.ok / b.total) * 100 : 0;
           const cr = b.total ? (b.crippled / b.total) * 100 : 0;
           return h('div', { class: 'frow' },
-            h('span', { class: 't' }, b.label),
+            h('span', { class: 't' }, ROLE_TERM[b.label] ? term(ROLE_TERM[b.label], b.label) : b.label),
             h('span', { class: 'bar' }, h('i', { class: 'ok', style: `width:${ok.toFixed(1)}%` }), h('i', { class: 'cr', style: `left:${ok.toFixed(1)}%;width:${cr.toFixed(1)}%` })),
             h('span', { class: 'n' }, `${(b.ok + b.crippled).toLocaleString('en-US')}/${b.total.toLocaleString('en-US')}`));
         })));
@@ -83,7 +88,7 @@ export class LogPanel {
       replay.sides.map((s) => h('option', { value: s.id }, s.name)));
     this.count = h('span', { class: 'num' });
     this.list = h('ol', { id: 'log', role: 'log', 'aria-label': 'CIC log entries', 'aria-live': 'off' });
-    this.el = h('section', { id: 'logWrap', 'aria-label': 'CIC log' }, h('h2', null, h('span', null, 'CIC log'), h('span', { class: 'log-tools' }, this.filter, this.count)), this.list);
+    this.el = h('section', { id: 'logWrap', 'aria-label': 'CIC log' }, h('h2', null, h('span', null, 'CIC log'), h('span', { class: 'log-tools' }, this.filter, this.count, sheetClose(store, 'Log'))), this.list);
   }
 
   private row(e: LogEntry, fresh: boolean): HTMLLIElement {
@@ -185,9 +190,9 @@ export class ShipPanel {
   private readonly all = h('dl', { class: 'figs' });
   private key = '';
 
-  constructor(private readonly pack: ScenarioPack, private readonly tech: TechRegistry, private readonly replay: Replay) {
+  constructor(private readonly pack: ScenarioPack, private readonly tech: TechRegistry, private readonly replay: Replay, store: Store<ViewerState>) {
     this.el = h('aside', { class: 'hud-panel panel object-panel', 'aria-label': 'Ship class' },
-      this.kicker, this.title, this.type, this.figures, this.note,
+      sheetClose(store, 'Class data'), this.kicker, this.title, this.type, this.figures, this.note,
       h('details', { class: 'class-details' }, h('summary', null, 'Class figures and sources'), this.all));
   }
 

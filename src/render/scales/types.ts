@@ -22,8 +22,8 @@ export const LAYERS = ['celestial', 'truth', 'commander', 'courses', 'engagement
 export type LayerId = (typeof LAYERS)[number];
 export const LAYER_TEXT: Record<LayerId, { label: string; hint: string }> = {
   celestial: { label: 'Celestial map', hint: 'Stars, planets, orbits and hyper limits' },
-  truth: { label: 'Ground truth', hint: 'Actual positions and events' },
-  commander: { label: 'Commander picture', hint: 'Delayed contacts with age and uncertainty' },
+  truth: { label: 'Fleets', hint: 'True positions of fleets and ships' },
+  commander: { label: 'Commander contacts', hint: 'Delayed contacts with age and uncertainty' },
   courses: { label: 'Projected courses', hint: 'Estimated path from velocity, thrust and gravity, with turnover, arrival and an uncertainty cone' },
   engagement: { label: 'Engagement', hint: 'Missile packets, drive phases and attacks' },
   protection: { label: 'Protection', hint: 'Wedges, sidewalls and exposed aspects' },

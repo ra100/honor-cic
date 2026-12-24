@@ -33,7 +33,7 @@ const routes = createRouteController({
   },
   loadBattle: async () => {
     const { mountViewer } = await import('./ui/viewer/viewer');
-    return (id) => mountViewer(root, id);
+    return (id, query) => mountViewer(root, id, query);
   },
 });
 const navigate = () => onRouteChange((route) => { void routes.navigate(route); });

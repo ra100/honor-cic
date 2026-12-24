@@ -74,7 +74,9 @@ test('the start card offers two ways in and goes away on input', async ({ page }
   await expect(intro).toBeHidden();
   expect(await state(page, 'camera')).toBe('free');
   expect(await state(page, 'scale')).toBe('engagement');
-  await page.reload();
+  // A reload would come back to this moment; the catalog's plain link starts the battle afresh.
+  await page.getByRole('link', { name: 'Catalog' }).click();
+  await page.locator('[data-pack="manticore"]').getByRole('link', { name: 'Open replay' }).click();
   await page.locator('#intro').getByRole('button', { name: 'Watch the battle' }).click();
   await expect(intro).toBeHidden();
   expect(await state(page, 'camera')).toBe('director');
@@ -155,6 +157,41 @@ test('phone: tapping a ship opens its card', async ({ page, isMobile }) => {
   await page.locator('#inspector').getByRole('button', { name: 'Clear selection' }).click();
   await expect(page.locator('#side')).toBeHidden();
   expect(await state(page, 'drawer')).toBe('none');
+});
+
+test('a link and a reload come back to the same moment', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openBattle(page, 'manticore');
+  await page.getByRole('tab', { name: 'Engagement' }).click();
+  await setState(page, { t: 1260 });
+  await page.locator('.plot').press('n');
+  const followed = await state(page, 'followUnit');
+  expect(followed).not.toBeNull();
+  await expect(page).toHaveURL(new RegExp(`#/battle/manticore\\?t=1260&view=engagement.*follow=${followed}`));
+  await page.reload();
+  await page.locator('.viewer').waitFor({ state: 'visible', timeout: 90_000 });
+  await expect(page.locator('.clock-t')).toHaveText('T+21:00');
+  await expect(page.locator('#intro')).toBeHidden();
+  expect(await state(page, 'scale')).toBe('engagement');
+  expect(await state(page, 'followUnit')).toBe(followed);
+  expect(errors).toEqual([]);
+});
+
+test('the shot list opens at the shot running now', async ({ page }) => {
+  await openBattle(page, 'manticore');
+  await setState(page, { t: 3700 });
+  await page.getByRole('button', { name: 'Shots', exact: true }).click();
+  await expect(page.locator('#menu-shots details[open]')).toHaveCount(1);
+  await expect(page.locator('#menu-shots .mi.cur')).toBeInViewport();
+});
+
+test('terms explain themselves', async ({ page }) => {
+  await openBattle(page, 'manticore');
+  await page.locator('.tallies .term').first().click();
+  await expect(page.getByRole('tooltip')).toContainText('Counter-missiles');
+  await page.getByRole('button', { name: 'Key', exact: true }).click();
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await expect(page.locator('#menu-key .glossary')).toContainText('Hyper limit');
 });
 
 test('scale tabs switch between System, Engagement and Ship detail', async ({ page }) => {
@@ -257,10 +294,16 @@ test('menus: shots jump the director, layers change the picture and density, key
   await expect(page.locator('#menu-layers')).toBeVisible();
   await page.locator('#menu-layers .seg button', { hasText: '1 : 16' }).click();
   expect(await state(page, 'density')).toBe(16);
-  await page.locator('#menu-layers .seg button', { hasText: 'Perceived' }).click();
-  expect(await state<{ enabled: boolean }>(page, 'perceived')).toMatchObject({ enabled: true });
   await page.keyboard.press('Escape');
   await expect(page.locator('#menu-layers')).toBeHidden();
+  const view = page.getByRole('combobox', { name: 'Viewpoint' });
+  await view.selectOption('sees:haven');
+  expect(await state(page, 'perceived')).toEqual({ enabled: true, side: 'haven' });
+  await view.selectOption('compare:alliance');
+  expect(await state(page, 'perceived')).toEqual({ enabled: false, side: 'alliance' });
+  expect(await state<{ commander: boolean }>(page, 'layers')).toMatchObject({ commander: true });
+  await view.selectOption('actual');
+  expect(await state<{ commander: boolean }>(page, 'layers')).toMatchObject({ commander: false });
 
   await page.getByRole('button', { name: 'Key', exact: true }).click();
   await expect(page.locator('#menu-key')).toContainText('Resonance zone');
@@ -305,6 +348,8 @@ test('phone: Forces, the log and class data open as sheets and nothing scrolls s
   await expect(page.locator('#intro')).toBeHidden();
   await page.locator('#hudToggles').getByRole('button', { name: 'Forces' }).click();
   await expect(page.locator('#forces')).toBeVisible();
+  await page.getByRole('button', { name: 'Close Forces' }).click();
+  await expect(page.locator('#forces')).toBeHidden();
   await page.locator('#hudToggles').getByRole('button', { name: 'Log' }).click();
   await expect(page.locator('#side')).toBeVisible();
   await page.getByRole('tab', { name: 'Ship detail' }).click();
