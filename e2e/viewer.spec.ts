@@ -69,6 +69,7 @@ test('the log works from the keyboard and its header stays inside the panel', as
   test.skip(isMobile, 'keyboard');
   await openBattle(page, 'basilisk');
   await setState(page, { t: 6000 });
+  await expect(page.locator('#side')).toBeVisible();
   const panel = (await page.locator('#side').boundingBox())!;
   const count = (await page.locator('.log-tools .num').boundingBox())!;
   expect(count.x + count.width).toBeLessThanOrEqual(panel.x + panel.width);
@@ -469,7 +470,7 @@ test('WebGL unavailable keeps the console usable', async ({ page, isMobile }) =>
       return getContext.call(this, kind, options);
     } as HTMLCanvasElement['getContext'];
   });
-  await openBattle(page, 'training');
+  await openBattle(page, 'training', { webgl: false });
   await expect(page.locator('.notice')).toContainText('This viewer needs WebGL');
   await expect(page.locator('.plot')).toBeHidden();
   if (isMobile) await page.locator('#hudToggles').getByRole('button', { name: 'Forces' }).click();
