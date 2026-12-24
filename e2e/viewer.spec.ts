@@ -108,6 +108,18 @@ test('decoys and jamming can be switched off and the readout says what the targe
   await expect(page.locator('#readout .ew')).toBeHidden();
 });
 
+test('phone: the start card leaves the view tabs and the transport free', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await openBattle(page, 'manticore');
+  for (const height of [839, 640]) {
+    await page.setViewportSize({ width: 412, height });
+    const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+    await expect.poll(async () => { const tabs = await box('[role="tablist"]'); return (await box('#intro')).y - tabs.y - tabs.height; }).toBeGreaterThanOrEqual(0);
+    const card = await box('#intro');
+    expect(card.y + card.height).toBeLessThanOrEqual((await box('#transport')).y);
+  }
+});
+
 test('sound is off until asked for and plays without errors', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -147,7 +159,7 @@ test('a what-if says it is not canon and sets its losses beside canon', async ({
   await page.locator('#intro').getByRole('link', { name: 'Eighth Fleet arrives without Apollo' }).click();
   await expect(page.locator('#intro')).toContainText('not canon');
   await setState(page, { t: 5399.5, playing: true });
-  await expect(page.locator('#debrief tr', { hasText: 'Fifth Fleet' })).toContainText('canon 79');
+  await expect(page.getByRole('row', { name: /^Fifth Fleet Admiral Chin/ })).toContainText('canon 79');
   await expect(page).toHaveURL(/what=no-apollo/);
   await page.locator('#debrief').getByRole('link', { name: 'Back to canon' }).click();
   await expect(page.locator('.whatif-line')).toHaveCount(0);

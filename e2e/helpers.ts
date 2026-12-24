@@ -22,6 +22,8 @@ export async function openBattle(page: Page, id: string): Promise<void> {
 type Patch = Record<string, unknown>;
 /** Drive the viewer store directly when a test is about the scene, not the control that got it there. */
 export async function setState(page: Page, patch: Patch): Promise<void> {
+  // Between two battles the old viewer is gone before the new one has solved.
+  await page.waitForFunction(() => window.__honorCic !== undefined);
   await page.evaluate((p) => window.__honorCic!.store.set(p as never), patch);
 }
 

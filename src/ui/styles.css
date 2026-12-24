@@ -523,7 +523,10 @@ dialog .notes { font-size: 0.875rem; }
   .ctx { height: 28px; padding: 0 8px; font-size: 12px; }
   .ctx-select { flex: 1 1 100%; min-width: 0; height: 28px; font-size: 12px; }
   .viewer[data-drawer='forces'] #forces, .viewer:is([data-drawer='log'], [data-drawer='card']) #side, .viewer[data-drawer='ship'] .object-panel { bottom: 92px; }
-  #intro .choices { grid-template-columns: 1fr; }
+  #intro .choices { grid-template-columns: 1fr; gap: 8px; }
+  /* Between the view tabs and the transport, whatever the summary's length; it scrolls when the phone is short. */
+  #intro { top: calc(var(--plot-top, 170px) + 8px); transform: translateX(-50%); max-height: calc(100% - var(--plot-top, 170px) - 108px); overflow: auto; padding: 14px 16px 12px; }
+  #intro .choice { padding: 9px 12px; }
   /* One row down to 390 px: the camera switch took the slack. */
   #transport { column-gap: 4px; }
   #transport > .tb { padding: 0 5px; letter-spacing: 0.03em; }
