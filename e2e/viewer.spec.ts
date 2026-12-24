@@ -95,6 +95,19 @@ test('battle charts take the replay to the moment clicked and stay open', async 
   await expect(page.locator('.charts-when')).toContainText('LAC strike');
 });
 
+test('a what-if says it is not canon and sets its losses beside canon', async ({ page }) => {
+  const errors = watchErrors(page);
+  await openBattle(page, 'manticore');
+  await page.locator('#intro').getByRole('link', { name: 'Eighth Fleet arrives without Apollo' }).click();
+  await expect(page.locator('#intro')).toContainText('not canon');
+  await setState(page, { t: 5399.5, playing: true });
+  await expect(page.locator('#debrief tr', { hasText: 'Fifth Fleet' })).toContainText('canon 79');
+  await expect(page).toHaveURL(/what=no-apollo/);
+  await page.locator('#debrief').getByRole('link', { name: 'Back to canon' }).click();
+  await expect(page.locator('.whatif-line')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('the start card offers two ways in and goes away on input', async ({ page }) => {
   const errors = watchErrors(page);
   await openBattle(page, 'manticore');

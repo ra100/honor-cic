@@ -1,5 +1,6 @@
 import { createFrame, DrivePhase, lacCountAt, packetAliveAt, packetPhaseAt, sampleFrame, ShipStatus, unitPresent, type Frame, type Replay, type UnitTrack } from '../../core/replay';
-import type { OutcomeEvent, ScenarioPack } from '../../core/schema';
+import { forceResults } from '../../core/results';
+import type { ScenarioPack } from '../../core/schema';
 import { exclusionsAt, indexBodies, type SphereExclusion } from '../../core/solver/orbits';
 import { fmtCount, LM_KM } from '../../core/units';
 import { dist, type Vec3 } from '../../core/vec';
@@ -240,21 +241,11 @@ const inSpaceAt = (r: Replay, t: number): number => r.packets.reduce((n, p) => {
 export function debrief(pack: ScenarioPack, r: Replay): Debrief {
   const end = sampleFrame(r, r.duration_s, createFrame(r));
   const ally = r.sides[0]?.id;
-  const rows = r.units.map((u): DebriefRow => {
-    const base = { id: u.id, name: u.name, commander: pack.units.find((d) => d.id === u.id)?.commander.value ?? null, ally: u.side === ally, kind: u.kind };
-    if (u.kind === 'lac') {
-      // LAC groups only shrink through canon outcomes, which tell destroyed from captured and abandoned.
-      const outcomes = pack.events.filter((e): e is OutcomeEvent => e.type === 'outcome' && e.unit === u.id);
-      const sum = (f: (c: OutcomeEvent['counts']) => number) => outcomes.reduce((a, e) => a + f(e.counts), 0);
-      return { ...base, strength: u.lacCount[0]?.count ?? 0, destroyed: sum((c) => c.destroyed), crippled: 0, captured: sum((c) => c.captured + c.abandoned), escaped: 0 };
-    }
-    const count = (st: ShipStatus) => u.shipIdx.filter((i) => end.shipStatus[i] === st).length;
-    return {
-      ...base, strength: u.shipIdx.length,
-      destroyed: count(ShipStatus.Destroyed), crippled: count(ShipStatus.MissionKill),
-      captured: count(ShipStatus.Captured), escaped: count(ShipStatus.Escaped),
-    };
-  });
+  const results = forceResults(pack, r);
+  const rows = r.units.map((u): DebriefRow => ({
+    id: u.id, name: u.name, commander: pack.units.find((d) => d.id === u.id)?.commander.value ?? null, ally: u.side === ally, kind: u.kind,
+    strength: u.kind === 'lac' ? u.lacCount[0]?.count ?? 0 : u.shipIdx.length, ...results[u.id],
+  }));
   const launched = r.sides.map((sd) => ({
     id: sd.id, name: sd.name, ally: sd.id === ally,
     n: r.packets.reduce((n, p) => (p.side === sd.id ? n + p.launched.attack + p.launched.ew : n), 0),

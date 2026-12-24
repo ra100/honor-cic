@@ -1,7 +1,7 @@
 import type { CatalogEntry } from '../registry';
 import { clear, h } from './dom';
 import { fmtPdDate } from './format';
-import { battleHref } from './router';
+import { battleHref, whatIfHref } from './router';
 
 export const EMPTY_CATALOG_TEXT = 'No battles yet. Add a scenario pack under scenarios/, see README: Adding a scenario.';
 
@@ -18,6 +18,7 @@ export interface CatalogCard {
   errors: string[];
   stub: boolean;
   starter: boolean;
+  whatIfs: Array<{ title: string; href: string }>;
   cover: string | null;
 }
 
@@ -35,6 +36,7 @@ export function catalogCards(entries: CatalogEntry[]): CatalogCard[] {
     errors: e.errors.slice(0, 3),
     stub: e.stub,
     starter: e.starter,
+    whatIfs: e.whatIfs.map((w) => ({ title: w.title, href: whatIfHref(e.id, w.id) })),
     cover: e.cover,
   }));
 }
@@ -59,6 +61,7 @@ function cardEl(c: CatalogCard): HTMLElement {
       h('p', { class: 'meta' }, h('span', { class: 'mono' }, c.dateText), h('span', null, c.place)),
       c.summary ? h('p', { class: 'summary' }, c.summary) : null,
       c.sides.length ? h('ul', { class: 'sides' }, c.sides.map((s) => h('li', { style: `--side:${s.color}` }, s.name))) : null,
+      c.whatIfs.length && !c.broken ? h('p', { class: 'whatif-links' }, h('span', null, 'What if (not canon): '), c.whatIfs.map((w, i) => [i ? ' · ' : null, h('a', { href: w.href }, w.title)])) : null,
       c.stub ? h('p', { class: 'tag' }, 'Non-canon example') : null),
     side);
 }

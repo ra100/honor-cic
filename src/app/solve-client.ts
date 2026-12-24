@@ -1,6 +1,6 @@
 import type { Replay } from '../core/replay';
 import type { Issue } from '../core/validate';
-import type { SolveMessage } from '../core/worker/protocol';
+import type { Canon, SolveMessage, SolveRequest } from '../core/worker/protocol';
 
 export class SolveFailure extends Error {
   constructor(message: string, readonly issues: Issue[]) {
@@ -8,7 +8,7 @@ export class SolveFailure extends Error {
   }
 }
 
-export function solveInWorker(id: string, onProgress: (phase: string, fraction: number) => void, signal?: AbortSignal): Promise<{ replay: Replay; issues: Issue[] }> {
+export function solveInWorker(battle: Omit<SolveRequest, 'type'>, onProgress: (phase: string, fraction: number) => void, signal?: AbortSignal): Promise<{ replay: Replay; issues: Issue[]; canon: Canon | null }> {
   if (signal?.aborted) return Promise.reject(new DOMException('Replay computation cancelled.', 'AbortError'));
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./solve.worker.ts', import.meta.url), { type: 'module' });
@@ -28,7 +28,7 @@ export function solveInWorker(id: string, onProgress: (phase: string, fraction: 
       const m = e.data;
       if (m.type === 'progress') return onProgress(m.phase, m.fraction);
       stop();
-      if (m.type === 'done') resolve({ replay: m.replay, issues: m.issues });
+      if (m.type === 'done') resolve({ replay: m.replay, issues: m.issues, canon: m.canon });
       else reject(new SolveFailure(m.message, m.issues));
     };
     worker.onerror = (e) => {
@@ -40,7 +40,7 @@ export function solveInWorker(id: string, onProgress: (phase: string, fraction: 
       reject(new SolveFailure('The solver result could not be read.', []));
     };
     try {
-      worker.postMessage({ type: 'solve', id });
+      worker.postMessage({ type: 'solve', ...battle } satisfies SolveRequest);
     } catch (error: unknown) {
       stop();
       reject(error);

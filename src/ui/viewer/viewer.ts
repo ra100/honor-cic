@@ -4,7 +4,8 @@ import type { ScenarioPack } from '../../core/schema';
 import { TECH } from '../../core/tech';
 import { formatIssues } from '../../core/validate';
 import { dist } from '../../core/vec';
-import { getPack } from '../../registry';
+import type { Canon } from '../../core/worker/protocol';
+import { getBattle, getPack } from '../../registry';
 import { observerUnit } from '../../core/perceived';
 import { continueOrbitDamping, orbitDamping, snapshotCamera, type CameraSnapshot } from '../../render/camera-motion';
 import { CameraRig, directorPose, directorSpeed, followSubjects, perceivedSubject, shotAt, shotsFor, subjectCentroid } from '../../render/director';
@@ -15,7 +16,7 @@ import { ShipView } from '../../render/scales/ship-view';
 import { SystemView } from '../../render/scales/system-view';
 import { FIRE_DEMO_S, type ScaleId, type ScaleView, type ViewContext } from '../../render/scales/types';
 import { clear, h } from '../dom';
-import { CATALOG_HREF } from '../router';
+import { CATALOG_HREF, parseWhatIf } from '../router';
 import { createStore, type Store } from '../store';
 import { buildHud, type Live } from './hud';
 import { momentHref, momentState } from './link';
@@ -47,24 +48,25 @@ export function mountViewer(root: HTMLElement, id: string, query = ''): () => vo
   let computed = false;
   let cleanup: () => void = () => {};
   clear(root);
-  const pack = getPack(id);
+  const { whatIf, roll } = parseWhatIf(query);
+  const pack = getBattle(id, whatIf, roll);
   if (!pack) {
-    renderError(root, [`No valid scenario pack has the id "${id}".`]);
+    renderError(root, [whatIf !== null && getPack(id) ? `This battle has no what-if called "${whatIf}".` : `No valid scenario pack has the id "${id}".`]);
     return () => {};
   }
   const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Replay progress' });
   const phaseText = h('span', null, 'starting');
   root.append(h('main', { class: 'panel state', role: 'status' },
-    h('h1', null, pack.meta.title), h('p', null, 'Computing replay: ', phaseText), bar,
+    h('h1', null, pack.meta.title), pack.whatIf ? h('p', null, `What if: ${pack.whatIf.title}`) : null, h('p', null, 'Computing replay: ', phaseText), bar,
     h('p', null, h('a', { class: 'btn', href: CATALOG_HREF }, 'Back to catalog'))));
-  solveInWorker(id, (phase, fraction) => {
+  solveInWorker({ id, whatIf, roll }, (phase, fraction) => {
     if (disposed) return;
     phaseText.textContent = phase;
     bar.value = fraction;
   }, abort.signal)
-    .then(({ replay }) => {
+    .then(({ replay, canon }) => {
       computed = true;
-      if (!disposed) cleanup = startViewer(root, pack, replay, query);
+      if (!disposed) cleanup = startViewer(root, pack, replay, canon, query);
     })
     .catch((err: unknown) => {
       if (disposed) return;
@@ -78,9 +80,9 @@ export function mountViewer(root: HTMLElement, id: string, query = ''): () => vo
   };
 }
 
-function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, query: string): () => void {
+function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, canon: Canon | null, query: string): () => void {
   clear(root);
-  document.title = `${pack.meta.title}: honor-cic`;
+  document.title = `${pack.whatIf ? `What if: ${pack.whatIf.title}` : pack.meta.title}: honor-cic`;
   const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
   const store = createStore<ViewerState>(initialState(pack, motionMedia.matches));
   store.set(momentState(pack, replay, query, store.get()) ?? {});
@@ -102,7 +104,7 @@ function startViewer(root: HTMLElement, pack: ScenarioPack, replay: Replay, quer
   const invalidate = () => { if (active && !drawing) scheduler?.invalidate(); };
 
   const hud = buildHud({
-    pack, tech: TECH, replay, store, marks, shots,
+    pack, tech: TECH, replay, canon, store, marks, shots,
     onResetView: () => resetView(),
     onFullscreen: () => {
       actionFailure = null;

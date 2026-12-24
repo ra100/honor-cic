@@ -50,8 +50,9 @@ export interface ShipRuntime {
   goneAt: number;
   /** Status steps written by reconciliation; empty means "use the mechanistic result". */
   steps: Array<{ t: number; status: number; cause: string }>;
+  /** `resumedAt`: from then on modeled damage decides, on top of the canon statuses (what-ifs only). */
   /** Adjustments written by reconciliation so subsystem pips agree with canon statuses. */
-  marks: { ringLost: { t: number; sub: 'drive_fore' | 'drive_aft' } | null; forcedDegradeAt: number | null; cleared: Array<[number, number]> };
+  marks: { ringLost: { t: number; sub: 'drive_fore' | 'drive_aft' } | null; forcedDegradeAt: number | null; cleared: Array<[number, number]>; resumedAt?: number };
 }
 
 export interface BeamEvent {

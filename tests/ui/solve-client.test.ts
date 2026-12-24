@@ -24,13 +24,13 @@ describe('cancellable worker solve', () => {
   it('reports progress and terminates when a real replay arrives', async () => {
     vi.stubGlobal('Worker', SolverWorker);
     const progress = vi.fn();
-    const pending = solveInWorker('mini', progress);
+    const pending = solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, progress);
     const worker = SolverWorker.instances[0];
     worker.message({ type: 'progress', phase: 'flight', fraction: 0.5 });
     expect(progress).toHaveBeenCalledWith('flight', 0.5);
     const replay = solve(miniPack());
-    worker.message({ type: 'done', replay, issues: [] });
-    await expect(pending).resolves.toEqual({ replay, issues: [] });
+    worker.message({ type: 'done', replay, issues: [], canon: null });
+    await expect(pending).resolves.toEqual({ replay, issues: [], canon: null });
     expect(worker.terminate).toHaveBeenCalledOnce();
     expect(worker.onmessage).toBeNull();
   });
@@ -39,7 +39,7 @@ describe('cancellable worker solve', () => {
     vi.stubGlobal('Worker', SolverWorker);
     const abort = new AbortController();
     abort.abort();
-    await expect(solveInWorker('mini', vi.fn(), abort.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, vi.fn(), abort.signal)).rejects.toMatchObject({ name: 'AbortError' });
     expect(SolverWorker.instances).toHaveLength(0);
   });
 
@@ -47,7 +47,7 @@ describe('cancellable worker solve', () => {
     vi.stubGlobal('Worker', SolverWorker);
     const abort = new AbortController();
     const progress = vi.fn();
-    const pending = solveInWorker('mini', progress, abort.signal);
+    const pending = solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, progress, abort.signal);
     const worker = SolverWorker.instances[0];
     abort.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
@@ -61,13 +61,13 @@ describe('cancellable worker solve', () => {
 
   it('surfaces validation, worker crash and unreadable-result failures', async () => {
     vi.stubGlobal('Worker', SolverWorker);
-    const invalid = solveInWorker('bad', vi.fn());
+    const invalid = solveInWorker({ id: 'bad', whatIf: null, roll: 0 }, vi.fn());
     SolverWorker.instances[0].message({ type: 'failed', message: 'Invalid pack', issues: [] });
     await expect(invalid).rejects.toBeInstanceOf(SolveFailure);
-    const crash = solveInWorker('mini', vi.fn());
+    const crash = solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, vi.fn());
     SolverWorker.instances[1].onerror?.({ message: 'Worker crashed' } as ErrorEvent);
     await expect(crash).rejects.toThrow('Worker crashed');
-    const unreadable = solveInWorker('mini', vi.fn());
+    const unreadable = solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, vi.fn());
     SolverWorker.instances[2].onmessageerror?.();
     await expect(unreadable).rejects.toThrow('The solver result could not be read.');
     expect(SolverWorker.instances.every((worker) => worker.terminate.mock.calls.length === 1)).toBe(true);
@@ -79,11 +79,11 @@ describe('cancellable worker solve', () => {
       override postMessage = vi.fn(() => { throw postError; });
     }
     vi.stubGlobal('Worker', UnpostableWorker);
-    await expect(solveInWorker('mini', vi.fn())).rejects.toBe(postError);
+    await expect(solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, vi.fn())).rejects.toBe(postError);
     expect(SolverWorker.instances[0].terminate).toHaveBeenCalledOnce();
     expect(SolverWorker.instances[0].onmessage).toBeNull();
     const startError = new Error('Module worker unavailable');
     vi.stubGlobal('Worker', class { constructor() { throw startError; } });
-    await expect(solveInWorker('mini', vi.fn())).rejects.toBe(startError);
+    await expect(solveInWorker({ id: 'mini', whatIf: null, roll: 0 }, vi.fn())).rejects.toBe(startError);
   });
 });

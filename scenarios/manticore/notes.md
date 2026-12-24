@@ -41,3 +41,6 @@ Missiles fly a narrative-calibrated classical profile:
 - **Fifth Fleet's escapees**: seventeen ships escaped (W). The assumption that their generators were already spun up is S. It makes the "two minutes too late" order consistent with readiness times (MTS §3.5).
 - **Defense calibration**: CM and PD constants are S, tuned so that Fifth Fleet stops about 30% of the Apollo strike (W). The `canon` validator reports the solved share.
 - **Damage**: canon loss counts are enforced exactly. Which individual ship received which result is a reconstruction ranked by modeled damage (S).
+
+## What-ifs (not canon)
+The variations in `whatif.json` run the same solver with one thing changed. Every number they produce is S. Canon outcomes hold up to the turning point, and modeled damage decides after it for the forces whose canon result was taken out. A ship canon leaves damaged at that moment starts with at most 70% of its durability used up (S). A fleet that is gone stops firing. Each start card gives the reasoning under "How it is modeled".

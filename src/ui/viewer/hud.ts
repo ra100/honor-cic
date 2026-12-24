@@ -1,5 +1,6 @@
 import { EVIDENCE_TEXT, type EvidenceLabel } from '../../core/evidence';
 import type { Frame, Replay } from '../../core/replay';
+import type { Canon } from '../../core/worker/protocol';
 import type { ScenarioPack } from '../../core/schema';
 import type { TechRegistry } from '../../core/tech';
 import { directorSpeed, followSubjects, type DirectorShot } from '../../render/director';
@@ -9,7 +10,7 @@ import { clear, h } from '../dom';
 import { fmtClock } from '../format';
 import { GLOSSARY, glossaryTips, term, type TermId } from '../glossary';
 import { renderNotes, safeNoteUrl } from '../notes';
-import { CATALOG_HREF } from '../router';
+import { battleHref, whatIfHref, CATALOG_HREF } from '../router';
 import { ChartsPanel } from './charts';
 import type { Store } from '../store';
 import { CAPTION as SHIP_CAPTION } from '../../render/ship/site-b';
@@ -25,7 +26,7 @@ import { ForcesPanel, InspectorPanel, LogPanel, ShipPanel } from './panels';
 export interface HudDeps {
   pack: ScenarioPack;
   tech: TechRegistry;
-  replay: Replay;
+  replay: Replay; canon: Canon | null;
   store: Store<ViewerState>;
   marks: PhaseMark[];
   shots: DirectorShot[];
@@ -141,10 +142,12 @@ export function buildHud(d: HudDeps): Hud {
   const tabs = SCALES.map((sc, i) => h('button', {
     id: `scale-${sc.id}`, class: 'tab', type: 'button', role: 'tab', 'aria-selected': 'false', title: `${sc.label} (${i + 1})`, onclick: () => selectScale(sc.id),
   }, sc.label));
+  const whatIf = pack.whatIf;
+  const whatIfLine = whatIf ? h('p', { class: 'whatif-line' }, h('b', null, 'What if'), ` ${whatIf.title} `, h('a', { href: battleHref(pack.meta.id) }, 'Back to canon')) : null;
   const ident = h('div', { class: 'ident' },
     h('p', { class: 'eyebrow' }, h('a', { class: 'cat-link', href: CATALOG_HREF }, 'Catalog'),
       h('span', { class: 'eyebrow-rest' }, ` · CIC tactical plot · ${pack.meta.location}${date ? ` · ${date}` : ''}`)),
-    h('h1', null, pack.meta.title), theaterLine,
+    h('h1', null, pack.meta.title), whatIfLine, theaterLine,
     h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'Scale' }, tabs));
   const clockT = h('div', { class: 'clock-t num' });
   const phaseName = h('span', null);
@@ -411,42 +414,60 @@ export function buildHud(d: HudDeps): Hud {
   const menus = { shots: shotsMenu, charts: chartsMenu, layers: layersMenu, key: keyMenu };
 
   // Site A's after-action summary (JS:7597-7634), opened when playback reaches the end.
+  const whatIfLinks = () => {
+    const others = pack.whatIfs.filter((w) => w.id !== whatIf?.id);
+    if (!others.length) return null;
+    return h('div', { class: 'whatifs' }, h('h3', null, whatIf ? 'Other what-ifs' : 'What if (not canon)'),
+      h('ul', null, others.map((w) => h('li', null, h('a', { href: whatIfHref(pack.meta.id, w.id) }, w.title)))));
+  };
+  const rollAgain = (cls: string) => (whatIf?.reroll ? h('a', { class: cls, href: whatIfHref(pack.meta.id, whatIf.id, whatIf.roll + 1) }, 'Roll again') : null);
   const debriefEl = h('section', { id: 'debrief', class: 'hud panel', 'aria-label': 'After-action summary' });
   debriefEl.hidden = true;
   let debriefData: Debrief | null = null;
   const openDebrief = () => {
     const db = (debriefData ??= debrief(pack, replay));
+    const cell = (r: Debrief['rows'][number], k: 'destroyed' | 'crippled' | 'captured' | 'escaped') => {
+      if (r.kind === 'lac' && (k === 'crippled' || k === 'escaped')) return h('td', null, '');
+      const canon = d.canon?.[r.id]?.[k];
+      return h('td', null, fmt(r[k]), canon !== undefined ? h('span', { class: 'cmd' }, `canon ${fmt(canon)}`) : null);
+    };
 
-    debriefEl.replaceChildren(
+    debriefEl.replaceChildren(...[
       h('h2', null, `Engagement terminated · ${fmtClock(replay.duration_s)}`),
-      h('div', { class: 'dt' }, `${pack.meta.title}: after-action summary`),
+      h('div', { class: 'dt' }, whatIf ? `What if: ${whatIf.title}` : `${pack.meta.title}: after-action summary`),
       h('table', null,
         h('thead', null, h('tr', null, ...['Force', 'Strength', 'Destroyed', 'Crippled', 'Surrendered', 'Escaped'].map((x) => h('th', null, x)))),
         h('tbody', null, ...db.rows.map((r) => h('tr', { class: r.ally ? 'a' : 'h' },
           h('td', null, r.name, r.commander ? h('span', { class: 'cmd' }, r.commander) : null),
-          h('td', null, `${fmt(r.strength)}${r.kind === 'lac' ? ' LACs' : ''}`), h('td', null, fmt(r.destroyed)),
-          h('td', null, r.kind === 'lac' ? '' : fmt(r.crippled)), h('td', null, fmt(r.captured)),
-          h('td', null, r.kind === 'lac' ? '' : fmt(r.escaped)))))),
+          h('td', null, `${fmt(r.strength)}${r.kind === 'lac' ? ' LACs' : ''}`), cell(r, 'destroyed'), cell(r, 'crippled'), cell(r, 'captured'), cell(r, 'escaped'))))),
       h('p', { class: 'help' },
         `Missiles launched: ${db.launched.map((x) => `${x.name} ${fmt(x.n)}`).join(', ')}. `,
         `Peak in space: ${fmt(db.peak.n)} at ${fmtClock(db.peak.t)}. Laserheads detonated: ${fmt(db.detonated)}.`),
-      h('div', { class: 'btns' },
+      whatIf ? h('p', { class: 'help' }, 'Not canon: a run of this viewer\'s combat model [S]. The small numbers are canon at the same moment. ', h('a', { href: battleHref(pack.meta.id) }, 'Back to canon')) : null,
+      whatIfLinks(),
+      h('div', { class: 'btns' }, rollAgain('tb'),
         h('button', { class: 'tb', type: 'button', onclick: () => { debriefEl.hidden = true; set({ camera: 'free' }); } }, 'Free look'),
         h('button', { class: 'tb', type: 'button', onclick: () => { debriefEl.hidden = true; set({ menu: 'charts' }); } }, 'Charts'),
-        h('button', { class: 'tb on', type: 'button', onclick: () => { debriefEl.hidden = true; set({ t: 0, playing: true, menu: 'none', ...(d.shots.length ? { camera: 'director' as const } : {}) }); } }, 'Replay')));
+        h('button', { class: 'tb on', type: 'button', onclick: () => { debriefEl.hidden = true; set({ t: 0, playing: true, menu: 'none', ...(d.shots.length ? { camera: 'director' as const } : {}) }); } }, 'Replay')),
+    ].filter((x) => x !== null));
     debriefEl.hidden = false;
   };
 
   // The first thing a visitor sees: two ways in, and how to move around.
   const intro = h('section', { id: 'intro', class: 'hud panel', 'aria-label': 'Start' },
-    h('h2', null, pack.meta.title),
-    pack.meta.summary ? h('p', { class: 'summary' }, pack.meta.summary) : null,
+    whatIf ? h('p', { class: 'starter' }, 'What if · not canon') : null,
+    h('h2', null, whatIf ? whatIf.title : pack.meta.title),
+    whatIf
+      ? [h('p', { class: 'summary' }, whatIf.text), h('details', { class: 'class-details' }, h('summary', null, 'How it is modeled'), h('p', { class: 'help' }, whatIf.basis, ' [S]'))]
+      : pack.meta.summary ? h('p', { class: 'summary' }, pack.meta.summary) : null,
     h('div', { class: 'choices' },
       h('button', { class: 'choice primary', type: 'button', onclick: () => set({ intro: false, playing: true, ...(d.shots.length ? { camera: 'director' as const } : {}) }) },
         h('b', null, 'Watch the battle'), h('span', null, d.shots.length ? 'The Director moves the camera from one key moment to the next.' : 'Play the replay from the start.')),
       h('button', { class: 'choice', type: 'button', onclick: () => set({ ...scaleSelection('engagement'), intro: false }) },
         h('b', null, 'Take the controls'), h('span', null, 'Look around the opening positions, then press Play when you are ready.'))),
-    h('p', { class: 'help' }, gestures));
+    h('p', { class: 'help' }, gestures),
+    whatIf ? h('p', { class: 'help' }, h('a', { href: battleHref(pack.meta.id) }, 'Back to the canon battle'), whatIf.reroll ? [' · ', rollAgain('')] : null) : null,
+    whatIfLinks());
   const unsubscribeIntro = store.subscribe((next, prev) => { if (endsIntro(next, prev)) set({ intro: false }); });
 
   const root = h('div', { class: 'viewer' }, canvas, labels, notice, top, forces.el, side, shipPanel.el, dock, scaleBarEl, hudToggles, transport,

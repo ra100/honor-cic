@@ -9,6 +9,8 @@ const SCALE_IDS: readonly ScaleId[] = ['system', 'engagement', 'ship'];
 /** The address of what is on screen: the moment, who holds the camera, the view and whose picture it is. */
 export function momentHref(pack: ScenarioPack, replay: Replay, s: ViewerState): string {
   const q = new URLSearchParams();
+  if (pack.whatIf) q.set('what', pack.whatIf.id);
+  if (pack.whatIf?.roll) q.set('roll', String(pack.whatIf.roll));
   if (s.t > 0) q.set('t', String(Math.round(s.t * 10) / 10));
   if (s.camera === 'free') {
     q.set('view', s.scale);

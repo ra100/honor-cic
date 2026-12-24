@@ -1,0 +1,116 @@
+{
+  "what_ifs": [
+    {
+      "id": "no-apollo",
+      "title": "Eighth Fleet arrives without Apollo",
+      "text": "Eighth Fleet still jumps in behind Fifth Fleet and still fires all 62,000 of its missiles, but with ordinary fire control. Everything before the launch is unchanged.",
+      "basis": "One Apollo controller steers eight missiles, so without it the salvo has to be split. Home Fleet's 90 ships of the wall controlled about 21,400 missiles a salvo, some 240 each. At that rate Eighth Fleet's 35 can handle about 8,000, so the same missiles go out as eight salvos, 45 seconds apart like Home Fleet's. Nobody receives new orders: no ship runs for hyper and no one returns fire on Eighth Fleet. The model leaves out light-speed lag in ordinary guidance at 78 million km, which would make these salvos worse still.",
+      "from": {
+        "ref": "fp-apollo-5f",
+        "anchor": "launch",
+        "offset_s": 0
+      },
+      "remove": [
+        "fp-apollo-2f",
+        "sig-chin-hyper",
+        "out-5f-escape",
+        "out-5f-apollo",
+        "sur-2f"
+      ],
+      "change": {
+        "fp-apollo-5f": {
+          "guidance": "shipboard",
+          "salvos": 8,
+          "interval_s": 45,
+          "packets_per_salvo": 27,
+          "pod_load": "mk17-mk23",
+          "pods": 6221,
+          "totals": {
+            "attack": 54210,
+            "controller": 0
+          },
+          "note": "the canon salvo without Apollo, split by the control links available"
+        }
+      },
+      "phases": {
+        "apollo": {
+          "label": "Eighth Fleet fires without Apollo",
+          "short": "No Apollo"
+        }
+      }
+    },
+    {
+      "id": "home-fleet-apollo",
+      "title": "Home Fleet has Apollo",
+      "text": "D'Orville's Home Fleet carries Apollo pods. The same 15,000 pods go out as one salvo instead of seven. Second Fleet fires exactly as it did.",
+      "basis": "An Apollo pod holds eight missiles and a controller instead of ten missiles, so 15,000 pods carry 120,000. One control link steers eight missiles, which lets Home Fleet guide them all at once. Second Fleet's missiles are already on their way when the salvo lands, so Home Fleet's own loss stays canon. The replay stops at T+20:00, before Third Fleet arrives, because nothing after that would have happened the same way.",
+      "from": 0,
+      "end_s": 1200,
+      "remove": [
+        "out-2f-e1"
+      ],
+      "remove_units": [
+        "hf-lacs",
+        "sf-lacs"
+      ],
+      "change": {
+        "fp-hf-2f": {
+          "guidance": "apollo",
+          "salvos": 1,
+          "interval_s": 0,
+          "packets_per_salvo": 150,
+          "pod_load": "apollo",
+          "totals": {
+            "attack": 120000,
+            "controller": 15000
+          },
+          "note": "the canon pods with an Apollo load"
+        }
+      },
+      "phases": {
+        "aftermath-1": {
+          "label": "What is left of Second Fleet",
+          "short": "Aftermath"
+        }
+      },
+      "equip": {
+        "home-fleet": [
+          "keyhole-ii"
+        ]
+      }
+    },
+    {
+      "id": "no-fifth-fleet",
+      "title": "Fifth Fleet never comes",
+      "text": "Tourville signals Paul Revere and nobody answers. Third Fleet turns its whole launch on Second Fleet. Losses in that exchange come from the model.",
+      "basis": "Third Fleet's 16,000 missiles, fired at Fifth Fleet in canon, go to Second Fleet instead. Second Fleet's 30,000 at Third Fleet are unchanged. Eighth Fleet is left out so that the two fleets settle it alone, and the replay stops once the last missiles have landed. A ship that canon leaves damaged starts with up to 70% of what it can take already used up (S), so Second Fleet is much weaker here than its numbers suggest.",
+      "from": {
+        "ref": "sig-paul-revere",
+        "anchor": "t",
+        "offset_s": 0
+      },
+      "end_s": 4500,
+      "remove": [
+        "note-3f-kia",
+        "note-8f-transit",
+        "fp-apollo-2f"
+      ],
+      "remove_units": [
+        "fifth-fleet",
+        "eighth-fleet"
+      ],
+      "change": {
+        "fp-3f-5f": {
+          "to": "second-fleet",
+          "note": "McKeon's launch, turned on Second Fleet"
+        }
+      },
+      "phases": {
+        "paul-revere": {
+          "label": "Paul Revere goes unanswered",
+          "short": "No answer"
+        }
+      }
+    }
+  ]
+}

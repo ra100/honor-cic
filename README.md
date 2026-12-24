@@ -41,6 +41,7 @@ The look and controls follow two earlier visualizers of the Battle of Manticore:
 - **Plain words.** Terms with a dotted underline explain themselves on hover or tap, and Key holds the glossary.
 - **CIC console.** The battle clock and phase, tallies of missiles in space, stopped, detonated and ships lost, Forces with per-role strength bars, the CIC log, a ship inspector, a scale bar and an after-action debrief when the replay ends.
 - **Battle charts.** Missiles in space, ships lost and LACs lost over the whole battle, your side above the line and the enemy below. Click a moment to go there.
+- **What if.** Some battles offer variations that are not canon, such as Eighth Fleet without Apollo. The solver decides what the change touches, everything before it stays canon, and the debrief sets the result beside canon's losses.
 - **Idle when paused.** A paused plot redraws only after input, a resize or a camera move; replay, demos and camera easing animate.
 
 ## Quick start
@@ -118,6 +119,7 @@ Shots, Charts, Layers and Key open from the transport bar (on a phone, Charts op
    | `bodies.json` | Stars, planets, termini, with hyper limits, exclusions and resonance zones |
    | `forces.json` | Fleets and LAC groups: classes, counts, formation, state anchor, presence |
    | `timeline.json` | Fire plans, beam attacks, ranges, rolls, escapes, canon outcomes |
+   | `whatif.json` | Optional non-canon variations: events to remove, change or add, when the model takes over, and the reasoning (`src/core/schema.ts`, `WhatIfZ`) |
    | `cover.jpg` | Optional 16:9 catalog picture (800 × 450) |
    | `notes.md` | Reconstruction choices and caveats, shown in the viewer's Notes dialog |
 

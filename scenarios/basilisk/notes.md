@@ -52,3 +52,6 @@ Times are from Sirius breaking orbit (T+0). Accelerations use g = 9.80665 m/s²,
 - **Turns**: Sirius turns her bow toward Fearless when Coglin turns back and swings across Fearless's bow for the crossing burn. Fearless turns across Sirius's path when she plays dead and rolls 180° before the lance fires. Timings are S.
 - **Weapons**: Fearless's broadside counts are S beyond the wiki's fourteen energy torpedo launchers; Sirius's armament is S throughout.
 - **Not shown**: the Havenite task force waiting beyond the limit and Home Fleet's arrival after Case Zulu are outside the replay.
+
+## What-if (not canon)
+"The dice fall differently" uses other seeds for every interception and hit and imposes no loss. It stops at T+1:50:00, where Coglin turns back in the novel. Everything it shows is S.
