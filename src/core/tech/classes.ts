@@ -1,7 +1,7 @@
 import { sv } from '../evidence';
 import type { Unit } from '../units';
 import { DER, MTS, REC, mtsMounts, recMounts } from './sv-helpers';
-import type { Hull, Mounts, Navy, Role, ShipClass, SV } from './types';
+import type { Hull, MountKey, Mounts, Navy, Role, ShipClass, SV } from './types';
 
 const WEDGE_WHY = 'stress-band geometry is not published; sized for formation clearance (MTS §3.1, §6.1)';
 function wedge(offset: number, length: number, width: number, sidewall: number): ShipClass['wedge'] {
@@ -82,6 +82,21 @@ function basiliskDefense(cmWaves: number, pkCm: number, pdShots: number, pkPd: n
     control_links: REC(null, 'count', 'telemetry link count not established'),
   };
 }
+/** The Short Victorious War (P), quoted directly. */
+const SVW = (value: number, unit: Unit, locator: string): SV => sv(value, unit, 'P', 'svw', { locator });
+const HANCOCK_DEF = 'not published; set so the replay follows The Short Victorious War: about 22 of 258 missiles get through Task Group Hancock 001, and at least ten of a few dozen reach Malik';
+const RMN_1905_DEF = () => basiliskDefense(4, 0.8, 6, 0.55, HANCOCK_DEF);
+const PN_1905_DEF = () => basiliskDefense(3, 0.5, 5, 0.4, HANCOCK_DEF);
+/** One end's or side's mounts from the wiki's class table; keys the table leaves out are 0. */
+const wikiMounts = (locator: string, m: Partial<Record<MountKey, number>>): Mounts =>
+  Object.fromEntries((['missile', 'graser', 'laser', 'energy_torpedo', 'cm', 'pd', 'pod_lanes'] as MountKey[]).map((k) => [k, HVW(m[k] ?? 0, 'count', locator)])) as Mounts;
+/** Mounts split between broadside and chase when a source gives only the whole ship's total. */
+const splitMounts = (from: string, m: Partial<Record<MountKey, number>>): Mounts =>
+  Object.fromEntries(Object.entries(recMounts('', {})).map(([k]) => [k, DER(m[k as MountKey] ?? 0, 'count', `${from}; the split between broadsides and ends is assumed`)])) as Mounts;
+const RUN_503 = 'ch. 30: the task group runs at 4.93 KPS², 503 g';
+const PN_SPLIT = 'average Havenite tonnage from the appendix; armament not published';
+const NOT_NAMED = 'class not named in the sources';
+
 const FEARLESS_FIT = 'Fearless\'s refit fit is not tabulated; the wiki says most of the conventional broadside was removed for the grav lance and fourteen small energy torpedo launchers';
 const SIRIUS_FIT = 'Q-ship armament not tabulated; the extract calls it a battlecruiser-equivalent broadside with chase batteries, and chapter 30 says her chase fire is twice as heavy as anything Fearless can reply with';
 
@@ -334,6 +349,193 @@ const LIST: ShipClass[] = [
     broadside: recMounts('unarmed courier', {}), fore: recMounts('unarmed courier', {}), aft: recMounts('unarmed courier', {}),
     hyper: CYCLE.LAC(), wedge: WEDGE.LAC(), defense: basiliskDefense(0, 0, 0, 0, 'unarmed courier'), durability: DUR(2),
     note: 'Unarmed. Fearless brushed its wedge in Medusa orbit and wrecked its impeller nodes before the chase (On Basilisk Station ch. 27).',
+  }),
+  ship({
+    id: 'reliant', name: 'Reliant-class BC', navy: 'RMN', hull: 'BC', role: 'screen',
+    era: ERA(1902, 'HMS Nike is the newest of the class in 1904; year not established'), mass: SVW(879_000, 't', 'appendix, HMS Nike'),
+    dims: [HVW(713, 'm', 'Reliant class'), HVW(91, 'm', 'Reliant class'), HVW(81, 'm', 'Reliant class')],
+    accel: [HVW(515.5, 'g', 'Reliant class, maximum'), HVW(488.6, 'g', 'Reliant class, normal')],
+    broadside: { ...splitMounts('32 counter-missile tubes and 32 point defense clusters in all (W, Reliant class)', { cm: 13, pd: 13 }),
+      missile: SVW(25, 'count', 'appendix'), laser: SVW(8, 'count', 'appendix'), graser: SVW(10, 'count', 'appendix'), energy_torpedo: SVW(2, 'count', 'appendix') },
+    fore: { ...splitMounts('32 counter-missile tubes and 32 point defense clusters in all (W, Reliant class)', { cm: 3, pd: 3 }),
+      missile: SVW(4, 'count', 'appendix'), laser: SVW(1, 'count', 'appendix'), graser: SVW(2, 'count', 'appendix') },
+    aft: { ...splitMounts('32 counter-missile tubes and 32 point defense clusters in all (W, Reliant class)', { cm: 3, pd: 3 }),
+      missile: SVW(4, 'count', 'appendix'), laser: SVW(1, 'count', 'appendix'), graser: SVW(2, 'count', 'appendix') },
+    magazine: [REC(1500, 'count', 'about 50 missiles a tube assumed'), 'rmn-1900'],
+    hyper: CYCLE.MID(), wedge: WEDGE.BC(), defense: RMN_1905_DEF(), durability: DUR(40), crew: HVW(2105, 'count', 'Reliant class'),
+    note: 'HMS Nike and her sisters. Her improved compensator let her tow seven missile pods where a Homer managed six (The Short Victorious War ch. 29).',
+  }),
+  ship({
+    id: 'homer', name: 'Homer-class BC', navy: 'RMN', hull: 'BC', role: 'screen',
+    era: ERA(1870, 'older than the Reliants; year not established'), mass: HVW(834_000, 't', 'Homer class'),
+    dims: [HVW(700, 'm', 'Homer class'), HVW(89, 'm', 'Homer class'), HVW(79, 'm', 'Homer class')],
+    accel: [SVW(503, 'g', RUN_503), HVW(490, 'g', 'Homer class, listed')],
+    broadside: splitMounts('48 missile tubes, 16 lasers, 20 grasers, 26 counter-missile tubes and 30 point defense clusters in all (W, Homer class)', { missile: 20, laser: 6, graser: 8, cm: 10, pd: 11 }),
+    fore: splitMounts('totals from the wiki, Homer class', { missile: 4, laser: 2, graser: 2, cm: 3, pd: 4 }),
+    aft: splitMounts('totals from the wiki, Homer class', { missile: 4, laser: 2, graser: 2, cm: 3, pd: 4 }),
+    magazine: [REC(1400, 'count', 'about 50 missiles a tube assumed'), 'rmn-1900'],
+    hyper: CYCLE.MID(), wedge: WEDGE.BC(), defense: RMN_1905_DEF(), durability: DUR(38), crew: HVW(2013, 'count', 'Homer class'),
+    note: 'Achilles, Agamemnon and Cassandra at Hancock. They tow six missile pods each (The Short Victorious War ch. 29).',
+  }),
+  ship({
+    id: 'redoubtable', name: 'Redoubtable-class BC', navy: 'RMN', hull: 'BC', role: 'screen',
+    era: ERA(1850, 'the oldest battlecruisers in the squadron; year not established'), mass: HVW(784_750, 't', 'Redoubtable class'),
+    dims: [HVW(686, 'm', 'Redoubtable class'), HVW(87, 'm', 'Redoubtable class'), HVW(78, 'm', 'Redoubtable class')],
+    accel: [SVW(503, 'g', RUN_503), HVW(491.5, 'g', 'Redoubtable class, listed')],
+    broadside: splitMounts('48 missile tubes, 16 lasers, 14 grasers, 30 counter-missile tubes and 26 point defense clusters in all (W, Redoubtable class)', { missile: 20, laser: 6, graser: 5, cm: 12, pd: 10 }),
+    fore: splitMounts('totals from the wiki, Redoubtable class', { missile: 4, laser: 2, graser: 2, cm: 3, pd: 3 }),
+    aft: splitMounts('totals from the wiki, Redoubtable class', { missile: 4, laser: 2, graser: 2, cm: 3, pd: 3 }),
+    magazine: [REC(1400, 'count', 'about 50 missiles a tube assumed'), 'rmn-1900'],
+    hyper: CYCLE.MID(), wedge: WEDGE.BC(), defense: RMN_1905_DEF(), durability: DUR(35), crew: HVW(1970, 'count', 'Redoubtable class'),
+    note: 'Older and smaller than the Homers: five missile pods is all one can tow (The Short Victorious War ch. 29).',
+  }),
+  ship({
+    id: 'star-knight', name: 'Star Knight-class CA', navy: 'RMN', hull: 'CA', role: 'screen',
+    era: HVW(1893, 'count', 'Star Knight class'), mass: HVW(305_250, 't', 'Star Knight class'),
+    dims: [HVW(523, 'm', 'Star Knight class'), HVW(63, 'm', 'Star Knight class'), HVW(53, 'm', 'Star Knight class')],
+    accel: [HVW(510, 'g', 'Star Knight class, listed'), REC(503, 'g', 'she keeps up with the task group\'s 503 g; the wiki lists one figure, 510 g')],
+    broadside: wikiMounts('Star Knight class, broadside', { missile: 12, laser: 6, graser: 4, cm: 8, pd: 8 }),
+    fore: wikiMounts('Star Knight class, chase', { missile: 2, graser: 1, cm: 5, pd: 5 }),
+    aft: wikiMounts('Star Knight class, chase', { missile: 2, graser: 1, cm: 5, pd: 5 }),
+    magazine: [HVW(400, 'count', 'Star Knight class: 400 Mk13 missiles'), 'rmn-1900'],
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CA(), defense: RMN_1905_DEF(), durability: DUR(20), crew: HVW(925, 'count', 'Star Knight class'),
+    note: 'Seven of the eight heavy cruisers of Cruiser Squadron 17.',
+  }),
+  ship({
+    id: 'crusader', name: 'Crusader-class CA', navy: 'RMN', hull: 'CA', role: 'screen',
+    era: ERA(1850, 'replaced by the Star Knights from 1893; year not established'), mass: HVW(246_500, 't', 'Crusader class'),
+    dims: [HVW(487, 'm', 'Crusader class'), HVW(59, 'm', 'Crusader class'), HVW(49, 'm', 'Crusader class')],
+    accel: [DER(511.6, 'g', 'the listed 409.3 g taken as 80% of the maximum (MTS §3.2)'), HVW(409.3, 'g', 'Crusader class, listed')],
+    broadside: wikiMounts('Crusader and Prince Consort classes, broadside', { missile: 8, laser: 3, graser: 2, cm: 5, pd: 4 }),
+    fore: wikiMounts('Crusader class, chase', { missile: 2, laser: 1, cm: 3, pd: 2 }),
+    aft: wikiMounts('Crusader class, chase', { missile: 2, laser: 1, cm: 3, pd: 2 }),
+    magazine: [REC(400, 'count', 'the Star Knight figure assumed'), 'rmn-1900'],
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CA(), defense: RMN_1905_DEF(), durability: DUR(17), crew: HVW(897, 'count', 'Crusader class'),
+    note: 'HMS Crusader leads Cruiser Squadron 17 at Hancock.',
+  }),
+  ship({
+    id: 'apollo-cl', name: 'Apollo-class CL', navy: 'RMN', hull: 'CL', role: 'screen',
+    era: ERA(1890, 'in service before 1905; year not established'), mass: HVW(126_000, 't', 'Apollo class'),
+    dims: [HVW(438, 'm', 'Apollo class'), HVW(46, 'm', 'Apollo class'), HVW(35, 'm', 'Apollo class')],
+    accel: [HVW(517.8, 'g', 'Apollo class, maximum'), HVW(414.2, 'g', 'Apollo class, normal')],
+    broadside: wikiMounts('Apollo class, broadside', { missile: 5, laser: 6, cm: 4, pd: 4 }),
+    fore: wikiMounts('Apollo class, chase', { missile: 2, laser: 1, cm: 3, pd: 3 }),
+    aft: wikiMounts('Apollo class, chase', { missile: 2, laser: 1, cm: 3, pd: 3 }),
+    magazine: [REC(250, 'count', 'not established'), 'rmn-1900'],
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CL(), defense: RMN_1905_DEF(), durability: DUR(13), crew: HVW(493, 'count', 'Apollo class'),
+    note: 'Arethusa and Anubis were of this class; it stands in for all ten light cruisers at Hancock.',
+  }),
+  ship({
+    id: 'erebus', name: 'Erebus-class minelayer', navy: 'RMN', hull: 'ML', role: 'screen',
+    era: ERA(1890, 'in service in 1904 (W); year not established'), mass: UNK('t', 'not published'), dims: [UNK('m', 'not published'), UNK('m', 'not published'), UNK('m', 'not published')],
+    accel: [SVW(500, 'g', 'ch. 29: about 4.9 KPS²'), DER(400, 'g', '80% of the observed acceleration (MTS §3.2 convention)')],
+    broadside: recMounts('armament not published; light defenses assumed', { cm: 4, pd: 4 }),
+    fore: recMounts('armament not published; light defenses assumed', { cm: 2, pd: 2 }),
+    aft: recMounts('armament not published; light defenses assumed', { cm: 2, pd: 2 }),
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CA(), defense: RMN_1905_DEF(), durability: DUR(15),
+    note: 'Built to lay mines fast, and almost as quick as a battlecruiser (W, Erebus class).',
+  }),
+  ship({
+    id: 'bellerophon', name: 'Bellerophon-class DN', navy: 'RMN', hull: 'DN', role: 'wall',
+    era: ERA(1890, 'in service before 1905; year not established'), mass: HVW(6_985_250, 't', 'Bellerophon class'),
+    dims: [HVW(1293, 'm', 'Bellerophon class'), HVW(187, 'm', 'Bellerophon class'), HVW(175, 'm', 'Bellerophon class')],
+    accel: [SVW(430, 'g', 'ch. 31: Danislav\'s ships accelerate at 430 gravities; the wiki gives the class a maximum of 420.1 g'), HVW(336.1, 'g', 'Bellerophon class, normal')],
+    broadside: wikiMounts('Bellerophon class, broadside', { missile: 33, laser: 15, graser: 18, cm: 24, pd: 24 }),
+    fore: wikiMounts('Bellerophon class, chase', { missile: 7, laser: 2, graser: 3, cm: 8, pd: 8 }),
+    aft: wikiMounts('Bellerophon class, chase', { missile: 7, laser: 2, graser: 3, cm: 8, pd: 8 }),
+    magazine: [REC(3000, 'count', 'not established'), 'rmn-1900'],
+    hyper: CYCLE.SD(), wedge: WEDGE.SD(), defense: RMN_1905_DEF(), durability: DUR(90),
+    note: 'Assumed for Danislav\'s ten dreadnoughts; the novel does not name their class.',
+  }),
+  ship({
+    id: 'rmn-sd-drone', name: 'EW drone imitating a Sphinx-class SD', navy: 'RMN', hull: 'EW', role: 'screen',
+    era: ERA(1905, 'first seen at Hancock'), mass: UNK('t', 'not published'), dims: [UNK('m', 'not published'), UNK('m', 'not published'), UNK('m', 'not published')],
+    accel: [DER(438.5, 'g', 'ch. 30: 4.3 KPS²'), DER(438.5, 'g', 'ch. 30: 4.3 KPS²')],
+    broadside: recMounts('an unarmed drone', {}), fore: recMounts('an unarmed drone', {}), aft: recMounts('an unarmed drone', {}),
+    hyper: CYCLE.LAC(), wedge: WEDGE.LAC(), defense: basiliskDefense(0, 0, 0, 0, 'an unarmed drone'), durability: DUR(1),
+    note: 'Not a ship. Its emissions and impeller strength match a superdreadnought\'s, so that is what Chin\'s sensors report (The Short Victorious War ch. 30).',
+  }),
+  ship({
+    id: 'nouveau-paris', name: 'Nouveau Paris-class DN', navy: 'PN', hull: 'DN', role: 'wall',
+    era: ERA(1880, 'year not established'), mass: SVW(6_331_818, 't', 'appendix: average Havenite dreadnought'),
+    dims: [UNK('m', 'not published'), UNK('m', 'not published'), UNK('m', 'not published')],
+    accel: [DER(461, 'g', 'ch. 30: 9.45 KPS² of combined change less the task group\'s 4.93 leaves 4.52 KPS²'), DER(368.8, 'g', '80% of the maximum (MTS §3.2 convention)')],
+    broadside: recMounts('class armament not published; sized a little under the Bellerophon class', { missile: 30, laser: 14, graser: 16, cm: 20, pd: 20 }),
+    fore: recMounts('class armament not published', { missile: 6, laser: 2, graser: 3, cm: 6, pd: 6 }),
+    aft: recMounts('class armament not published', { missile: 6, laser: 2, graser: 3, cm: 6, pd: 6 }),
+    magazine: [REC(3000, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.SD(), wedge: WEDGE.SD(), defense: PN_1905_DEF(), durability: DUR(85),
+    note: 'Used for all seven of Chin\'s dreadnoughts. The class name comes from the lead ship; no figures for it are published.',
+  }),
+  ship({
+    id: 'pn-sd', name: 'Havenite SD (average, 1905)', navy: 'PN', hull: 'SD', role: 'wall',
+    era: ERA(1880, NOT_NAMED), mass: SVW(8_000_000, 't', 'appendix: average Havenite superdreadnought'), dims: [UNK('m', NOT_NAMED), UNK('m', NOT_NAMED), UNK('m', NOT_NAMED)],
+    accel: [REC(400, 'g', 'the RMN\'s Gryphon figure assumed'), DER(320, 'g', '80% of the assumed maximum')],
+    broadside: recMounts(PN_SPLIT, { missile: 35, laser: 18, graser: 20, cm: 24, pd: 26 }),
+    fore: recMounts(PN_SPLIT, { missile: 6, laser: 2, graser: 4, cm: 8, pd: 8 }),
+    aft: recMounts(PN_SPLIT, { missile: 6, laser: 2, graser: 4, cm: 8, pd: 8 }),
+    magazine: [REC(3500, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.SD(), wedge: WEDGE.SD(), defense: PN_1905_DEF(), durability: DUR(96),
+    note: 'Stands in for Rollins\'s 22 superdreadnoughts.',
+  }),
+  ship({
+    id: 'sultan', name: 'Sultan-class BC', navy: 'PN', hull: 'BC', role: 'screen',
+    era: ERA(1885, 'later than the Homers (P); year not established'), mass: HVW(859_250, 't', 'Sultan class'),
+    dims: [HVW(707, 'm', 'Sultan class'), HVW(90, 'm', 'Sultan class'), HVW(80, 'm', 'Sultan class')],
+    accel: [HVW(489.2, 'g', 'Sultan class, listed'), DER(391.4, 'g', '80% of the listed acceleration (MTS §3.2)')],
+    broadside: { ...splitMounts('40 counter-missile tubes and 36 point defense clusters in all (W, Sultan class)', { cm: 16, pd: 14 }),
+      missile: SVW(20, 'count', 'appendix'), laser: SVW(9, 'count', 'appendix'), graser: SVW(6, 'count', 'appendix') },
+    fore: { ...splitMounts('totals from the wiki, Sultan class', { cm: 4, pd: 4 }), missile: SVW(5, 'count', 'appendix'), laser: SVW(2, 'count', 'appendix') },
+    aft: { ...splitMounts('totals from the wiki, Sultan class', { cm: 4, pd: 4 }), missile: SVW(5, 'count', 'appendix'), laser: SVW(2, 'count', 'appendix') },
+    magazine: [REC(1400, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.MID(), wedge: WEDGE.BC(), defense: PN_1905_DEF(), durability: DUR(40),
+    note: 'Walid, Sulieman, Malik and Alp Arslan at Hancock.',
+  }),
+  ship({
+    id: 'tiger-pn', name: 'Tiger-class BC', navy: 'PN', hull: 'BC', role: 'screen',
+    era: ERA(1870, 'older than the Sultans; year not established'), mass: HVW(770_000, 't', 'Tiger class'),
+    dims: [UNK('m', 'not published'), UNK('m', 'not published'), UNK('m', 'not published')],
+    accel: [REC(489, 'g', 'the Sultan figure assumed'), DER(391.2, 'g', '80% of the assumed maximum')],
+    broadside: recMounts('Tiger fit not published; scaled from the Sultan class by mass', { missile: 18, laser: 8, graser: 5, cm: 14, pd: 12 }),
+    fore: recMounts('Tiger fit not published', { missile: 4, laser: 2, cm: 4, pd: 4 }),
+    aft: recMounts('Tiger fit not published', { missile: 4, laser: 2, cm: 4, pd: 4 }),
+    magazine: [REC(1300, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.MID(), wedge: WEDGE.BC(), defense: PN_1905_DEF(), durability: DUR(36),
+    note: 'Two of these unnamed ships served with Chin.',
+  }),
+  ship({
+    id: 'sword-ca', name: 'Scimitar-class CA', navy: 'PN', hull: 'CA', role: 'screen',
+    era: ERA(1885, 'year not established'), mass: HVW(286_250, 't', 'Sword class'),
+    dims: [HVW(512, 'm', 'Sword class'), HVW(62, 'm', 'Sword class'), HVW(52, 'm', 'Sword class')],
+    accel: [HVW(510.2, 'g', 'Sword class, listed'), DER(408.2, 'g', '80% of the listed acceleration (MTS §3.2)')],
+    broadside: splitMounts('18 missile tubes, 12 lasers, 18 counter-missile tubes and 22 point defense clusters in all (W, Sword class)', { missile: 7, laser: 5, cm: 6, pd: 8 }),
+    fore: splitMounts('totals from the wiki, Sword class', { missile: 2, laser: 1, cm: 3, pd: 3 }),
+    aft: splitMounts('totals from the wiki, Sword class', { missile: 2, laser: 1, cm: 3, pd: 3 }),
+    magazine: [REC(400, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CA(), defense: PN_1905_DEF(), durability: DUR(18), crew: HVW(960, 'count', 'Sword class'),
+    note: 'Scimitar, Drusus and Khopesh were lost in the minefield. Figures are the Sword class\'s, which the wiki gives for this family.',
+  }),
+  ship({
+    id: 'pn-cl', name: 'Havenite light cruiser (average, 1905)', navy: 'PN', hull: 'CL', role: 'screen',
+    era: ERA(1880, NOT_NAMED), mass: SVW(98_870, 't', 'appendix: average Havenite light cruiser'), dims: [UNK('m', NOT_NAMED), UNK('m', NOT_NAMED), UNK('m', NOT_NAMED)],
+    accel: [REC(515, 'g', 'close to the RMN\'s Apollo class assumed'), DER(412, 'g', '80% of the assumed maximum')],
+    broadside: recMounts(PN_SPLIT, { missile: 5, laser: 4, cm: 4, pd: 4 }),
+    fore: recMounts(PN_SPLIT, { missile: 2, laser: 1, cm: 2, pd: 2 }),
+    aft: recMounts(PN_SPLIT, { missile: 2, laser: 1, cm: 2, pd: 2 }),
+    magazine: [REC(240, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CL(), defense: PN_1905_DEF(), durability: DUR(12),
+    note: 'Stands in for the light cruisers of both Havenite forces.',
+  }),
+  ship({
+    id: 'pn-dd', name: 'Havenite destroyer (average, 1905)', navy: 'PN', hull: 'DD', role: 'screen',
+    era: ERA(1880, NOT_NAMED), mass: SVW(76_400, 't', 'appendix: average Havenite destroyer'), dims: [UNK('m', NOT_NAMED), UNK('m', NOT_NAMED), UNK('m', NOT_NAMED)],
+    accel: [REC(520, 'g', 'assumed'), DER(416, 'g', '80% of the assumed maximum')],
+    broadside: recMounts(PN_SPLIT, { missile: 4, laser: 3, cm: 3, pd: 3 }),
+    fore: recMounts(PN_SPLIT, { missile: 1, laser: 1, cm: 1, pd: 2 }),
+    aft: recMounts(PN_SPLIT, { missile: 1, laser: 1, cm: 1, pd: 2 }),
+    magazine: [REC(180, 'count', 'not established'), 'pn-1900'],
+    hyper: CYCLE.CRUISER(), wedge: WEDGE.CL(), defense: PN_1905_DEF(), durability: DUR(9),
+    note: 'Stands in for the destroyers of both Havenite forces.',
   }),
 ];
 

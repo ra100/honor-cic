@@ -4,7 +4,7 @@ import type { FirePlanEvent, ScenarioPack } from '../schema';
 import { latencyIssues, type LatencyItem } from '../sensors';
 import { launchBlocked, orientationAt } from '../solver/geometry';
 import { segmentState } from '../solver/kinematics';
-import { indexBodies, insideExclusion } from '../solver/orbits';
+import { bodyPosition, indexBodies, insideExclusion } from '../solver/orbits';
 import { TimeResolver } from '../solver/timeref';
 import { C_KM_S, fmtDistance } from '../units';
 import { dist, dot, norm, sub } from '../vec';
@@ -177,10 +177,11 @@ const beamRangeCheck: ReplayCheck = ({ pack, replay }) => {
     if (range === null) continue;
     const a = unitById(replay, ev.from);
     const b = unitById(replay, ev.to);
+    const field = ev.field ? bodyPosition(indexBodies(pack.bodies), ev.field, times.resolve(ev.t)) : null;
     for (const t of [times.resolve(ev.t), times.resolve(ev.until)]) {
-      const d = dist(unitPosition(a, t), unitPosition(b, t));
+      const d = dist(field ?? unitPosition(a, t), unitPosition(b, t));
       if (d > range * BEAM_RANGE_SLACK) {
-        out.push(issue('geometry', 'error', `${ev.id}: ${a.name} fires at ${b.name} from ${fmtDistance(d)} at t=${t.toFixed(0)}, beyond its stated range of ${fmtDistance(range)}`, `events.${ev.id}`));
+        out.push(issue('geometry', 'error', `${ev.id}: ${field ? 'the minefield' : a.name} fires at ${b.name} from ${fmtDistance(d)} at t=${t.toFixed(0)}, beyond its stated range of ${fmtDistance(range)}`, `events.${ev.id}`));
         break;
       }
     }

@@ -1,0 +1,2521 @@
+{
+  "events": [
+    {
+      "id": "note-start",
+      "type": "note",
+      "t": 0,
+      "text": "Task Group Hancock 001 has coasted ahead of Chin with its drives down for two hours, towing pods. She has not seen it.",
+      "side": "manticore",
+      "note": "ch. 28 to 30. The replay opens ten minutes before the first salvo; notes.md has the eight hours before that.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 1
+    },
+    {
+      "id": "man-chin-decel",
+      "type": "maneuver",
+      "t": 0,
+      "unit": "chin",
+      "until": 600,
+      "accel": {
+        "value": 204,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 28: two KPS²"
+      },
+      "direction": {
+        "vector": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "note": "Still braking to stop at the base when the pods fire.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 2
+    },
+    {
+      "id": "man-minelayers",
+      "type": "maneuver",
+      "t": 0,
+      "unit": "minelayers",
+      "until": 2160,
+      "accel": {
+        "value": 499,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 29: about 4.9 KPS²"
+      },
+      "direction": {
+        "vector": [
+          1,
+          0,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 3
+    },
+    {
+      "id": "sig-argus",
+      "type": "signal",
+      "t": 60,
+      "actor": "Rollins",
+      "text": "passes on what the Argus platforms saw: five ships running from the base. Chin takes them for the battlecruisers.",
+      "unit": "rollins",
+      "reacts_to": null,
+      "note": "ch. 29; the minute is S. The five are the minelayers, full of evacuees.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 4
+    },
+    {
+      "id": "sig-radar",
+      "type": "signal",
+      "t": 555,
+      "actor": "Commander DeSoto",
+      "text": "reports very small radar targets seven million km ahead, almost on the base course.",
+      "unit": "chin",
+      "reacts_to": null,
+      "note": "ch. 30; the second is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 5
+    },
+    {
+      "id": "turn-tg-broadside",
+      "type": "roll",
+      "t": 540,
+      "unit": "task-group",
+      "angle_deg": -90,
+      "duration_s": 45,
+      "axis": "up",
+      "note": "The task group turns its broadsides to Chin, pods streaming astern (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 6
+    },
+    {
+      "id": "turn-ca-broadside",
+      "type": "roll",
+      "t": 540,
+      "unit": "cruron-17",
+      "angle_deg": -90,
+      "duration_s": 45,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 7
+    },
+    {
+      "id": "turn-wl-broadside",
+      "type": "roll",
+      "t": 540,
+      "unit": "warlock",
+      "angle_deg": -90,
+      "duration_s": 45,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 8
+    },
+    {
+      "id": "rng-open",
+      "type": "range",
+      "t": 600,
+      "a": "task-group",
+      "b": "chin",
+      "distance": {
+        "value": 7000000,
+        "unit": "km",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: about seven million klicks"
+      },
+      "min": null,
+      "tolerance": 0.01,
+      "closing_min_km_s": 5500,
+      "note": "Overtaking at 5,594 km/s.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 9
+    },
+    {
+      "id": "sig-engage",
+      "type": "signal",
+      "t": 600,
+      "actor": "Captain Harrington",
+      "text": "orders the task group to engage.",
+      "unit": "task-group",
+      "reacts_to": null,
+      "note": "ch. 30",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 10
+    },
+    {
+      "id": "fp-open-pods",
+      "type": "fire_plan",
+      "t": 600,
+      "engagement": "hancock",
+      "from": "task-group",
+      "to": "chin",
+      "aim": [
+        "PNS Nouveau Paris",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Walid",
+        "PNS Sulieman",
+        "PNS Malik",
+        "PNS Alp Arslan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tow",
+      "pod_load": "rmn-pod-1905",
+      "pods": 51,
+      "totals": {
+        "attack": 346,
+        "ew": 164,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 16,
+      "arrival_window": null,
+      "note": "The whole task group fires 900 missiles, almost a third of them electronic warfare birds, at four dreadnoughts and four battlecruisers (P, ch. 30). 45 pods of ten behind the battlecruisers (P) and six behind Crusader, Circe and Merlin (D).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 11
+    },
+    {
+      "id": "fp-open-tubes",
+      "type": "fire_plan",
+      "t": 600,
+      "engagement": "hancock",
+      "from": "task-group",
+      "to": "chin",
+      "aim": [
+        "PNS Nouveau Paris",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Walid",
+        "PNS Sulieman",
+        "PNS Malik",
+        "PNS Alp Arslan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 156,
+        "ew": 74,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 8,
+      "arrival_window": null,
+      "note": "Broadside tubes of the same 900-missile salvo.",
+      "evidence": "D",
+      "source_id": "honor-cic",
+      "seed": 12
+    },
+    {
+      "id": "fp-open-ca-pods",
+      "type": "fire_plan",
+      "t": 600,
+      "engagement": "hancock",
+      "from": "cruron-17",
+      "to": "chin",
+      "aim": [
+        "PNS Nouveau Paris",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Walid",
+        "PNS Sulieman",
+        "PNS Malik",
+        "PNS Alp Arslan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tow",
+      "pod_load": "rmn-pod-1905",
+      "pods": 8,
+      "totals": {
+        "attack": 54,
+        "ew": 26,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 4,
+      "arrival_window": null,
+      "note": "Part of the 900: each cruiser division fires twice a Bellerophon's broadside (P), which needs two pods a ship (D).",
+      "evidence": "D",
+      "source_id": "honor-cic",
+      "seed": 13
+    },
+    {
+      "id": "fp-open-ca-tubes",
+      "type": "fire_plan",
+      "t": 600,
+      "engagement": "hancock",
+      "from": "cruron-17",
+      "to": "chin",
+      "aim": [
+        "PNS Nouveau Paris",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Walid",
+        "PNS Sulieman",
+        "PNS Malik",
+        "PNS Alp Arslan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 33,
+        "ew": 15,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 2,
+      "arrival_window": null,
+      "note": "Part of the 900.",
+      "evidence": "D",
+      "source_id": "honor-cic",
+      "seed": 14
+    },
+    {
+      "id": "fp-open-wl-pods",
+      "type": "fire_plan",
+      "t": 600,
+      "engagement": "hancock",
+      "from": "warlock",
+      "to": "chin",
+      "aim": [
+        "PNS Nouveau Paris",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Walid",
+        "PNS Sulieman",
+        "PNS Malik",
+        "PNS Alp Arslan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tow",
+      "pod_load": "rmn-pod-1905",
+      "pods": 2,
+      "totals": {
+        "attack": 14,
+        "ew": 6,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 1,
+      "arrival_window": null,
+      "note": "Part of the 900.",
+      "evidence": "D",
+      "source_id": "honor-cic",
+      "seed": 15
+    },
+    {
+      "id": "fp-open-wl-tubes",
+      "type": "fire_plan",
+      "t": 600,
+      "engagement": "hancock",
+      "from": "warlock",
+      "to": "chin",
+      "aim": [
+        "PNS Nouveau Paris",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Walid",
+        "PNS Sulieman",
+        "PNS Malik",
+        "PNS Alp Arslan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 8,
+        "ew": 4,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 1,
+      "arrival_window": null,
+      "note": "Part of the 900.",
+      "evidence": "D",
+      "source_id": "honor-cic",
+      "seed": 16
+    },
+    {
+      "id": "man-task-group-run",
+      "type": "maneuver",
+      "t": 605,
+      "unit": "task-group",
+      "until": 1950,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          1,
+          0,
+          0
+        ]
+      },
+      "note": "Every drive comes up as the salvo leaves, straight down Chin's course.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 17
+    },
+    {
+      "id": "turn-task-group-run",
+      "type": "roll",
+      "t": 605,
+      "unit": "task-group",
+      "angle_deg": 90,
+      "duration_s": 40,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 18
+    },
+    {
+      "id": "man-cruron-17-run",
+      "type": "maneuver",
+      "t": 605,
+      "unit": "cruron-17",
+      "until": 1950,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          1,
+          0,
+          0
+        ]
+      },
+      "note": "Every drive comes up as the salvo leaves, straight down Chin's course.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 19
+    },
+    {
+      "id": "turn-cruron-17-run",
+      "type": "roll",
+      "t": 605,
+      "unit": "cruron-17",
+      "angle_deg": 90,
+      "duration_s": 40,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 20
+    },
+    {
+      "id": "man-warlock-run",
+      "type": "maneuver",
+      "t": 605,
+      "unit": "warlock",
+      "until": 1950,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          1,
+          0,
+          0
+        ]
+      },
+      "note": "Every drive comes up as the salvo leaves, straight down Chin's course.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 21
+    },
+    {
+      "id": "turn-warlock-run",
+      "type": "roll",
+      "t": 605,
+      "unit": "warlock",
+      "angle_deg": 90,
+      "duration_s": 40,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 22
+    },
+    {
+      "id": "man-decoys",
+      "type": "maneuver",
+      "t": 640,
+      "unit": "sd-decoys",
+      "until": 4080,
+      "accel": {
+        "value": 438.4,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.3 KPS²"
+      },
+      "direction": {
+        "toward": "chin"
+      },
+      "note": "Sixteen drones that look like superdreadnoughts leave the base for Chin.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 23
+    },
+    {
+      "id": "turn-chin-broadside",
+      "type": "roll",
+      "t": 700,
+      "unit": "chin",
+      "angle_deg": -90,
+      "duration_s": 60,
+      "axis": "up",
+      "note": "Chin orders her ships to turn ninety degrees and roll. Dreadnoughts are slow on the helm (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 24
+    },
+    {
+      "id": "out-open-dn",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-open-pods",
+        "anchor": "last_arrival",
+        "offset_s": 12
+      },
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 600,
+      "roles": [
+        "wall"
+      ],
+      "among": [
+        "PNS Nouveau Paris"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Over a dozen missiles go off ahead of Nouveau Paris and rake the open throat of her wedge (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 25
+    },
+    {
+      "id": "out-open-bc",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-open-pods",
+        "anchor": "last_arrival",
+        "offset_s": 12
+      },
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 600,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "PNS Walid",
+        "PNS Sulieman"
+      ],
+      "counts": {
+        "destroyed": 2
+      },
+      "note": "Walid and Sulieman are gone in the first strike (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 26
+    },
+    {
+      "id": "out-open-dn2",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-open-pods",
+        "anchor": "last_arrival",
+        "offset_s": 12
+      },
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 600,
+      "roles": [
+        "wall"
+      ],
+      "among": [
+        "PNS New Boston",
+        "PNS Waldensville",
+        "PNS Kaplan",
+        "PNS Havensport"
+      ],
+      "counts": {
+        "degraded": 4
+      },
+      "note": "New Boston is hit, and Waldensville loses part of her drive (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 27
+    },
+    {
+      "id": "out-open-alp",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-open-pods",
+        "anchor": "last_arrival",
+        "offset_s": 12
+      },
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 600,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "PNS Alp Arslan"
+      ],
+      "counts": {
+        "degraded": 1
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 28
+    },
+    {
+      "id": "fp-malik",
+      "type": "fire_plan",
+      "t": 655,
+      "engagement": "hancock",
+      "from": "task-group",
+      "to": "chin",
+      "aim": [
+        "PNS Malik"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 36,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 4,
+      "arrival_window": null,
+      "canon_intercept_share": {
+        "value": 0.7,
+        "unit": "ratio",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: a few dozen missiles, and at least ten get through"
+      },
+      "note": "A follow-up salvo of a few dozen (P); 36 is S. The hits were contact nuclear warheads, drawn here as laserheads.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 29
+    },
+    {
+      "id": "out-malik",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-malik",
+        "anchor": "last_arrival",
+        "offset_s": 5
+      },
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 600,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "PNS Malik"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Ten or more hits destroy Malik (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 30
+    },
+    {
+      "id": "note-toll",
+      "type": "note",
+      "t": {
+        "ref": "fp-malik",
+        "anchor": "last_arrival",
+        "offset_s": 14
+      },
+      "text": "One salvo and its follow-up have cost Chin a dreadnought and three battlecruisers.",
+      "side": "haven",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 31
+    },
+    {
+      "id": "fp-chin-first",
+      "type": "fire_plan",
+      "t": 785,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Defiant",
+        "HMS Onslaught",
+        "HMS Intolerant",
+        "HMS Invincible",
+        "HMS Crusader",
+        "HMS Circe"
+      ],
+      "profile": "pn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 96,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 8,
+      "arrival_window": null,
+      "note": "A feeble answer, sucked wide by decoys (P, ch. 30). Size S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 32
+    },
+    {
+      "id": "note-decoys-seen",
+      "type": "note",
+      "t": 805,
+      "text": "Chin's sensors report sixteen superdreadnoughts coming from the base at 4.3 KPS², 106.9 million km off.",
+      "side": "haven",
+      "note": "ch. 30; the second is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 33
+    },
+    {
+      "id": "rng-decoys",
+      "type": "range",
+      "t": 805,
+      "a": "chin",
+      "b": "sd-decoys",
+      "distance": {
+        "value": 106900000,
+        "unit": "km",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30"
+      },
+      "min": null,
+      "tolerance": 0.005,
+      "closing_min_km_s": null,
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 34
+    },
+    {
+      "id": "sig-reverse",
+      "type": "signal",
+      "t": 810,
+      "actor": "Admiral Chin",
+      "text": "orders maximum deceleration to get away from the superdreadnoughts.",
+      "unit": "chin",
+      "reacts_to": null,
+      "note": "ch. 30",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 35
+    },
+    {
+      "id": "turn-chin-brake",
+      "type": "roll",
+      "t": 810,
+      "unit": "chin",
+      "angle_deg": -90,
+      "duration_s": 60,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 36
+    },
+    {
+      "id": "man-chin-brake",
+      "type": "maneuver",
+      "t": 810,
+      "unit": "chin",
+      "until": 1230,
+      "accel": {
+        "value": 461,
+        "unit": "g",
+        "evidence": "D",
+        "source_id": "honor-cic",
+        "uncertainty": "4.52 KPS²: the quoted 9.45 KPS² between the two forces less the task group's 4.93"
+      },
+      "direction": {
+        "vector": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "note": "Seven minutes cost her 1,900 km/s (P, ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 37
+    },
+    {
+      "id": "fp-tg-waldensville",
+      "type": "fire_plan",
+      "t": 735,
+      "engagement": "hancock",
+      "from": "task-group",
+      "to": "chin",
+      "aim": [
+        "PNS Waldensville"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 8,
+      "interval_s": 60,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 288,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 3,
+      "arrival_window": null,
+      "note": "The task group ignores everyone else and pounds Waldensville with its stern tubes (P, ch. 30). Count and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 38
+    },
+    {
+      "id": "fp-chin-chase1",
+      "type": "fire_plan",
+      "t": 850,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Crusader",
+        "HMS Onslaught",
+        "HMS Circe"
+      ],
+      "profile": "pn-1900",
+      "salvos": 5,
+      "interval_s": 60,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 250,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 4,
+      "arrival_window": null,
+      "note": "After chase tubes while the dreadnoughts brake (P, ch. 30). Count and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 39
+    },
+    {
+      "id": "fp-chin-magus",
+      "type": "fire_plan",
+      "t": 870,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "cruron-17",
+      "aim": [
+        "HMS Magus"
+      ],
+      "profile": "pn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 24,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 2,
+      "arrival_window": null,
+      "note": "Magus takes two hits (P, ch. 30). Salvo size S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 40
+    },
+    {
+      "id": "out-magus",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-chin-magus",
+        "anchor": "last_arrival",
+        "offset_s": 5
+      },
+      "engagement": "hancock",
+      "unit": "cruron-17",
+      "from": 600,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Magus"
+      ],
+      "counts": {
+        "degraded": 1
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 41
+    },
+    {
+      "id": "out-crusader",
+      "type": "outcome",
+      "t": 1262,
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 1150,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Crusader"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Three missiles find a gap and burst inside 13,000 km. Commodore Van Slyke dies with his flagship, and Young inherits the squadron (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 42
+    },
+    {
+      "id": "out-early",
+      "type": "outcome",
+      "t": 1262,
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 600,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Defiant",
+        "HMS Onslaught",
+        "HMS Circe"
+      ],
+      "counts": {
+        "degraded": 3
+      },
+      "note": "Defiant has impeller damage, Onslaught has lost her gravitic sensors and Circe has taken two hits (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 43
+    },
+    {
+      "id": "sig-drones",
+      "type": "signal",
+      "t": 1240,
+      "actor": "Admiral Chin",
+      "text": "decides the superdreadnoughts are drones and turns back to the chase.",
+      "unit": "chin",
+      "reacts_to": null,
+      "note": "ch. 30, seven minutes after she braked",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 44
+    },
+    {
+      "id": "turn-chin-pursue",
+      "type": "roll",
+      "t": 1235,
+      "unit": "chin",
+      "angle_deg": 180,
+      "duration_s": 40,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 45
+    },
+    {
+      "id": "man-chin-pursue",
+      "type": "maneuver",
+      "t": 1260,
+      "unit": "chin",
+      "until": 1655,
+      "accel": {
+        "value": 440,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not given; a little under her 461 g maximum with ships damaged"
+      },
+      "direction": {
+        "toward": "task-group"
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 46
+    },
+    {
+      "id": "note-mine-count",
+      "type": "note",
+      "t": 1262,
+      "text": "The task group is 2.96 minutes from its minefield.",
+      "side": "manticore",
+      "note": "ch. 30: two-point-nine-six minutes for the task group, seven-point-five-three for Chin.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 47
+    },
+    {
+      "id": "fp-chin-chase2",
+      "type": "fire_plan",
+      "t": 1290,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Achilles",
+        "HMS Defiant"
+      ],
+      "profile": "pn-1900",
+      "salvos": 5,
+      "interval_s": 60,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 185,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 5,
+      "arrival_window": null,
+      "note": "DeSoto concentrates on two battlecruisers (P, ch. 30); two missiles for every one of theirs. Count and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 48
+    },
+    {
+      "id": "fp-tg-chase2",
+      "type": "fire_plan",
+      "t": 1300,
+      "engagement": "hancock",
+      "from": "task-group",
+      "to": "chin",
+      "aim": [
+        "PNS New Boston",
+        "PNS Kaplan"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 6,
+      "interval_s": 60,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 132,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 3,
+      "arrival_window": null,
+      "note": "With Waldensville hidden behind the others, the task group shifts target (P, ch. 30). Count and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 49
+    },
+    {
+      "id": "note-tg-mines",
+      "type": "note",
+      "t": 1438,
+      "text": "The task group runs through its own minefield. The mines know it and stay dark.",
+      "side": "manticore",
+      "note": "ch. 30",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 50
+    },
+    {
+      "id": "sig-mines",
+      "type": "signal",
+      "t": 1650,
+      "actor": "Commander DeSoto",
+      "text": "picks up the mines on radar. Chin turns her ships on their sides.",
+      "unit": "chin",
+      "reacts_to": null,
+      "note": "ch. 30; the second is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 51
+    },
+    {
+      "id": "turn-chin-mines",
+      "type": "roll",
+      "t": 1652,
+      "unit": "chin",
+      "angle_deg": -90,
+      "duration_s": 14,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 52
+    },
+    {
+      "id": "roll-chin-mines",
+      "type": "roll",
+      "t": 1666,
+      "unit": "chin",
+      "angle_deg": 90,
+      "duration_s": 14,
+      "axis": "bow",
+      "note": "The bellies of her wedges face the field (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 53
+    },
+    {
+      "id": "ba-mines",
+      "type": "beam_attack",
+      "t": 1684,
+      "engagement": "hancock",
+      "from": "minelayers",
+      "to": "chin",
+      "aim": [
+        "PNS Alp Arslan",
+        "PNS Scimitar",
+        "PNS Drusus",
+        "PNS Khopesh",
+        "PNS Waldensville",
+        "PNS New Boston",
+        "pn-dd"
+      ],
+      "until": 1692,
+      "weapon": "mine",
+      "field": "minefield",
+      "shots": 2600,
+      "range": {
+        "value": 250000,
+        "unit": "km",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "the center of Chin's formation passes the field within this distance while the mines fire"
+      },
+      "note": "Thousands of bomb-pumped lasers, most of them wasted on impeller bands (P, ch. 30). 2,600 is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 54
+    },
+    {
+      "id": "out-mines-alp",
+      "type": "outcome",
+      "t": 1694,
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 1684,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "PNS Alp Arslan"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Alp Arslan breaks in half (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 55
+    },
+    {
+      "id": "out-mines-ca",
+      "type": "outcome",
+      "t": 1694,
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 1684,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "PNS Scimitar",
+        "PNS Drusus",
+        "PNS Khopesh"
+      ],
+      "counts": {
+        "destroyed": 3
+      },
+      "note": "ch. 30",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 56
+    },
+    {
+      "id": "out-mines-dd",
+      "type": "outcome",
+      "t": 1694,
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 1684,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "pn-dd"
+      ],
+      "counts": {
+        "destroyed": 6,
+        "degraded": 16
+      },
+      "note": "Half a dozen destroyers lost (P, ch. 30). Damage to the rest is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 57
+    },
+    {
+      "id": "out-mines-wald",
+      "type": "outcome",
+      "t": 1694,
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 1684,
+      "roles": [
+        "wall"
+      ],
+      "among": [
+        "PNS Waldensville"
+      ],
+      "counts": {
+        "mission_kill": 1
+      },
+      "note": "Already lamed, she comes out a dying hulk (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 58
+    },
+    {
+      "id": "note-four",
+      "type": "note",
+      "t": 1698,
+      "text": "Only four of Chin's seven dreadnoughts can still fight.",
+      "side": "haven",
+      "note": "ch. 30",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 59
+    },
+    {
+      "id": "roll-chin-back",
+      "type": "roll",
+      "t": 1696,
+      "unit": "chin",
+      "angle_deg": -90,
+      "duration_s": 14,
+      "axis": "bow",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 60
+    },
+    {
+      "id": "rng-broadside",
+      "type": "range",
+      "t": 1722,
+      "a": "task-group",
+      "b": "chin",
+      "distance": {
+        "value": 5000000,
+        "unit": "km",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: little more than five million kilometers"
+      },
+      "min": null,
+      "tolerance": 0.08,
+      "closing_min_km_s": null,
+      "note": "The quoted accelerations give 4.7 million km.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 61
+    },
+    {
+      "id": "fp-chin-258",
+      "type": "fire_plan",
+      "t": 1722,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Defiant",
+        "HMS Achilles"
+      ],
+      "profile": "pn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 258,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 10,
+      "arrival_window": null,
+      "canon_intercept_share": {
+        "value": 0.915,
+        "unit": "ratio",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 22 of 258 get through"
+      },
+      "note": "The dreadnoughts roll back down and fire full broadsides: 258 missiles, 22 through (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 62
+    },
+    {
+      "id": "fp-chin-follow",
+      "type": "fire_plan",
+      "t": 1757,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Defiant",
+        "HMS Achilles"
+      ],
+      "profile": "pn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 220,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 8,
+      "arrival_window": null,
+      "note": "The follow-up salvo (P, ch. 30). Size S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 63
+    },
+    {
+      "id": "turn-chin-chase3",
+      "type": "roll",
+      "t": 1775,
+      "unit": "chin",
+      "angle_deg": 90,
+      "duration_s": 40,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 64
+    },
+    {
+      "id": "man-chin-chase3",
+      "type": "maneuver",
+      "t": 1790,
+      "unit": "chin",
+      "until": 3790,
+      "accel": {
+        "value": 420,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not given; damage has slowed her (P, ch. 31)"
+      },
+      "direction": {
+        "toward": "task-group"
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 65
+    },
+    {
+      "id": "out-achilles",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-chin-258",
+        "anchor": "last_arrival",
+        "offset_s": 4
+      },
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 1800,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Achilles"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Achilles blows up with all hands, Commodore Isabella Banton among them (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 66
+    },
+    {
+      "id": "out-defiant",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-chin-follow",
+        "anchor": "last_arrival",
+        "offset_s": 4
+      },
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 1890,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Defiant"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Crippled by the first broadside and killed by the second. Barely a sixth of her crew get away (ch. 30).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 67
+    },
+    {
+      "id": "note-delta",
+      "type": "note",
+      "t": 1950,
+      "text": "Point Delta. Sarnow turns fifteen degrees to starboard to draw Chin away from the base.",
+      "side": "manticore",
+      "note": "ch. 30",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 68
+    },
+    {
+      "id": "turn-task-group-delta",
+      "type": "roll",
+      "t": 1950,
+      "unit": "task-group",
+      "angle_deg": -75,
+      "duration_s": 40,
+      "axis": "up",
+      "note": "The bow swings wide so that the course itself comes round fifteen degrees.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 69
+    },
+    {
+      "id": "man-task-group-delta",
+      "type": "maneuver",
+      "t": 1950,
+      "unit": "task-group",
+      "until": 3030,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.258819,
+          -0.965926,
+          0
+        ]
+      },
+      "note": "Fifteen degrees of course change (P, ch. 30) at this speed takes eighteen minutes of thrust across it (D).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 70
+    },
+    {
+      "id": "turn-task-group-steady",
+      "type": "roll",
+      "t": 3030,
+      "unit": "task-group",
+      "angle_deg": 60,
+      "duration_s": 30,
+      "axis": "up",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 71
+    },
+    {
+      "id": "turn-cruron-17-delta",
+      "type": "roll",
+      "t": 1950,
+      "unit": "cruron-17",
+      "angle_deg": -75,
+      "duration_s": 40,
+      "axis": "up",
+      "note": "The bow swings wide so that the course itself comes round fifteen degrees.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 72
+    },
+    {
+      "id": "man-cruron-17-delta",
+      "type": "maneuver",
+      "t": 1950,
+      "unit": "cruron-17",
+      "until": 3030,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.258819,
+          -0.965926,
+          0
+        ]
+      },
+      "note": "Fifteen degrees of course change (P, ch. 30) at this speed takes eighteen minutes of thrust across it (D).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 73
+    },
+    {
+      "id": "turn-cruron-17-steady",
+      "type": "roll",
+      "t": 3030,
+      "unit": "cruron-17",
+      "angle_deg": 60,
+      "duration_s": 30,
+      "axis": "up",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 74
+    },
+    {
+      "id": "turn-warlock-delta",
+      "type": "roll",
+      "t": 1950,
+      "unit": "warlock",
+      "angle_deg": -75,
+      "duration_s": 40,
+      "axis": "up",
+      "note": "The bow swings wide so that the course itself comes round fifteen degrees.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 75
+    },
+    {
+      "id": "man-warlock-delta",
+      "type": "maneuver",
+      "t": 1950,
+      "unit": "warlock",
+      "until": 3030,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.258819,
+          -0.965926,
+          0
+        ]
+      },
+      "note": "Fifteen degrees of course change (P, ch. 30) at this speed takes eighteen minutes of thrust across it (D).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 76
+    },
+    {
+      "id": "turn-warlock-steady",
+      "type": "roll",
+      "t": 3030,
+      "unit": "warlock",
+      "angle_deg": 60,
+      "duration_s": 30,
+      "axis": "up",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 77
+    },
+    {
+      "id": "man-rollins-in",
+      "type": "maneuver",
+      "t": 2010,
+      "unit": "rollins",
+      "until": 3180,
+      "accel": {
+        "value": 380,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not given; near the most his superdreadnoughts can do"
+      },
+      "direction": {
+        "toward": "hancock-station"
+      },
+      "note": "Rollins starts in for the base behind Chin (ch. 31). The minute is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 78
+    },
+    {
+      "id": "fp-chin-delta",
+      "type": "fire_plan",
+      "t": 1945,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Agamemnon",
+        "HMS Cassandra",
+        "HMS Circe"
+      ],
+      "profile": "pn-1900",
+      "salvos": 3,
+      "interval_s": 40,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 240,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 5,
+      "arrival_window": null,
+      "note": "Fresh salvos at Agamemnon and Cassandra; Circe crosses astern and draws six (P, ch. 31). Size and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 79
+    },
+    {
+      "id": "fp-tg-late",
+      "type": "fire_plan",
+      "t": 1990,
+      "engagement": "hancock",
+      "from": "task-group",
+      "to": "chin",
+      "aim": [
+        "PNS New Boston",
+        "PNS Havensport",
+        "PNS Merston",
+        "PNS Macrea's Tor",
+        "tiger-pn"
+      ],
+      "profile": "rmn-1900",
+      "salvos": 9,
+      "interval_s": 120,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 216,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 2,
+      "arrival_window": null,
+      "note": "The task group's fire grows weaker as launchers are lost (P, ch. 31). Count and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 80
+    },
+    {
+      "id": "out-circe",
+      "type": "outcome",
+      "t": 2165,
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 1945,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Circe"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "Four missiles meant for Cassandra shatter Circe (ch. 31).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 81
+    },
+    {
+      "id": "out-agamemnon",
+      "type": "outcome",
+      "t": 2212,
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 2160,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Agamemnon"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "She never sees the missile that rolls up astern through a gap in her sensors (ch. 31).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 82
+    },
+    {
+      "id": "note-danislav",
+      "type": "note",
+      "t": 2222,
+      "text": "Danislav's ten dreadnoughts drop out of hyper. If Chin keeps chasing for twenty-six more minutes, she cannot escape them.",
+      "side": "manticore",
+      "note": "ch. 31. The interval after the first salvo is not given; 27 minutes is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 83
+    },
+    {
+      "id": "man-danislav",
+      "type": "maneuver",
+      "t": 2240,
+      "unit": "danislav",
+      "until": 4080,
+      "accel": {
+        "value": 430,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 31"
+      },
+      "direction": {
+        "toward": "chin"
+      },
+      "note": "They hold their arrival vector for twenty seconds, then turn and accelerate (ch. 31).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 84
+    },
+    {
+      "id": "fp-chin-nike",
+      "type": "fire_plan",
+      "t": 2105,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Nike"
+      ],
+      "profile": "pn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 24,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 2,
+      "arrival_window": null,
+      "canon_intercept_share": {
+        "value": 0.917,
+        "unit": "ratio",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 31: 24 fired, two detonate"
+      },
+      "note": "Twenty-four missiles at Nike; jammers, decoys, countermissiles and lasers leave two (ch. 31).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 1
+    },
+    {
+      "id": "note-sarnow",
+      "type": "note",
+      "t": {
+        "ref": "fp-chin-nike",
+        "anchor": "last_arrival",
+        "offset_s": 3
+      },
+      "text": "Two laserheads tear into Nike. Admiral Sarnow is badly wounded.",
+      "side": "manticore",
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 86
+    },
+    {
+      "id": "sig-honor",
+      "type": "signal",
+      "t": {
+        "ref": "fp-chin-nike",
+        "anchor": "last_arrival",
+        "offset_s": 40
+      },
+      "actor": "Captain Harrington",
+      "text": "keeps command without telling the squadron, and holds the task group together as bait.",
+      "unit": "task-group",
+      "reacts_to": null,
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 87
+    },
+    {
+      "id": "fp-chin-long",
+      "type": "fire_plan",
+      "t": 2170,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Nike",
+        "HMS Cassandra",
+        "HMS Onslaught",
+        "HMS Invincible",
+        "HMS Intolerant"
+      ],
+      "profile": "pn-1900",
+      "salvos": 12,
+      "interval_s": 125,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 720,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 4,
+      "arrival_window": null,
+      "note": "The long chase: laserheads take the task group's launchers and sidewalls one by one (P, ch. 31). Count and rate S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 88
+    },
+    {
+      "id": "fp-chin-warlock",
+      "type": "fire_plan",
+      "t": 2850,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "warlock",
+      "aim": [
+        "HMS Warlock"
+      ],
+      "profile": "pn-1900",
+      "salvos": 1,
+      "interval_s": 0,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 12,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 1,
+      "arrival_window": null,
+      "note": "One missile meant for Invincible follows Warlock's decoy (P, ch. 31). Salvo size S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 89
+    },
+    {
+      "id": "out-warlock",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-chin-warlock",
+        "anchor": "last_arrival",
+        "offset_s": 3
+      },
+      "engagement": "hancock",
+      "unit": "warlock",
+      "from": 2800,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Warlock"
+      ],
+      "counts": {
+        "degraded": 1
+      },
+      "note": "Laser Four and Magazine Two are gone (ch. 31).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 90
+    },
+    {
+      "id": "sig-young",
+      "type": "signal",
+      "t": 3060,
+      "actor": "Captain Young",
+      "text": "orders the heavy cruisers to scatter, twelve minutes too soon.",
+      "unit": "warlock",
+      "reacts_to": null,
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 91
+    },
+    {
+      "id": "man-warlock-flee",
+      "type": "maneuver",
+      "t": 3060,
+      "unit": "warlock",
+      "until": 4080,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 31: Warlock keeps running",
+        "uncertainty": "her acceleration is not given; the task group's is used"
+      },
+      "direction": {
+        "vector": [
+          0.258819,
+          -0.965926,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 92
+    },
+    {
+      "id": "turn-warlock-flee",
+      "type": "roll",
+      "t": 3060,
+      "unit": "warlock",
+      "angle_deg": -60,
+      "duration_s": 30,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 93
+    },
+    {
+      "id": "man-task-group-steady",
+      "type": "maneuver",
+      "t": 3030,
+      "unit": "task-group",
+      "until": 3780,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.965926,
+          -0.258819,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 94
+    },
+    {
+      "id": "man-ca-steady",
+      "type": "maneuver",
+      "t": 3030,
+      "unit": "cruron-17",
+      "until": 3060,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.965926,
+          -0.258819,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 95
+    },
+    {
+      "id": "man-ca-scatter",
+      "type": "maneuver",
+      "t": 3060,
+      "unit": "cruron-17",
+      "until": 3105,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.906308,
+          0.422618,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 96
+    },
+    {
+      "id": "man-ca-return",
+      "type": "maneuver",
+      "t": 3105,
+      "unit": "cruron-17",
+      "until": 3150,
+      "accel": {
+        "value": 510,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "the class maximum, to get back into formation"
+      },
+      "direction": {
+        "vector": [
+          0.573576,
+          -0.819152,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 97
+    },
+    {
+      "id": "man-ca-back",
+      "type": "maneuver",
+      "t": 3150,
+      "unit": "cruron-17",
+      "until": 3780,
+      "accel": {
+        "value": 510,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "the class maximum, to get back into formation"
+      },
+      "direction": {
+        "vector": [
+          0.965926,
+          -0.258819,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 98
+    },
+    {
+      "id": "turn-ca-scatter",
+      "type": "roll",
+      "t": 3060,
+      "unit": "cruron-17",
+      "angle_deg": 40,
+      "duration_s": 20,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 99
+    },
+    {
+      "id": "turn-ca-return",
+      "type": "roll",
+      "t": 3105,
+      "unit": "cruron-17",
+      "angle_deg": -40,
+      "duration_s": 20,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 100
+    },
+    {
+      "id": "sig-return",
+      "type": "signal",
+      "t": 3085,
+      "actor": "Captain Harrington",
+      "text": "orders every heavy cruiser back into formation. Four obey. Young does not.",
+      "unit": "task-group",
+      "reacts_to": null,
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 101
+    },
+    {
+      "id": "fp-chin-gap",
+      "type": "fire_plan",
+      "t": 3065,
+      "engagement": "hancock",
+      "from": "chin",
+      "to": "task-group",
+      "aim": [
+        "HMS Cassandra",
+        "HMS Arethusa"
+      ],
+      "profile": "pn-1900",
+      "salvos": 2,
+      "interval_s": 60,
+      "launch": "tube",
+      "pod_load": null,
+      "pods": null,
+      "totals": {
+        "attack": 140,
+        "ew": 0,
+        "controller": 0
+      },
+      "guidance": "shipboard",
+      "packets_per_salvo": 4,
+      "arrival_window": null,
+      "note": "The missile net has a hole in it while the cruisers are out of place (P, ch. 31). Size S.",
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 102
+    },
+    {
+      "id": "out-arethusa",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-chin-gap",
+        "anchor": "last_arrival",
+        "offset_s": 4
+      },
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 3000,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Arethusa"
+      ],
+      "counts": {
+        "destroyed": 1
+      },
+      "note": "The wiki lists her lost at Hancock; the novel does not say when. The time is S.",
+      "evidence": "W",
+      "source_id": "wiki-hv",
+      "seed": 103
+    },
+    {
+      "id": "out-cassandra",
+      "type": "outcome",
+      "t": {
+        "ref": "fp-chin-gap",
+        "anchor": "last_arrival",
+        "offset_s": 6
+      },
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 2100,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Cassandra"
+      ],
+      "counts": {
+        "degraded": 1
+      },
+      "note": "Her port sidewall is down and five beta nodes are gone (ch. 31).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 104
+    },
+    {
+      "id": "note-cover",
+      "type": "note",
+      "t": {
+        "ref": "fp-chin-gap",
+        "anchor": "last_arrival",
+        "offset_s": 30
+      },
+      "text": "Intolerant and Invincible drop back to cover Cassandra with their own sidewalls.",
+      "side": "manticore",
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 105
+    },
+    {
+      "id": "note-rollins-sees",
+      "type": "note",
+      "t": 3180,
+      "text": "Rollins learns of Danislav, already at 12,000 km/s, and turns back for the hyper limit.",
+      "side": "haven",
+      "note": "ch. 31: over fifteen minutes for the Argus platforms to pass it on.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 106
+    },
+    {
+      "id": "turn-rollins",
+      "type": "roll",
+      "t": 3180,
+      "unit": "rollins",
+      "angle_deg": 180,
+      "duration_s": 60,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 107
+    },
+    {
+      "id": "man-rollins-out",
+      "type": "maneuver",
+      "t": 3180,
+      "unit": "rollins",
+      "until": 4080,
+      "accel": {
+        "value": 400,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "maximum military power (P); the figure is the class maximum assumed"
+      },
+      "direction": {
+        "vector": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 108
+    },
+    {
+      "id": "note-trapped",
+      "type": "note",
+      "t": 3780,
+      "text": "Chin can no longer escape Danislav, whatever she does. The task group scatters.",
+      "side": "manticore",
+      "note": "ch. 31: twenty-six minutes after he arrived.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 109
+    },
+    {
+      "id": "note-chin-knows",
+      "type": "note",
+      "t": 3788,
+      "text": "Chin sees Rollins braking, understands, and turns to run.",
+      "side": "haven",
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 110
+    },
+    {
+      "id": "turn-chin-run",
+      "type": "roll",
+      "t": 3790,
+      "unit": "chin",
+      "angle_deg": 180,
+      "duration_s": 60,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 111
+    },
+    {
+      "id": "man-chin-run",
+      "type": "maneuver",
+      "t": 3790,
+      "unit": "chin",
+      "until": 4080,
+      "accel": {
+        "value": 410,
+        "unit": "g",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not given; her ships are battered (P, ch. 31)"
+      },
+      "direction": {
+        "vector": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 112
+    },
+    {
+      "id": "man-tg-slow",
+      "type": "maneuver",
+      "t": 3780,
+      "unit": "task-group",
+      "until": 3850,
+      "accel": {
+        "value": 469,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 31: held to Cassandra's 4.6 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.965926,
+          -0.258819,
+          0
+        ]
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 113
+    },
+    {
+      "id": "sig-shell",
+      "type": "signal",
+      "t": 3850,
+      "actor": "Captain Harrington",
+      "text": "sends out eight drones in four pairs. Nike and Cassandra slip away on a fifth course.",
+      "unit": "task-group",
+      "reacts_to": null,
+      "note": "ch. 31. The drones and the scattering ships are not drawn one by one.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 114
+    },
+    {
+      "id": "man-tg-away",
+      "type": "maneuver",
+      "t": 3850,
+      "unit": "task-group",
+      "until": 4080,
+      "accel": {
+        "value": 469,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 31: held to Cassandra's 4.6 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.642788,
+          -0.766044,
+          0
+        ]
+      },
+      "note": "The new course is S; the group is drawn on it as one.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 115
+    },
+    {
+      "id": "man-ca-away",
+      "type": "maneuver",
+      "t": 3780,
+      "unit": "cruron-17",
+      "until": 4080,
+      "accel": {
+        "value": 503,
+        "unit": "g",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 30: 4.93 KPS²"
+      },
+      "direction": {
+        "vector": [
+          0.939693,
+          0.34202,
+          0
+        ]
+      },
+      "evidence": "S",
+      "source_id": "honor-cic",
+      "seed": 116
+    },
+    {
+      "id": "turn-tg-away",
+      "type": "roll",
+      "t": 3850,
+      "unit": "task-group",
+      "angle_deg": -35,
+      "duration_s": 40,
+      "axis": "up",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 117
+    },
+    {
+      "id": "note-cease",
+      "type": "note",
+      "t": 3890,
+      "text": "Chin stops firing. She will need every missile she has left.",
+      "side": "haven",
+      "note": "ch. 31",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 118
+    },
+    {
+      "id": "out-tg-final",
+      "type": "outcome",
+      "t": 3900,
+      "engagement": "hancock",
+      "unit": "task-group",
+      "from": 2100,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "HMS Nike",
+        "HMS Onslaught",
+        "HMS Invincible",
+        "HMS Intolerant"
+      ],
+      "counts": {
+        "degraded": 4
+      },
+      "note": "Nike is heavily damaged and Onslaught nearly deaf (P). How badly the other two are hurt is S.",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 119
+    },
+    {
+      "id": "out-chin-final",
+      "type": "outcome",
+      "t": 3900,
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 800,
+      "roles": [
+        "wall"
+      ],
+      "among": [
+        "PNS New Boston",
+        "PNS Kaplan",
+        "PNS Havensport",
+        "PNS Merston",
+        "PNS Macrea's Tor"
+      ],
+      "counts": {
+        "degraded": 5
+      },
+      "note": "The five dreadnoughts she surrenders are damaged (W).",
+      "evidence": "P",
+      "source_id": "svw",
+      "seed": 120
+    },
+    {
+      "id": "out-chin-tigers",
+      "type": "outcome",
+      "t": 3900,
+      "engagement": "hancock",
+      "unit": "chin",
+      "from": 800,
+      "roles": [
+        "screen"
+      ],
+      "among": [
+        "tiger-pn"
+      ],
+      "counts": {
+        "degraded": 2
+      },
+      "note": "Two battlecruisers surrender with her (W).",
+      "evidence": "W",
+      "source_id": "wiki-hv",
+      "seed": 121
+    },
+    {
+      "id": "note-surrender",
+      "type": "note",
+      "t": 4040,
+      "text": "Hours later Danislav runs Chin down and she surrenders: 43 ships, five dreadnoughts among them.",
+      "side": "haven",
+      "note": "The novel gives the surrender (ch. 32), the wiki the count. The time is not given, so it is told here and not replayed.",
+      "evidence": "W",
+      "source_id": "wiki-hv",
+      "seed": 122
+    }
+  ]
+}

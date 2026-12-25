@@ -59,6 +59,16 @@ export function narrativeLog(pack: ScenarioPack, times: TimeResolver, units: Uni
       case 'outcome': {
         const c = ev.counts;
         const parts = Object.entries(c).filter(([, n]) => n > 0).map(([k, n]) => `${fmtCount(n)} ${k.replace('_', ' ')}`);
+        const u = unit(ev.unit);
+        const def = pack.units.find((x) => x.id === ev.unit);
+        const names = def?.kind === 'fleet' ? def.ships.flatMap((g) => g.names) : [];
+        const named = ev.among?.every((x) => names.includes(x)) ? ev.among : [];
+        const total = Object.values(c).reduce((a, n) => a + n, 0);
+        // An outcome for named ships says which ones, as long as they all share one fate.
+        if (named.length === total && parts.length === 1) {
+          out.push({ t, side: u?.side ?? null, kind: 'loss', text: `${u?.name}: ${named.join(', ')} ${parts[0].replace(/^\S+ /, '')}`, ...base });
+          break;
+        }
         if (unit(ev.unit)?.kind === 'fleet') out.push({ t, side: unit(ev.unit)?.side ?? null, kind: 'loss', text: `${unit(ev.unit)?.name}: ${parts.join(', ')}`, ...base });
         break;
       }

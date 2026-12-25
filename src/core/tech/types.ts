@@ -3,8 +3,8 @@ import type { EvidenceLabel, SourceValue } from '../evidence';
 export type SV = SourceValue<number>;
 export type MountKey = 'missile' | 'graser' | 'laser' | 'energy_torpedo' | 'cm' | 'pd' | 'pod_lanes';
 export type Mounts = Record<MountKey, SV>;
-/** Q is an armed merchantman (Q-ship); CB a courier boat. */
-export type Hull = 'SD' | 'SD(P)' | 'BC' | 'BC(P)' | 'CA' | 'CL' | 'CLAC' | 'LAC' | 'Q' | 'CB';
+/** Q is an armed merchantman (Q-ship); CB a courier boat; ML a minelayer; EW a drone that imitates a warship. */
+export type Hull = 'SD' | 'SD(P)' | 'DN' | 'DD' | 'ML' | 'EW' | 'BC' | 'BC(P)' | 'CA' | 'CL' | 'CLAC' | 'LAC' | 'Q' | 'CB';
 export type Role = 'wall' | 'screen' | 'carrier' | 'lac';
 /** PN is the People's Navy of the People's Republic of Haven, before the 1920s restoration of the RHN. */
 export type Navy = 'RMN' | 'GSN' | 'IAN' | 'RHN' | 'PN';

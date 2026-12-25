@@ -1,0 +1,453 @@
+{
+  "id": "hancock",
+  "title": "First Battle of Hancock",
+  "alt_titles": [
+    "The defense of Hancock Station"
+  ],
+  "date": {
+    "value": "1905-03",
+    "unit": "PD-date",
+    "evidence": "W",
+    "source_id": "wiki-hv",
+    "locator": "HMS Cassandra",
+    "uncertainty": "the wiki dates the battle to 1905 PD; March is when Cassandra came home for repairs, and the day is not given"
+  },
+  "year_pd": 1905,
+  "era": "pre-war-1900",
+  "location": "Hancock system, inside the 11 light-minute hyper limit",
+  "summary": "Eight Manticoran battlecruisers let thirty-five Havenite capital ships come to them. Towed missile pods, a flight of false superdreadnoughts and a hidden minefield cut up Admiral Chin's dreadnoughts, and then the survivors have to stay close enough to be shot at until help can close the trap.",
+  "stub": false,
+  "sides": [
+    {
+      "id": "manticore",
+      "name": "Star Kingdom of Manticore",
+      "color": "#00ff66"
+    },
+    {
+      "id": "haven",
+      "name": "People's Republic of Haven",
+      "color": "#ff0033"
+    }
+  ],
+  "frame": {
+    "origin_body": "hancock-a",
+    "axes": "Origin at the primary. +X along Chin's course for the base; +Z normal to the orbital plane. She passes two light-minutes to one side of the star. A plotting convention, not an astronomical orientation.",
+    "evidence": "S"
+  },
+  "duration_s": 4080,
+  "motion_model": "narrative-calibrated",
+  "ftl_speed_c": {
+    "value": 64,
+    "unit": "ratio",
+    "evidence": "S",
+    "source_id": "mts",
+    "locator": "§7.2",
+    "uncertainty": "declared provisional grav-pulse preset (MTS Appendix A)"
+  },
+  "phases": [
+    {
+      "id": "coast",
+      "label": "The quiet approach",
+      "short": "Approach",
+      "t0": 0
+    },
+    {
+      "id": "ambush",
+      "label": "Nine hundred missiles",
+      "short": "The ambush",
+      "t0": 595
+    },
+    {
+      "id": "decoys",
+      "label": "Superdreadnoughts from the base",
+      "short": "Decoys",
+      "t0": 805
+    },
+    {
+      "id": "chase",
+      "label": "Chin calls the bluff",
+      "short": "The chase",
+      "t0": 1240
+    },
+    {
+      "id": "mines",
+      "label": "The minefield",
+      "short": "Mines",
+      "t0": 1650
+    },
+    {
+      "id": "broadside",
+      "label": "The dreadnoughts answer",
+      "short": "Broadsides",
+      "t0": 1722
+    },
+    {
+      "id": "delta",
+      "label": "Point Delta",
+      "short": "Point Delta",
+      "t0": 1950
+    },
+    {
+      "id": "relief",
+      "label": "Danislav arrives",
+      "short": "Relief",
+      "t0": 2220
+    },
+    {
+      "id": "young",
+      "label": "Young runs",
+      "short": "Young runs",
+      "t0": 3060
+    },
+    {
+      "id": "trap",
+      "label": "The trap closes",
+      "short": "The trap",
+      "t0": 3780
+    }
+  ],
+  "theaters": [
+    {
+      "id": "hancock",
+      "label": "Hancock inner system",
+      "anchor_body": "hancock-station"
+    }
+  ],
+  "shots": [
+    {
+      "id": "system",
+      "label": "Hancock",
+      "desc": "Chin is braking for the base past the red dwarf. Rollins waits with 22 superdreadnoughts just outside the hyper limit.",
+      "t0": 0,
+      "theater": "hancock",
+      "scale": "system",
+      "subject": [
+        "hancock-a"
+      ],
+      "distance_km": 1150000000.0,
+      "elev_deg": 38,
+      "azim_deg": -70,
+      "orbit_deg_per_min": 2
+    },
+    {
+      "id": "quiet",
+      "label": "Drives down",
+      "desc": "The task group coasts ahead of Chin, too quiet to see. She is overtaking at 5,594 km/s.",
+      "t0": 150,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group",
+        "chin"
+      ],
+      "distance_km": 22000000.0,
+      "elev_deg": 28,
+      "azim_deg": -115,
+      "orbit_deg_per_min": 3
+    },
+    {
+      "id": "turn",
+      "label": "Broadsides",
+      "desc": "Sarnow turns his ships broadside on, pods streaming astern.",
+      "t0": 535,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group"
+      ],
+      "distance_km": 420000,
+      "elev_deg": 22,
+      "azim_deg": -50,
+      "orbit_deg_per_min": 5
+    },
+    {
+      "id": "salvo",
+      "label": "Nine hundred missiles",
+      "desc": "Fifty-one pods and every broadside tube fire together, and the task group runs.",
+      "t0": {
+        "ref": "fp-open-tubes",
+        "anchor": "launch",
+        "offset_s": -4
+      },
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group"
+      ],
+      "distance_km": 1200000.0,
+      "elev_deg": 18,
+      "azim_deg": -65,
+      "orbit_deg_per_min": 3
+    },
+    {
+      "id": "strike",
+      "label": "The first strike",
+      "desc": "A dreadnought and two battlecruisers die in seconds.",
+      "t0": {
+        "ref": "fp-open-tubes",
+        "anchor": "arrival",
+        "offset_s": -10
+      },
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "chin"
+      ],
+      "distance_km": 500000.0,
+      "elev_deg": 20,
+      "azim_deg": 60,
+      "orbit_deg_per_min": 5
+    },
+    {
+      "id": "decoys",
+      "label": "Sixteen superdreadnoughts",
+      "desc": "They come from the base at 4.3 KPS². They are drones, and Chin does not know it.",
+      "t0": 800,
+      "theater": "hancock",
+      "scale": "system",
+      "subject": [
+        "hancock-a"
+      ],
+      "distance_km": 520000000.0,
+      "elev_deg": 34,
+      "azim_deg": -80,
+      "orbit_deg_per_min": 2
+    },
+    {
+      "id": "brake",
+      "label": "Chin brakes",
+      "desc": "Seven minutes of maximum deceleration cost her the chance to reach energy range.",
+      "t0": 880,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "chin",
+        "task-group"
+      ],
+      "distance_km": 16000000.0,
+      "elev_deg": 26,
+      "azim_deg": -110,
+      "orbit_deg_per_min": 3
+    },
+    {
+      "id": "bluff",
+      "label": "The chase resumes",
+      "desc": "Chin decides the superdreadnoughts are drones and comes on.",
+      "t0": 1240,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "chin"
+      ],
+      "distance_km": 700000.0,
+      "elev_deg": 22,
+      "azim_deg": 150,
+      "orbit_deg_per_min": 4
+    },
+    {
+      "id": "own-mines",
+      "label": "Through the minefield",
+      "desc": "The task group passes its own mines, 4.8 million km ahead of Chin.",
+      "t0": 1425,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group"
+      ],
+      "distance_km": 900000.0,
+      "elev_deg": 24,
+      "azim_deg": -40,
+      "orbit_deg_per_min": 5
+    },
+    {
+      "id": "mines",
+      "label": "The minefield",
+      "desc": "Thousands of bomb-pumped lasers. Chin has just had time to turn her wedges to them.",
+      "t0": 1678,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "chin"
+      ],
+      "distance_km": 450000.0,
+      "elev_deg": 20,
+      "azim_deg": -35,
+      "orbit_deg_per_min": 5
+    },
+    {
+      "id": "broadside",
+      "label": "258 missiles",
+      "desc": "Four dreadnoughts roll back and fire full broadsides.",
+      "t0": {
+        "ref": "fp-chin-258",
+        "anchor": "launch",
+        "offset_s": -4
+      },
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "chin"
+      ],
+      "distance_km": 700000.0,
+      "elev_deg": 20,
+      "azim_deg": 120,
+      "orbit_deg_per_min": 4
+    },
+    {
+      "id": "losses",
+      "label": "Defiant and Achilles",
+      "desc": "Twenty-two missiles get through.",
+      "t0": {
+        "ref": "fp-chin-258",
+        "anchor": "arrival",
+        "offset_s": -8
+      },
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group"
+      ],
+      "distance_km": 450000.0,
+      "elev_deg": 18,
+      "azim_deg": 140,
+      "orbit_deg_per_min": 5
+    },
+    {
+      "id": "delta",
+      "label": "Point Delta",
+      "desc": "The task group turns away from the base and offers itself as bait.",
+      "t0": 1955,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group",
+        "chin"
+      ],
+      "distance_km": 15000000.0,
+      "elev_deg": 45,
+      "azim_deg": -90,
+      "orbit_deg_per_min": 3
+    },
+    {
+      "id": "danislav",
+      "label": "Relief",
+      "desc": "Ten dreadnoughts out of hyper at 8,000 km/s, across Chin's way home.",
+      "t0": 2220,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "danislav"
+      ],
+      "distance_km": 700000.0,
+      "elev_deg": 20,
+      "azim_deg": -150,
+      "orbit_deg_per_min": 5
+    },
+    {
+      "id": "system2",
+      "label": "The trap",
+      "desc": "Danislav closes from one side while Chin follows the task group away from the base.",
+      "t0": 2290,
+      "theater": "hancock",
+      "scale": "system",
+      "subject": [
+        "hancock-a"
+      ],
+      "distance_km": 1050000000.0,
+      "elev_deg": 42,
+      "azim_deg": -75,
+      "orbit_deg_per_min": 2
+    },
+    {
+      "id": "young",
+      "label": "Young runs",
+      "desc": "Warlock breaks away and takes four cruisers with her.",
+      "t0": 3060,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "task-group",
+        "cruron-17",
+        "warlock"
+      ],
+      "distance_km": 1600000.0,
+      "elev_deg": 26,
+      "azim_deg": -60,
+      "orbit_deg_per_min": 4
+    },
+    {
+      "id": "rollins",
+      "label": "Rollins turns back",
+      "desc": "Word of the dreadnoughts reaches him sixteen minutes late.",
+      "t0": 3182,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "rollins"
+      ],
+      "distance_km": 800000.0,
+      "elev_deg": 24,
+      "azim_deg": -140,
+      "orbit_deg_per_min": 4
+    },
+    {
+      "id": "closed",
+      "label": "No way out",
+      "desc": "Chin turns to run. It is too late.",
+      "t0": 3782,
+      "theater": "hancock",
+      "scale": "engagement",
+      "subject": [
+        "chin"
+      ],
+      "distance_km": 1100000.0,
+      "elev_deg": 24,
+      "azim_deg": 40,
+      "orbit_deg_per_min": 4
+    },
+    {
+      "id": "end",
+      "label": "After the battle",
+      "desc": "Danislav is still closing. Chin surrenders later.",
+      "t0": 4000,
+      "theater": "hancock",
+      "scale": "system",
+      "subject": [
+        "hancock-a"
+      ],
+      "distance_km": 1050000000.0,
+      "elev_deg": 40,
+      "azim_deg": -75,
+      "orbit_deg_per_min": 2
+    }
+  ],
+  "sources": [
+    {
+      "id": "svw",
+      "title": "David Weber, The Short Victorious War (Baen), chapters 17, 28 to 32 and the appendix",
+      "url": "https://www.baen.com/the-short-victorious-war.html",
+      "kind": "P"
+    },
+    {
+      "id": "wiki-hv",
+      "title": "Honorverse wiki: First Battle of Hancock, Hancock System, Cruiser Squadron 17, Rear Admiral Chin's Battle Squadron and the ship class pages",
+      "url": "https://honorverse.fandom.com/wiki/First_Battle_of_Hancock",
+      "kind": "W"
+    },
+    {
+      "id": "obs",
+      "title": "David Weber, On Basilisk Station (Baen), chapters 29 and 30, for the missile drives",
+      "kind": "P"
+    },
+    {
+      "id": "mts",
+      "title": "Honorverse Master Technical Specification (project reference document)",
+      "kind": "W"
+    },
+    {
+      "id": "honor-cic",
+      "title": "honor-cic reconstruction (this project)",
+      "kind": "S"
+    }
+  ]
+}

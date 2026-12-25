@@ -16,8 +16,13 @@ export interface SystemCatalog {
   planets: CelestialBody[];
   stations: CelestialBody[];
   belts: CelestialBody[];
+  /** Fixtures with an orbit or place of their own: stations not above a planet, and minefields. */
+  outposts: CelestialBody[];
   termini: CelestialBody[];
 }
+
+const isOutpost = (b: CelestialBody, stars: CelestialBody[]): boolean =>
+  b.kind === 'minefield' || (b.kind === 'station' && stars.some((s) => s.id === b.parent_id));
 
 export function systemCatalog(pack: ScenarioPack): SystemCatalog {
   const stars = pack.bodies.filter((b) => b.kind === 'star');
@@ -29,6 +34,7 @@ export function systemCatalog(pack: ScenarioPack): SystemCatalog {
     planets: pack.bodies.filter((b) => b.kind === 'planet'),
     stations: pack.bodies.filter((b) => b.kind === 'station'),
     belts: pack.bodies.filter((b) => b.kind === 'belt'),
+    outposts: pack.bodies.filter((b) => isOutpost(b, stars)),
     termini: pack.bodies.filter((b) => b.kind === 'terminus'),
   };
 }
@@ -97,6 +103,12 @@ export function limitText(star: CelestialBody): string | null {
 
 export function terminusSubtitle(terminus: CelestialBody, origin: CelestialBody, index: Index): string {
   return `${lmText(dist(bodyPosition(index, terminus.id, 0), bodyPosition(index, origin.id, 0)))} from ${origin.name}`;
+}
+
+export function outpostSubtitle(b: CelestialBody, index: Index): string {
+  const parent = parentOf(b, index);
+  if (!parent) return '';
+  return `${lmText(dist(bodyPosition(index, b.id, 0), bodyPosition(index, parent.id, 0)))} from ${parent.name}`;
 }
 
 const EVIDENCE_WORD: Record<string, string> = { S: 'Provisional', D: 'Derived', W: 'Reference', P: 'Canon' };

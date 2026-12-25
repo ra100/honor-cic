@@ -17,6 +17,8 @@ export interface PacketTrack {
   fromUnit: number;
   toUnit: number;
   targetShip: number;
+  /** The ships the plan is aimed at, when it names them; what gets through is spread over these. */
+  aim?: number[];
   guidance: 'shipboard' | 'apollo' | 'autonomous';
   tLaunch: number;
   tArrive: number;
@@ -43,7 +45,7 @@ export interface LaunchContext {
   unitPosition(id: string, t: number): Vec3;
   unitVelocity(id: string, t: number): Vec3;
   /** Ships of a unit in targeting priority (wall, carrier, screen); empty for LAC groups. */
-  shipSlots(id: string): Array<{ ship: number; offset: (t: number) => Vec3 }>;
+  shipSlots(id: string, among?: string[]): Array<{ ship: number; offset: (t: number) => Vec3 }>;
   side(id: string): string;
   /** Radius of the front a LAC group's squadrons cover, km; null for fleets. */
   front?(id: string): number | null;
@@ -80,7 +82,7 @@ export function expandFirePlans(plans: FirePlanEvent[], tech: TechRegistry, time
     const plan = burnPlanOf(profile);
     const t0 = times.resolve(ev.t);
     const launchers = ctx.shipSlots(ev.from);
-    const targets = ctx.shipSlots(ev.to);
+    const targets = ctx.shipSlots(ev.to, ev.aim);
     const front = ctx.front?.(ev.from) ?? null;
     const salvoAttack = splitEven(ev.totals.attack, ev.salvos);
     const salvoEw = splitEven(ev.totals.ew, ev.salvos);
@@ -112,6 +114,7 @@ export function expandFirePlans(plans: FirePlanEvent[], tech: TechRegistry, time
           fromUnit: ctx.unitIndex.get(ev.from) as number,
           toUnit: ctx.unitIndex.get(ev.to) as number,
           targetShip: aim ? aim.ship : -1,
+          ...(ev.aim ? { aim: targets.map((x) => x.ship) } : {}),
           guidance: ev.guidance,
           tLaunch: tL,
           tArrive: tL + ip.T,

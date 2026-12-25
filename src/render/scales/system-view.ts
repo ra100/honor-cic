@@ -16,7 +16,7 @@ import { FloatingOrigin } from '../origin';
 import { inkOf, PALETTE, rgbOf, sideColor } from '../palette';
 import {
   barycentre, fleetShortName, limitText, lmText, LOOK_COLORS, LOOK_MARK, LOOK_MIN_PX, LOOK_RADIUS_KM, planetLook, planetSubtitle,
-  resonanceLabel, solarMasses, stableHash, starSubtitle, systemCatalog, terminusSubtitle, type PlanetLook, type SystemCatalog,
+  outpostSubtitle, resonanceLabel, solarMasses, stableHash, starSubtitle, systemCatalog, terminusSubtitle, type PlanetLook, type SystemCatalog,
 } from '../system/catalog';
 import { BARS, GLYPH, GlyphCloud } from '../system/glyphs';
 import {
@@ -32,7 +32,7 @@ const KM_PER_UNIT = 1e6;
 const SUN_RADIUS_KM = 696_000;
 /** Label visibility windows by camera distance in render units (Site A §3.10). */
 const RANGE = {
-  star: [2, 1e7], planet: [0.02, 9000], junction: [5, 1e7], zone: [600, 1e7], bary: [2500, 1e7], limit: [6, 7000], belt: [6, 9000], fleet: [0, 8000],
+  star: [2, 1e7], planet: [0.02, 9000], junction: [5, 1e7], zone: [600, 1e7], bary: [2500, 1e7], limit: [6, 7000], belt: [6, 9000], outpost: [0.02, 4000], fleet: [0, 8000],
 } as const;
 /** Site A glyph radii in CSS px by role (A §4.5). */
 const GLYPH_PX: Record<string, number> = { wall: 6.5, carrier: 6.0, screen: 4.6, lac: 1.8 };
@@ -286,10 +286,16 @@ export class SystemView implements ScaleView {
     const ring = markerPoints(pos, col, rad, floor, this.px, 0);
     this.celestial.add(ring);
     this.markers = ring;
-    if (!this.cat.termini.length) return;
-    const tp = this.cat.termini.flatMap((j) => this.u(bodyPosition(this.index, j.id, 0)).toArray());
-    const zeros = this.cat.termini.map(() => 0);
-    this.celestial.add(markerPoints(tp, this.cat.termini.flatMap(() => [0.65, 0.45, 1.0, 7]), zeros, zeros, this.px, 1));
+    this.fixedMarkers(this.cat.termini, [0.65, 0.45, 1.0, 7]);
+    this.fixedMarkers(this.cat.outposts, [0.75, 0.85, 0.95, 6]);
+  }
+
+  /** Dots for bodies that barely move during a battle. */
+  private fixedMarkers(bodies: CelestialBody[], rgbPx: readonly number[]): void {
+    if (!bodies.length) return;
+    const tp = bodies.flatMap((j) => this.u(bodyPosition(this.index, j.id, 0)).toArray());
+    const zeros = bodies.map(() => 0);
+    this.celestial.add(markerPoints(tp, bodies.flatMap(() => [...rgbPx]), zeros, zeros, this.px, 1));
   }
 
   /* ---------- camera ---------- */
@@ -449,6 +455,10 @@ export class SystemView implements ScaleView {
     for (const j of this.cat.termini) {
       const pos = this.u(bodyPosition(this.index, j.id, t));
       if (this.inRange(pos, RANGE.junction)) specs.push({ key: `body:${j.id}`, cls: 'junction', text: j.name, sub: terminusSubtitle(j, this.cat.origin, this.index), pos });
+    }
+    for (const b of this.cat.outposts) {
+      const pos = this.u(bodyPosition(this.index, b.id, t));
+      if (this.inRange(pos, RANGE.outpost)) specs.push({ key: `body:${b.id}`, cls: 'planet', text: b.name, sub: outpostSubtitle(b, this.index), pos });
     }
 
     let zoneFade = 0;

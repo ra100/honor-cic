@@ -149,12 +149,14 @@ export function resolveArrivals(ctx: CombatContext, pause?: { t: number; run: ()
         ctx.beams.push({ t: at.pd, dur: 0.2, kind: 'pd-kill', from: pos, to: pos, side: target.side, aspect: null, ship: -1, unit: target.idx, toUnit: target.idx });
       }
 
-      let cursor = Math.max(0, ds.findIndex((s) => s.idx === p.targetShip));
+      const named = p.aim ? ds.filter((s) => p.aim!.includes(s.idx)) : ds;
+      const pool = named.length ? named : ds;
+      let cursor = Math.max(0, pool.findIndex((s) => s.idx === p.targetShip));
       for (let m = 0; m < left; m++) {
-        let ship = ds[cursor % ds.length];
-        for (let tries = 0; ship.damage >= OVERKILL * needBase(ship.cls.durability, 'durability') && tries < ds.length; tries++) {
+        let ship = pool[cursor % pool.length];
+        for (let tries = 0; ship.damage >= OVERKILL * needBase(ship.cls.durability, 'durability') && tries < pool.length; tries++) {
           cursor++;
-          ship = ds[cursor % ds.length];
+          ship = pool[cursor % pool.length];
         }
         const jitterAxis = norm([rng() - 0.5, rng() - 0.5, rng() - 0.5]);
         const incoming = rotateAbout(approach, jitterAxis, (rng() - 0.5) * 0.5);

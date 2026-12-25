@@ -1,0 +1,30 @@
+{
+  "what_ifs": [
+    {
+      "id": "no-pods",
+      "title": "Without the pods",
+      "text": "The task group fires only its own tubes: 290 missiles in the first salvo in place of 900. Courses and later fire stay the same.",
+      "basis": "The 610 pod missiles and the losses canon gives for the first strike are removed, and damage is modeled from the first salvo on. The replay stops at T+20:30, when Chin turns back to the chase in canon. After that her choices would depend on ships she still has here.",
+      "end_s": 1230,
+      "reroll": true,
+      "from": 600,
+      "remove": [
+        "fp-open-pods",
+        "fp-open-ca-pods",
+        "fp-open-wl-pods",
+        "out-open-dn",
+        "out-open-bc",
+        "out-open-dn2",
+        "out-open-alp",
+        "out-malik",
+        "note-toll"
+      ],
+      "phases": {
+        "ambush": {
+          "label": "Tubes alone",
+          "short": "Tubes alone"
+        }
+      }
+    }
+  ]
+}
