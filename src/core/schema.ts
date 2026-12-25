@@ -74,7 +74,7 @@ export const MetaZ = z.object({
 export const BodyZ = z.object({
   id: Id,
   name: z.string(),
-  kind: z.enum(['star', 'planet', 'belt', 'station', 'terminus']),
+  kind: z.enum(['star', 'planet', 'belt', 'station', 'terminus', 'minefield']),
   designation: z.string().optional(),
   ordinal: z.number().int().positive().optional(),
   parent_id: z.string().nullable(),
@@ -165,9 +165,14 @@ export const RollZ = z.object({
   /** bow: roll about the bow axis; up: turn the bow about the dorsal axis (positive to port). */
   axis: z.enum(['bow', 'up']).default('bow'),
 }).strict();
+/** Ships of the target (or losing) unit an event is about, by ship name or class id. */
+const AmongZ = z.array(z.string()).min(1);
+
 export const FirePlanZ = z.object({
   type: z.literal('fire_plan'), ...evBase,
   engagement: z.string(), from: z.string(), to: z.string(), profile: z.string(),
+  /** The ships this fire is aimed at; without it the whole target unit is. */
+  aim: AmongZ.optional(),
   salvos: z.number().int().positive(), interval_s: z.number().nonnegative(),
   launch: z.enum(['tube', 'pod', 'tow']),
   pod_load: z.string().nullable(), pods: z.number().int().nonnegative().nullable(),
@@ -180,12 +185,17 @@ export const FirePlanZ = z.object({
 export const BeamAttackZ = z.object({
   type: z.literal('beam_attack'), ...evBase,
   engagement: z.string(), from: z.string(), to: z.string(), until: TimeRefZ,
-  weapon: z.enum(['graser', 'laser', 'lac-mixed', 'grav-lance', 'energy-torpedo']), shots: z.number().int().positive(), range: SVNumZ,
+  weapon: z.enum(['graser', 'laser', 'lac-mixed', 'grav-lance', 'energy-torpedo', 'mine']), shots: z.number().int().positive(), range: SVNumZ,
+  aim: AmongZ.optional(),
+  /** Mines only: the minefield the shots come from. `from` is the unit that laid it. */
+  field: z.string().optional(),
 }).strict();
 export const OutcomeZ = z.object({
   type: z.literal('outcome'), ...evBase,
   engagement: z.string(), unit: z.string(), from: TimeRefZ,
   roles: z.array(z.enum(['wall', 'screen', 'carrier', 'lac'])).min(1),
+  /** Set when the sources name the ships; without it modeled damage picks them among `roles`. */
+  among: AmongZ.optional(),
   counts: z.object({
     destroyed: n0, mission_kill: n0, degraded: n0, undamaged: n0, abandoned: n0, captured: n0, escaped: n0,
   }).strict(),
@@ -383,6 +393,16 @@ export function integrityErrors(p: ScenarioPack): string[] {
     if (ev.type === 'maneuver') {
       const target = 'toward' in ev.direction ? ev.direction.toward : 'away' in ev.direction ? ev.direction.away : null;
       if (target !== null && !unitIds.has(target) && !bodyIds.has(target)) e.push(`${at}: direction target "${target}" is not a unit or body`);
+    }
+    const listed: [string, string[]] | null = ev.type === 'outcome' && ev.among ? [ev.unit, ev.among]
+      : (ev.type === 'fire_plan' || ev.type === 'beam_attack') && ev.aim ? [ev.to, ev.aim] : null;
+    if (listed) {
+      const unit = p.units.find((u) => u.id === listed[0]);
+      const known = new Set(unit?.kind === 'fleet' ? unit.ships.flatMap((s) => [s.class_id, ...s.names]) : []);
+      for (const x of listed[1]) if (!known.has(x)) e.push(`${at}: "${x}" is not a ship or class of ${listed[0]}`);
+    }
+    if (ev.type === 'beam_attack' && (ev.weapon === 'mine') !== (p.bodies.find((b) => b.id === ev.field)?.kind === 'minefield')) {
+      e.push(`${at}: mines need a minefield body in "field", and no other weapon takes one`);
     }
     if (ev.type === 'note' && ev.side !== null && !sideIds.has(ev.side)) e.push(`${at}: side "${ev.side}" is not declared`);
   });

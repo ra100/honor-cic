@@ -1,0 +1,155 @@
+{
+  "bodies": [
+    {
+      "id": "hancock-a",
+      "name": "Hancock",
+      "kind": "star",
+      "parent_id": null,
+      "radius": {
+        "value": 140000,
+        "unit": "km",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "M5 dwarf, about 0.2 solar radii assumed"
+      },
+      "mass": {
+        "value": 0.2,
+        "unit": "Msun",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "typical M5 main-sequence mass assumed; the wiki gives only the spectral class (W)"
+      },
+      "orbit": null,
+      "offset": null,
+      "hyper_limit": {
+        "value": 11,
+        "unit": "LM",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 29"
+      },
+      "exclusion": null,
+      "note": "M5 red dwarf (W, Hancock System). The system is known for its fleet base, not its planets."
+    },
+    {
+      "id": "hancock-belt",
+      "name": "Asteroid belt",
+      "kind": "belt",
+      "parent_id": "hancock-a",
+      "radius": {
+        "value": 1000,
+        "unit": "km",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "display only; the belt is drawn as a ring"
+      },
+      "orbit": {
+        "radius": {
+          "value": 3.5,
+          "unit": "LM",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "the belt exists (P); its distance is not given"
+        },
+        "phase": {
+          "value": 0,
+          "unit": "deg",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "a ring has no phase"
+        },
+        "period": {
+          "value": null,
+          "unit": "yr",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "not needed for a ring"
+        },
+        "inclination": {
+          "value": 0,
+          "unit": "deg",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "coplanar assumed"
+        }
+      },
+      "offset": null,
+      "hyper_limit": null,
+      "exclusion": null,
+      "note": "Used for gunnery practice before the battle (P)."
+    },
+    {
+      "id": "hancock-station",
+      "name": "Hancock Station",
+      "kind": "station",
+      "parent_id": "hancock-a",
+      "radius": {
+        "value": 5,
+        "unit": "km",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "size not given"
+      },
+      "orbit": {
+        "radius": {
+          "value": 6,
+          "unit": "LM",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "41 light-minutes of approach (D) less the 35 light-minutes from the arrival point to the primary (P), with the base beyond the primary"
+        },
+        "phase": {
+          "value": -19.485,
+          "unit": "deg",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "placed so Chin sees the decoys leave it at the quoted 106.9 million km"
+        },
+        "period": {
+          "value": 1.37,
+          "unit": "yr",
+          "evidence": "D",
+          "source_id": "honor-cic",
+          "uncertainty": "Kepler: 6 LM (0.72 AU) around 0.2 solar masses"
+        },
+        "inclination": {
+          "value": 0,
+          "unit": "deg",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "coplanar assumed"
+        }
+      },
+      "offset": null,
+      "hyper_limit": null,
+      "exclusion": null,
+      "note": "The Manticoran repair base, still short of offensive weapons. A sidewall bubble and strong missile defenses protect it (P, ch. 29)."
+    },
+    {
+      "id": "minefield",
+      "name": "Minefield",
+      "kind": "minefield",
+      "parent_id": "hancock-a",
+      "radius": {
+        "value": 60000,
+        "unit": "km",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "size of the disk not given"
+      },
+      "orbit": null,
+      "offset": {
+        "value": [
+          11.38,
+          -36.0,
+          0
+        ],
+        "unit": "Mkm"
+      },
+      "offset_evidence": "D",
+      "hyper_limit": null,
+      "exclusion": null,
+      "note": "A disk of single-shot laser mines square to Chin's course, laid by the five minelayers hours before (P). Placed where the task group passes 2.96 minutes after Chin resumes the chase (D)."
+    }
+  ]
+}

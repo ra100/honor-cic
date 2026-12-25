@@ -7,14 +7,17 @@ import { ShipStatus } from '../src/core/replay';
 import { solve } from '../src/core/solver/solve';
 import { validateReplay } from '../src/core/validate';
 import { unitPosition, unitVelocity } from '../src/core/replay';
+import { bodyPosition } from '../src/core/solver/orbits';
+import { shotsFor } from '../src/render/director';
+import { systemCatalog } from '../src/render/system/catalog';
 import { LS_KM } from '../src/core/units';
 import { dist, len, sub } from '../src/core/vec';
 
 describe('scenario packs', () => {
   const packs = rawPacks();
 
-  it('finds the Basilisk, Manticore and training packs', () => {
-    expect(Object.keys(packs).sort()).toEqual(['basilisk', 'manticore', 'training']);
+  it('finds the Basilisk, Hancock, Manticore and training packs', () => {
+    expect(Object.keys(packs).sort()).toEqual(['basilisk', 'hancock', 'manticore', 'training']);
   });
 
   for (const [id, raw] of Object.entries(packs)) {
@@ -180,4 +183,63 @@ describe('beam attack ranges (MTS §12.2 check 9)', () => {
     const early = r.log.filter((l) => l.kind === 'arrival' && /HMS Fearless/.test(l.text) && l.t < at('man-fearless-half') - 10);
     expect(early.every((l) => /hits 0$/.test(l.text))).toBe(true);
   }, 60_000);
+});
+
+describe('First Hancock', () => {
+  const pack = getPack('hancock')!;
+  const r = solve(pack, TECH);
+  const unit = (id: string) => r.units.find((u) => u.id === id)!;
+  const ship = (name: string) => r.ships.find((s) => s.name === name)!;
+  const last = (name: string) => ship(name).status.at(-1)!;
+  const range = (a: string, b: string, t: number) => dist(unitPosition(unit(a), t), unitPosition(unit(b), t)) / 1e6;
+  const open = r.resolvedTimes['fp-open-pods'];
+
+  it('opens with 900 missiles at 7 million km, 5,594 km/s apart', () => {
+    const first = pack.events.flatMap((e) => (e.type === 'fire_plan' && r.resolvedTimes[e.id] === open ? [e.totals.attack + e.totals.ew] : []));
+    expect(first.reduce((a, n) => a + n, 0)).toBe(900);
+    expect(range('task-group', 'chin', open)).toBeCloseTo(7, 1);
+    expect(len(sub(unitVelocity(unit('chin'), open), unitVelocity(unit('task-group'), open)))).toBeCloseTo(5594, -1);
+  });
+
+  it('puts the decoys and the minefield where the novel times them', () => {
+    expect(range('chin', 'sd-decoys', 805)).toBeCloseTo(106.9, 0);
+    const field = bodyPosition(new Map(pack.bodies.map((b) => [b.id, b])), 'minefield', 0);
+    expect(dist(unitPosition(unit('task-group'), r.resolvedTimes['man-chin-pursue'] + 2.96 * 60), field)).toBeLessThan(150_000);
+    expect(dist(unitPosition(unit('chin'), r.resolvedTimes['ba-mines']), field)).toBeLessThan(250_000);
+  });
+
+  it('loses the ships the novel loses, in its order', () => {
+    const order = ['PNS Nouveau Paris', 'PNS Malik', 'HMS Crusader', 'PNS Alp Arslan', 'HMS Achilles', 'HMS Defiant', 'HMS Circe', 'HMS Agamemnon'];
+    for (const n of order) expect(last(n).status, n).toBe(ShipStatus.Destroyed);
+    const times = order.map((n) => last(n).t);
+    expect([...times].sort((a, b) => a - b)).toEqual(times);
+    expect(last('PNS Waldensville').status).toBe(ShipStatus.MissionKill);
+    expect(last('HMS Nike').status).toBe(ShipStatus.Degraded);
+    const lost = (id: string) => unit(id).shipIdx.filter((i) => r.ships[i].status.at(-1)!.status === ShipStatus.Destroyed).length;
+    expect([lost('task-group'), lost('cruron-17'), lost('warlock'), lost('chin')]).toEqual([6, 0, 0, 14]);
+  });
+
+  it('lets 22 of 258 and 2 of 24 missiles through', () => {
+    const arrivals = r.log.filter((l) => l.kind === 'arrival' && /reach Task Group/.test(l.text)).map((l) => l.text);
+    expect(arrivals.find((x) => x.startsWith('258 '))).toMatch(/hits 22$/);
+    expect(arrivals.find((x) => x.startsWith('24 '))).toMatch(/hits 2$/);
+  });
+
+  it('aims only at the ships a fire plan names', () => {
+    const named = r.beams.filter((b) => b.t > 1870 && b.t < 1876 && b.kind === 'laserhead').map((b) => r.ships[b.ship]?.name);
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.every((n) => n === 'HMS Defiant' || n === 'HMS Achilles')).toBe(true);
+  });
+
+  it('says which ships a named loss is about, and lets the mines fire without their layers', () => {
+    expect(r.log.some((l) => l.kind === 'loss' && l.text.endsWith('HMS Achilles destroyed'))).toBe(true);
+    expect(r.log.some((l) => l.kind === 'beam' && /^The minefield fires on/.test(l.text))).toBe(true);
+    const shot = shotsFor(pack, r).find((s) => s.focus?.eventId === 'ba-mines');
+    expect(shot?.subject).toEqual(['chin']);
+  });
+
+  it('gives a station of its own and a minefield a place on the system plot, and leaves planet stations to their planet', () => {
+    expect(systemCatalog(pack).outposts.map((b) => b.id).sort()).toEqual(['hancock-station', 'minefield']);
+    expect(systemCatalog(getPack('manticore')!).outposts).toEqual([]);
+  });
 });

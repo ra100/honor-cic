@@ -11,9 +11,9 @@ import { formationOffsets, toSystem } from './formation';
 import { lacFront } from './lac-wing';
 import { buildUnitTracks } from './kinematics';
 import { narrativeLog } from './log';
-import { DEG, indexBodies } from './orbits';
+import { bodyPosition, DEG, indexBodies } from './orbits';
 import { arrivalAnchors, expandFirePlans, type LaunchContext } from './packets';
-import { unitBasis, unitPos, unitVel, type BeamEvent, type LogEntry, type ShipRuntime, type UnitRuntime } from './runtime';
+import { isAmong, unitBasis, unitPos, unitVel, type BeamEvent, type LogEntry, type ShipRuntime, type UnitRuntime } from './runtime';
 import { TimeResolver } from './timeref';
 import { SUBSYSTEMS, type Subsystem } from './types';
 
@@ -78,9 +78,9 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
     unitIndex: new Map(units.map((u) => [u.id, u.idx])),
     unitPosition: (id, t) => unitPos(unitOf(id), t),
     unitVelocity: (id, t) => unitVel(unitOf(id), t),
-    shipSlots: (id) => {
+    shipSlots: (id, among) => {
       const u = unitOf(id);
-      return [...u.ships]
+      return u.ships.filter((i) => isAmong(ships[i], among))
         .sort((a, b) => ROLE_PRIORITY[ships[a].role] - ROLE_PRIORITY[ships[b].role] || a - b)
         .map((i) => ({ ship: i, offset: (t: number) => toSystem(unitBasis(u, t), ships[i].slot) }));
     },
@@ -112,7 +112,7 @@ export function solve(pack: ScenarioPack, tech: TechRegistry = TECH, onProgress:
   const log: LogEntry[] = [];
   const combat: CombatContext = { tech, units, ships, packets, beams, log, ew: [], deadHoldFire: !!pack.whatIf };
   resolveBeamAttacks(
-    pack.events.filter((e): e is BeamAttackEvent => e.type === 'beam_attack').map((ev) => ({ ev, t0: times.resolve(ev.t), t1: times.resolve(ev.until) })),
+    pack.events.filter((e): e is BeamAttackEvent => e.type === 'beam_attack').map((ev) => ({ ev, t0: times.resolve(ev.t), t1: times.resolve(ev.until), field: ev.field ? bodyPosition(bodies, ev.field, times.resolve(ev.t)) : null })),
     combat,
   );
   // A what-if applies canon outcomes up to its turning point first, so what follows starts from the canon state.

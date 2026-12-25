@@ -2,7 +2,7 @@ import { needBase } from '../evidence';
 import { rngFor, shuffleInPlace, type Rng } from '../rng';
 import type { OutcomeEvent } from '../schema';
 import { issue, type Issue } from '../validate/types';
-import type { Hit, LogEntry, ShipRuntime, UnitRuntime } from './runtime';
+import { isAmong, type Hit, type LogEntry, type ShipRuntime, type UnitRuntime } from './runtime';
 import { splitEven } from './packets';
 import { ShipStatus, SUBSYSTEMS, type Aspect, type Subsystem } from './types';
 
@@ -40,7 +40,7 @@ export function applyEscapes(list: TimedOutcome[], units: UnitRuntime[], ships: 
   for (const { ev, t } of list.filter((x) => isEscapeOnly(x.ev)).sort((a, b) => a.t - b.t)) {
     const u = units.find((x) => x.id === ev.unit);
     if (!u) continue;
-    const cands = u.ships.map((i) => ships[i]).filter((s) => ev.roles.includes(s.role) && s.escapedAt > t);
+    const cands = u.ships.map((i) => ships[i]).filter((s) => ev.roles.includes(s.role) && isAmong(s, ev.among) && s.escapedAt > t);
     cands.sort((a, b) => READY_RANK[a.readiness] - READY_RANK[b.readiness] || Number(b.flagship) - Number(a.flagship) || a.idx - b.idx);
     for (const s of cands.slice(0, ev.counts.escaped)) {
       s.escapedAt = t;
@@ -99,7 +99,7 @@ export function reconcileOutcomes(list: TimedOutcome[], units: UnitRuntime[], sh
       ['degraded', c.degraded], ['captured', c.captured], ['escaped', c.escaped], ['undamaged', c.undamaged],
     ];
     const total = order.reduce((a, [, n]) => a + n, 0);
-    const cands = u.ships.map((i) => ships[i]).filter((s) => ev.roles.includes(s.role) && s.escapedAt > t && !finalized.has(s.idx));
+    const cands = u.ships.map((i) => ships[i]).filter((s) => ev.roles.includes(s.role) && isAmong(s, ev.among) && s.escapedAt > t && !finalized.has(s.idx));
     if (total > cands.length || (!ev.partial && total !== cands.length)) {
       issues.push(issue('canon', 'error', `${ev.id}: lists ${total} ships but ${u.name} has ${cands.length} eligible ${ev.roles.join('/')} ships at t=${t.toFixed(0)}`, `events.${ev.id}`));
       if (total > cands.length) continue;

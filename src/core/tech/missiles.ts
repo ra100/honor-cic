@@ -113,6 +113,7 @@ const MISSILES_1900: Record<string, MissileProfile> = {
 export const MISSILES: Record<string, MissileProfile> = { ...MISSILES_1921, ...MISSILES_1900 };
 
 export const POD_LOADS: Record<string, PodLoad> = {
+  'rmn-pod-1905': { id: 'rmn-pod-1905', name: 'RMN towed pod, ten single-drive missiles', profile: 'rmn-1900', attack_ew: 10, controller: 0, evidence: 'P', source_id: 'svw', locator: 'ch. 17', era_from: 1903 },
   'mk17-mk23': { id: 'mk17-mk23', name: 'Mk17 flatpack, ten Mk23', profile: 'mk23', attack_ew: 10, controller: 0, evidence: 'W', source_id: 'mts', locator: '§4.2', era_from: 1919 },
   apollo: { id: 'apollo', name: 'Apollo pod: eight attack or EW Mk23 plus one Mk23-E controller', profile: 'mk23', attack_ew: 8, controller: 1, evidence: 'W', source_id: 'mts', locator: '§4.3', era_from: 1921 },
   'agamemnon-mk16': { id: 'agamemnon-mk16', name: 'Agamemnon pod, fourteen Mk16', profile: 'mk16-ddm', attack_ew: 14, controller: 0, evidence: 'W', source_id: 'mts', locator: '§5.7', era_from: 1919 },

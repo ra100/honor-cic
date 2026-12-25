@@ -89,5 +89,9 @@ export function shipPos(units: UnitRuntime[], s: ShipRuntime, t: number): Vec3 {
   return add(unitPos(u, t), toSystem(unitBasis(u, t), s.slot));
 }
 
+/** Whether a ship is one an event names, by ship name or class id; every ship is when the event names none. */
+export const isAmong = (s: { name: string; classId: string }, among: string[] | undefined): boolean =>
+  !among || among.includes(s.name) || among.includes(s.classId);
+
 export const present = (u: UnitRuntime, t: number): boolean => t >= u.tAppear && t < u.tDepart;
 export const alive = (s: ShipRuntime, t: number): boolean => s.escapedAt > t && s.goneAt > t;

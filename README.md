@@ -7,6 +7,7 @@ Hundreds of thousands of missiles, thousands of LACs and every wall of battle, o
   <a href="https://honor-cic.pages.dev"><b>▶ Launch the viewer</b></a> ·
   <a href="https://honor-cic.pages.dev/#/battle/manticore">Battle of Manticore</a> ·
   <a href="https://honor-cic.pages.dev/#/battle/basilisk">First Battle of Basilisk</a> ·
+  <a href="https://honor-cic.pages.dev/#/battle/hancock">First Battle of Hancock</a> ·
   <a href="https://ra100.github.io/honor-cic/">GitHub Pages mirror</a>
 </p>
 
@@ -121,7 +122,7 @@ Shots, Charts, Layers and Key open from the transport bar (on a phone, Charts op
    | File | Holds |
    |---|---|
    | `meta.json` | Title, date, sides and colours, frame, phases, theaters, director shots, sources |
-   | `bodies.json` | Stars, planets, termini, with hyper limits, exclusions and resonance zones |
+   | `bodies.json` | Stars, planets, termini, stations and minefields, with hyper limits, exclusions and resonance zones |
    | `forces.json` | Fleets and LAC groups: classes, counts, formation, state anchor, presence |
    | `timeline.json` | Fire plans, beam attacks, ranges, rolls, escapes, canon outcomes |
    | `whatif.json` | Optional non-canon variations: events to remove, change or add, when the model takes over, and the reasoning (`src/core/schema.ts`, `WhatIfZ`) |

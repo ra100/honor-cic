@@ -1,0 +1,815 @@
+{
+  "units": [
+    {
+      "kind": "fleet",
+      "id": "task-group",
+      "name": "Task Group Hancock 001",
+      "side": "manticore",
+      "theater": "hancock",
+      "commander": {
+        "value": "Rear Admiral Mark Sarnow",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "flagship_name": {
+        "value": "HMS Nike",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "ships": [
+        {
+          "class_id": "reliant",
+          "count": 1,
+          "names": [
+            "HMS Nike"
+          ],
+          "name_evidence": "P",
+          "flagship": true,
+          "note": "Captain Honor Harrington commands. Seven pods in tow."
+        },
+        {
+          "class_id": "homer",
+          "count": 3,
+          "names": [
+            "HMS Achilles",
+            "HMS Agamemnon",
+            "HMS Cassandra"
+          ],
+          "name_evidence": "P",
+          "note": "Six pods each in tow."
+        },
+        {
+          "class_id": "redoubtable",
+          "count": 4,
+          "names": [
+            "HMS Defiant",
+            "HMS Onslaught",
+            "HMS Intolerant",
+            "HMS Invincible"
+          ],
+          "name_evidence": "P",
+          "note": "Five pods each in tow."
+        },
+        {
+          "class_id": "crusader",
+          "count": 1,
+          "names": [
+            "HMS Crusader"
+          ],
+          "name_evidence": "W"
+        },
+        {
+          "class_id": "star-knight",
+          "count": 2,
+          "names": [
+            "HMS Circe",
+            "HMS Merlin"
+          ],
+          "name_evidence": "P"
+        },
+        {
+          "class_id": "apollo-cl",
+          "count": 10,
+          "names": [
+            "HMS Arethusa",
+            "HMS Anubis"
+          ],
+          "name_evidence": "W",
+          "note": "Ten light cruisers (P); the wiki places Arethusa and Anubis here. Their class stands in for the rest."
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 4000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 600,
+        "place": {
+          "frame": "hancock-a",
+          "position": {
+            "value": [
+              -2.17,
+              -36.0,
+              0
+            ],
+            "unit": "Mkm"
+          }
+        },
+        "velocity": {
+          "frame": "system",
+          "velocity_km_s": [
+            14108,
+            0,
+            0
+          ]
+        },
+        "evidence": "P",
+        "note": "ch. 28 to 30: coasting at 14,108 km/s, 7.0 million km ahead of Chin when she opens fire."
+      },
+      "present": {
+        "from": null,
+        "from_via": null,
+        "until": null,
+        "until_via": null
+      },
+      "stores": {
+        "pods": {
+          "value": 51,
+          "unit": "count",
+          "evidence": "D",
+          "source_id": "honor-cic",
+          "uncertainty": "45 behind the battlecruisers (P) and two for each heavy cruiser, from the firepower the novel gives them"
+        },
+        "pod_load": "rmn-pod-1905"
+      },
+      "evidence": "P",
+      "source_id": "svw"
+    },
+    {
+      "kind": "fleet",
+      "id": "cruron-17",
+      "name": "Cruiser Squadron 17",
+      "side": "manticore",
+      "theater": "hancock",
+      "commander": {
+        "value": "Commodore Stephen Van Slyke",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "flagship_name": {
+        "value": null,
+        "unit": "text",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "his flagship Crusader is drawn with the battlecruisers"
+      },
+      "ships": [
+        {
+          "class_id": "star-knight",
+          "count": 4,
+          "names": [
+            "HMS Magus",
+            "HMS Warrior",
+            "HMS Sorcerer"
+          ],
+          "name_evidence": "P",
+          "note": "The four cruisers that run at Young's order and then come back. Sorcerer is named by the wiki; the fourth ship is unnamed."
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 4000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 600,
+        "place": {
+          "relative_to": "task-group",
+          "position": {
+            "value": [
+              0,
+              -90000,
+              0
+            ],
+            "unit": "km"
+          }
+        },
+        "velocity": {
+          "relative_to": "task-group",
+          "velocity_km_s": [
+            0,
+            0,
+            0
+          ]
+        },
+        "evidence": "S",
+        "note": "Offset from the battlecruisers for display; in the novel the cruisers screen them closely."
+      },
+      "present": {
+        "from": null,
+        "from_via": null,
+        "until": null,
+        "until_via": null
+      },
+      "stores": {
+        "pods": {
+          "value": 8,
+          "unit": "count",
+          "evidence": "D",
+          "source_id": "honor-cic",
+          "uncertainty": "two for each heavy cruiser, from the firepower the novel gives them"
+        },
+        "pod_load": "rmn-pod-1905"
+      },
+      "evidence": "P",
+      "source_id": "svw",
+      "note": "Drawn apart from Crusader, Circe and Merlin because these four break away together."
+    },
+    {
+      "kind": "fleet",
+      "id": "warlock",
+      "name": "HMS Warlock",
+      "side": "manticore",
+      "theater": "hancock",
+      "commander": {
+        "value": "Captain Lord Pavel Young",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "flagship_name": {
+        "value": "HMS Warlock",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "ships": [
+        {
+          "class_id": "star-knight",
+          "count": 1,
+          "names": [
+            "HMS Warlock"
+          ],
+          "name_evidence": "P",
+          "flagship": true
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 4000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 600,
+        "place": {
+          "relative_to": "task-group",
+          "position": {
+            "value": [
+              0,
+              90000,
+              0
+            ],
+            "unit": "km"
+          }
+        },
+        "velocity": {
+          "relative_to": "task-group",
+          "velocity_km_s": [
+            0,
+            0,
+            0
+          ]
+        },
+        "evidence": "S",
+        "note": "Offset from the battlecruisers for display."
+      },
+      "present": {
+        "from": null,
+        "from_via": null,
+        "until": null,
+        "until_via": null
+      },
+      "stores": {
+        "pods": {
+          "value": 2,
+          "unit": "count",
+          "evidence": "D",
+          "source_id": "honor-cic",
+          "uncertainty": "two for each heavy cruiser, from the firepower the novel gives them"
+        },
+        "pod_load": "rmn-pod-1905"
+      },
+      "evidence": "P",
+      "source_id": "svw"
+    },
+    {
+      "kind": "fleet",
+      "id": "minelayers",
+      "name": "Minelayer squadron",
+      "side": "manticore",
+      "theater": "hancock",
+      "commander": {
+        "value": null,
+        "unit": "text",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not named"
+      },
+      "flagship_name": {
+        "value": null,
+        "unit": "text",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not named"
+      },
+      "ships": [
+        {
+          "class_id": "erebus",
+          "count": 5
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 4000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 0,
+        "place": {
+          "frame": "hancock-a",
+          "position": {
+            "value": [
+              145.844,
+              -36.0,
+              0
+            ],
+            "unit": "Mkm"
+          }
+        },
+        "velocity": {
+          "frame": "system",
+          "velocity_km_s": [
+            20776,
+            0,
+            0
+          ]
+        },
+        "evidence": "S",
+        "note": "Five ships run for the hyper limit at about 4.9 KPS² with everyone they could lift off the base (P, ch. 28 and 29). When they left is S: 70 minutes before the first salvo."
+      },
+      "present": {
+        "from": null,
+        "from_via": null,
+        "until": 2160,
+        "until_via": "hyper"
+      },
+      "stores": null,
+      "evidence": "P",
+      "source_id": "svw"
+    },
+    {
+      "kind": "fleet",
+      "id": "sd-decoys",
+      "name": "Decoy flight",
+      "side": "manticore",
+      "theater": "hancock",
+      "commander": {
+        "value": null,
+        "unit": "text",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "unmanned"
+      },
+      "flagship_name": {
+        "value": null,
+        "unit": "text",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "unmanned"
+      },
+      "ships": [
+        {
+          "class_id": "rmn-sd-drone",
+          "count": 16,
+          "note": "Each looks like a Sphinx-class superdreadnought to Chin's sensors."
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 4000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 640,
+        "place": {
+          "frame": "hancock-station",
+          "position": {
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "unit": "Mkm"
+          }
+        },
+        "velocity": {
+          "frame": "system",
+          "velocity_km_s": [
+            0,
+            0,
+            0
+          ]
+        },
+        "evidence": "P",
+        "note": "Released from orbit beside the base as the first salvo flies (P, ch. 30)."
+      },
+      "present": {
+        "from": 640,
+        "from_via": "launch",
+        "until": null,
+        "until_via": null
+      },
+      "stores": null,
+      "evidence": "P",
+      "source_id": "svw",
+      "note": "Sixteen drones, not ships."
+    },
+    {
+      "kind": "fleet",
+      "id": "danislav",
+      "name": "Danislav's squadron",
+      "side": "manticore",
+      "theater": "hancock",
+      "commander": {
+        "value": "Rear Admiral Danislav",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 28 and 31"
+      },
+      "flagship_name": {
+        "value": null,
+        "unit": "text",
+        "evidence": "S",
+        "source_id": "honor-cic",
+        "uncertainty": "not named"
+      },
+      "ships": [
+        {
+          "class_id": "bellerophon",
+          "count": 10,
+          "note": "Ten dreadnoughts (P); the class is assumed."
+        },
+        {
+          "class_id": "star-knight",
+          "count": 12,
+          "note": "Forty screening ships (W); the split is S."
+        },
+        {
+          "class_id": "apollo-cl",
+          "count": 28
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0.92,
+          0.39,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 5000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 2220,
+        "place": {
+          "frame": "hancock-a",
+          "position": {
+            "value": [
+              150,
+              -150,
+              0
+            ],
+            "unit": "Mkm"
+          }
+        },
+        "velocity": {
+          "frame": "system",
+          "velocity_km_s": [
+            -3100,
+            7375,
+            0
+          ]
+        },
+        "evidence": "P",
+        "note": "ch. 31: translates in at 8,000 km/s. The place is S: outside the 11 LM limit, across Chin's path."
+      },
+      "present": {
+        "from": 2220,
+        "from_via": "hyper",
+        "until": null,
+        "until_via": null
+      },
+      "stores": null,
+      "evidence": "P",
+      "source_id": "svw"
+    },
+    {
+      "kind": "fleet",
+      "id": "chin",
+      "name": "Chin's task group",
+      "side": "haven",
+      "theater": "hancock",
+      "commander": {
+        "value": "Rear Admiral Genevieve Chin",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "flagship_name": {
+        "value": "PNS New Boston",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 29"
+      },
+      "ships": [
+        {
+          "class_id": "nouveau-paris",
+          "count": 7,
+          "names": [
+            "PNS New Boston",
+            "PNS Nouveau Paris",
+            "PNS Waldensville",
+            "PNS Kaplan",
+            "PNS Havensport",
+            "PNS Merston",
+            "PNS Macrea's Tor"
+          ],
+          "name_evidence": "P",
+          "flagship": true
+        },
+        {
+          "class_id": "sultan",
+          "count": 4,
+          "names": [
+            "PNS Walid",
+            "PNS Sulieman",
+            "PNS Malik",
+            "PNS Alp Arslan"
+          ],
+          "name_evidence": "P"
+        },
+        {
+          "class_id": "tiger-pn",
+          "count": 2
+        },
+        {
+          "class_id": "sword-ca",
+          "count": 9,
+          "names": [
+            "PNS Scimitar",
+            "PNS Drusus",
+            "PNS Khopesh"
+          ],
+          "name_evidence": "P",
+          "note": "Forty-three light warships (W): nine heavy cruisers, twelve light cruisers and twenty-two destroyers is S."
+        },
+        {
+          "class_id": "pn-cl",
+          "count": 12
+        },
+        {
+          "class_id": "pn-dd",
+          "count": 22
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 5000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 600,
+        "place": {
+          "frame": "hancock-a",
+          "position": {
+            "value": [
+              -9.17,
+              -36.0,
+              0
+            ],
+            "unit": "Mkm"
+          }
+        },
+        "velocity": {
+          "frame": "system",
+          "velocity_km_s": [
+            19702,
+            0,
+            0
+          ]
+        },
+        "evidence": "P",
+        "note": "ch. 28 to 30: 7.0 million km behind the task group and overtaking at 5,594 km/s when the salvo is fired."
+      },
+      "present": {
+        "from": null,
+        "from_via": null,
+        "until": null,
+        "until_via": null
+      },
+      "stores": null,
+      "evidence": "P",
+      "source_id": "svw"
+    },
+    {
+      "kind": "fleet",
+      "id": "rollins",
+      "name": "Rollins's main body",
+      "side": "haven",
+      "theater": "hancock",
+      "commander": {
+        "value": "Admiral Yuri Rollins",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "throughout"
+      },
+      "flagship_name": {
+        "value": "PNS Barnett",
+        "unit": "text",
+        "evidence": "P",
+        "source_id": "svw",
+        "locator": "ch. 32"
+      },
+      "ships": [
+        {
+          "class_id": "pn-sd",
+          "count": 22,
+          "names": [
+            "PNS Barnett"
+          ],
+          "name_evidence": "P",
+          "flagship": true
+        },
+        {
+          "class_id": "sword-ca",
+          "count": 8,
+          "note": "What remains of about seventy screening ships (P); the split is S."
+        },
+        {
+          "class_id": "pn-cl",
+          "count": 8
+        },
+        {
+          "class_id": "pn-dd",
+          "count": 11
+        }
+      ],
+      "formation": {
+        "kind": "wall",
+        "facing": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "spacing": {
+          "value": 5000,
+          "unit": "km",
+          "evidence": "S",
+          "source_id": "honor-cic",
+          "uncertainty": "formation spacing not given"
+        }
+      },
+      "state": {
+        "t": 0,
+        "place": {
+          "frame": "hancock-a",
+          "position": {
+            "value": [
+              -198,
+              -36.0,
+              0
+            ],
+            "unit": "Mkm"
+          }
+        },
+        "velocity": {
+          "frame": "system",
+          "velocity_km_s": [
+            0,
+            0,
+            0
+          ]
+        },
+        "evidence": "P",
+        "note": "ch. 29 and 30: stopped just outside the hyper limit, over 200 million km behind Chin."
+      },
+      "present": {
+        "from": null,
+        "from_via": null,
+        "until": null,
+        "until_via": null
+      },
+      "stores": null,
+      "evidence": "P",
+      "source_id": "svw"
+    }
+  ]
+}

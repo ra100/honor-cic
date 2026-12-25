@@ -1504,7 +1504,7 @@ export class EngagementView implements ScaleView {
         const ship = this.replay.ships[d.ship];
         if (this.replay.units[ship.unit].theater !== ctx.theater) continue;
         const hull = ctx.tech.classes[ship.classId]?.hull;
-        const size = (hull === 'SD' || hull === 'SD(P)' ? 11_000 : hull === 'BC' || hull === 'BC(P)' || hull === 'Q' ? 7_800 : 5_200) * k;
+        const size = (hull === 'SD' || hull === 'SD(P)' || hull === 'DN' ? 11_000 : hull === 'BC' || hull === 'BC(P)' || hull === 'Q' ? 7_800 : 5_200) * k;
         const p = this.shown.get(d.ship)?.clone() ?? this.origin.point(ctx.frame.shipPos.subarray(d.ship * 3, d.ship * 3 + 3), new THREE.Vector3());
         if (age < DEATH_S) {
           const u = age / DEATH_S;

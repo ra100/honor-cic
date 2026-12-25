@@ -135,15 +135,17 @@ export function shotsFor(pack: ScenarioPack, replay: Replay): DirectorShot[] {
   };
   for (const event of beamAttacks) {
     const t0 = resolvedTime(event.t, replay), t1 = resolvedTime(event.until, replay);
-    const subject = [event.from, event.to];
-    const theater = replay.units.find((u) => u.id === event.from)?.theater;
+    // Mines fire long after the ships that laid them have gone.
+    const subject = event.weapon === 'mine' ? [event.to] : [event.from, event.to];
+    const theater = replay.units.find((u) => u.id === event.to)?.theater;
     if (!theater) continue;
     if (!shots.some((s) => s.focus?.eventId && Math.abs(s.t0 - (t0 - 3)) < 1)) {
       const lacs = event.weapon === 'lac-mixed';
-      const label = lacs ? 'Close · LAC encounter' : event.weapon === 'grav-lance' ? 'Close · grav lance'
+      const mines = event.weapon === 'mine';
+      const label = mines ? 'Close · the minefield' : lacs ? 'Close · LAC encounter' : event.weapon === 'grav-lance' ? 'Close · grav lance'
         : event.weapon === 'energy-torpedo' ? 'Close · energy torpedoes' : 'Close · energy-range pass';
       addShot(eventShot(`beam:${event.id}`, 'encounter', Math.max(0, t0 - 3), subject, theater, { eventId: event.id, beams: beamIndices(subject, t0, t1) },
-        label, `${unitName(event.from)} and ${unitName(event.to)} at ${lacs ? 'close' : 'energy'} range.`));
+        label, mines ? `The mines fire on ${unitName(event.to)}.` : `${unitName(event.from)} and ${unitName(event.to)} at ${lacs ? 'close' : 'energy'} range.`));
     }
   }
   for (const event of pack.events.filter((e) => e.type === 'fire_plan')) {

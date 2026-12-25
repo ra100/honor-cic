@@ -10,9 +10,14 @@ import { pxPerUnit } from './glsl';
 
 /** Site A marker colours (A report §3.4): temperate planet, Junction violet. */
 const PLANET_RGB: readonly number[] = [0.45, 0.8, 0.85];
+const OUTPOST_RGB: readonly number[] = [0.75, 0.85, 0.95];
+const MINES_RGB: readonly number[] = [1.0, 0.7, 0.3];
 const TERMINUS_RGB: readonly number[] = [0.65, 0.45, 1.0];
 /** Site A star glow: tint (1, 0.95, 0.85), I 2.2, 26 px radius floor (A report §3.1). */
 const STAR_RGB: readonly number[] = [1.0, 0.9, 0.74];
+/** Red dwarfs, below half a solar mass, are smaller and redder. */
+const DWARF_MSUN = 0.5;
+const DWARF_RGB: readonly number[] = [1.0, 0.62, 0.38];
 const STAR_GLOW_KM = 12_000_000;
 const STAR_MIN_PX = 26;
 const PLANET_MIN_PX = 9;
@@ -82,7 +87,7 @@ export function planetSubtitle(body: CelestialBody, bodies: Map<string, Celestia
   return parts.join(' · ');
 }
 
-/** Stars, planets and termini near the engagement: Site A glows and markers, shaded discs for planets. */
+/** Stars, planets, termini, stations and minefields near the engagement: Site A glows and markers, shaded discs for planets. */
 export class BodyLayer {
   readonly points: THREE.Points;
   readonly glows = new GlowBatch(8, 9);
@@ -95,7 +100,8 @@ export class BodyLayer {
   private readonly v = new THREE.Vector3();
 
   constructor(private readonly bodies: Map<string, CelestialBody>) {
-    this.list = [...bodies.values()].filter((b) => b.kind === 'planet' || b.kind === 'terminus');
+    this.list = [...bodies.values()].filter((b) => b.kind === 'planet' || b.kind === 'terminus' || b.kind === 'minefield'
+      || (b.kind === 'station' && bodies.get(b.parent_id ?? '')?.kind === 'star'));
     const cap = Math.max(1, this.list.length);
     this.pos = new Float32Array(cap * 3);
     this.col = new Float32Array(cap * 4);
@@ -131,9 +137,11 @@ export class BodyLayer {
       for (const b of this.bodies.values()) {
         if (b.kind !== 'star') continue;
         const p = bodyPosition(this.bodies, b.id, t);
-        this.glows.push(toRender(p), STAR_GLOW_KM / kmPerUnit, STAR_MIN_PX, STAR_RGB, 2.2, GLOW.blast);
+        const mass = baseValue(b.mass);
+        const dwarf = mass !== null && mass < DWARF_MSUN;
+        const glowKm = STAR_GLOW_KM * (dwarf ? mass / DWARF_MSUN : 1);
+        this.glows.push(toRender(p), glowKm / kmPerUnit, STAR_MIN_PX, dwarf ? DWARF_RGB : STAR_RGB, 2.2, GLOW.blast);
         if (Math.hypot(p[0] - centre[0], p[1] - centre[1], p[2] - centre[2]) < labelKm * 3) {
-          const mass = baseValue(b.mass);
           labels.push({ key: `body:${b.id}`, cls: 'star', text: b.name, sub: mass ? `${mass} solar masses` : undefined, pos: toRender(p).clone() });
         }
       }
@@ -145,19 +153,20 @@ export class BodyLayer {
         const i = this.n++;
         this.pos[i * 3] = r.x; this.pos[i * 3 + 1] = r.y; this.pos[i * 3 + 2] = r.z;
         const terminus = b.kind === 'terminus';
-        const rgb = terminus ? TERMINUS_RGB : PLANET_RGB;
+        const dot = b.kind !== 'planet';
+        const rgb = terminus ? TERMINUS_RGB : b.kind === 'station' ? OUTPOST_RGB : b.kind === 'minefield' ? MINES_RGB : PLANET_RGB;
         this.col[i * 4] = rgb[0]; this.col[i * 4 + 1] = rgb[1]; this.col[i * 4 + 2] = rgb[2];
-        this.col[i * 4 + 3] = terminus ? 7 : PLANET_MIN_PX;
+        this.col[i * 4 + 3] = dot ? 7 : PLANET_MIN_PX;
         const star = b.parent_id ? this.starOf(b.id) : null;
         const sp = star ? bodyPosition(this.bodies, star, t) : p;
         const lx = sp[0] - p[0], ly = sp[1] - p[1], lz = sp[2] - p[2];
         const ll = Math.hypot(lx, ly, lz) || 1;
-        const radius = terminus ? 0 : (baseValue(b.radius) ?? 6_000) / kmPerUnit;
+        const radius = dot ? 0 : (baseValue(b.radius) ?? 6_000) / kmPerUnit;
         this.light[i * 4] = lx / ll; this.light[i * 4 + 1] = ly / ll; this.light[i * 4 + 2] = lz / ll; this.light[i * 4 + 3] = radius;
         if (km <= labelKm) {
           labels.push({
             key: `body:${b.id}`, cls: terminus ? 'junction' : 'planet', text: b.name,
-            sub: terminus ? 'Junction terminus' : planetSubtitle(b, this.bodies) || undefined, pos: this.v.copy(r).clone(),
+            sub: terminus ? 'Junction terminus' : dot ? undefined : planetSubtitle(b, this.bodies) || undefined, pos: this.v.copy(r).clone(),
           });
         }
       }

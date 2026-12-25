@@ -8,6 +8,7 @@ export const GLOSSARY = {
   clac: ['CLAC', 'LAC carrier: a large ship that brings LACs to the battle and launches them.'],
   sdp: ['SD(P)', 'Pod-laying superdreadnought: it rolls missile pods out of its stern, so it can fire far larger salvos than its own tubes allow. BC(P) is a battlecruiser built the same way.'],
   pod: ['Missile pod', 'A box of single-use launchers, towed or laid in space, that fires all its missiles at once.'],
+  mines: ['Minefield', 'Bomb-pumped laser mines laid across an expected course. Each one fires once, at any enemy that comes close.'],
   laserhead: ['Laserhead', 'A missile warhead that explodes short of its target and turns the blast into X-ray laser beams.'],
   defenses: ['Defenses', 'Counter-missiles (CM) meet incoming missiles far out; point defense (PD) lasers shoot at those that get through.'],
   limit: ['Hyper limit', 'The distance from a star inside which no ship can enter or leave hyperspace. A fleet inside it cannot simply jump away.'],
